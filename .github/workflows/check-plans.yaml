@@ -1,0 +1,40 @@
+name: Plan checks
+
+# Checks every plan in tariffs/ and tariffs/index.json with scripts/check_catalogue.py: that Energy Manager will
+# import it (all 87 settings, valid numbers and times, within range), the 24-hour import and feed-in check, no
+# template fillers ("x", "202x-xx-xx"), name = label, Energy Manager's distributor names in the right state,
+# AER retailer names for new plans, and index.json matching the files. Errors fail the check; the summary lists them.
+# The plan-submission workflow starts this by hand for the PRs it opens (a PR opened by a workflow's token
+# doesn't start pull_request workflows).
+
+permissions: {}
+
+on:
+  push:
+    branches: [main]
+    paths: ["tariffs/**", "scripts/**", ".github/workflows/check-plans.yaml"]
+  pull_request:
+    paths: ["tariffs/**", "scripts/**", ".github/workflows/check-plans.yaml"]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the Energy Tariff Assistant library (AER retailer names)
+        uses: actions/checkout@v7
+        with:
+          repository: Roving-Ronin/energy-tariff-assistant
+          ref: main
+          path: eta
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the plans
+        run: python scripts/check_catalogue.py --eta-repo eta --github --summary "$GITHUB_STEP_SUMMARY"

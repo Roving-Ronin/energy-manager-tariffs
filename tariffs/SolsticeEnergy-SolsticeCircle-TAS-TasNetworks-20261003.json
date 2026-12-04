@@ -1,12 +1,12 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 1,
-  "name": "Refresh tariff catalogue",
+  "name": "Solstice Energy - Solstice Circle - TAS - TasNetworks - 2026-10-03",
   "provider": "Solstice Energy",
   "plan": "Solstice Circle",
   "state": "TAS",
   "dnsp": "TasNetworks",
-  "effective_from": "202x-10-03",
+  "effective_from": "2026-10-03",
   "source_checked": "2026-10-03",
   "entities": {
     "input_number.other_peak_tariff": 0.358259,

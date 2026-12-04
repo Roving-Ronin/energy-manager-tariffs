@@ -18,7 +18,13 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - 2026-12-04 (Justin): **stage 1** = the browser over the existing `tariffs/` only (17 plans: NSW 8, QLD 8,
   TAS 1; all pass EM's 24-hour check), to confirm it works. Conversion is behind `--convert` and not used by the
   workflow. **Stage 2** = the automation that converts ETA's plans into `tariffs/` and `index.json`.
-- Unsupported: more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
+- 2026-12-04: branch `plan-checks-and-submissions` (after PR #7, CovaU): `check_catalogue.py` + `check-plans.yaml`,
+  the **Plan submission** issue form + `plan-submission.yaml`, AER retailer names for new and converted plans,
+  existing plan details aligned to their labels (Solstice Circle date and name fixed). Catalogue: 17 plans, all
+  checks pass. Converted (with AER names): **1,424** converted (all pass the checks, 5 warnings), **162**
+  unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
+  Western Power 3.
+- Unsupported (before the AER names and cap guard): more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
 
 ## To confirm with the EM developer
 - **Does the export cap stop solar exports too, or only battery exports?** The battery-export-window rule assumes
@@ -54,8 +60,14 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Plan browser: link hand-made and converted versions of the same plan** (e.g. CovaU Solar Max TOU on Essential
   Energy is in both); plan names differ ("SolarMax TOU"/"SolarMax NSW Essential Residential TOU"), so match on
   retailer + network + effective date + rates rather than names.
-- **Solstice Circle's file `name` is "Refresh tariff catalogue"** (upstream, as exported; the index label is right,
-  and EM and the browser use the label). Fix in the file when convenient.
+- **ETA data: 5 VIC CovaU SolarMax plans have an export cap of 10,950 kWh/day** (`export_rate_1` first tier,
+  `tier_reset` day): looks like 30 kWh/day × 365 from a CDR yearly figure. Fix in ETA's importer; they convert
+  once it's ≤100.
+- **Ezi Power** isn't on the AER's CDR brand list (5 plans unsupported): find its AER name, or add an alias.
+- **Repo setting** (fork and upstream): *Allow GitHub Actions to create and approve pull requests*, for the
+  submission workflow.
+- **Hand-made CovaU SolarMax: `export_2_battery_limit` is 0**, the converter writes 100 (export 2 has battery export
+  off, so the floor has no effect). Matches the rule; noted so the comparison isn't surprising.
 - **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
 - **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. Adding
   `excluded_postcodes` to `index.json` (EM ignores unknown keys) and a postcode helper in EM would let its list

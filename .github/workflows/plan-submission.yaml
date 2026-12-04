@@ -1,0 +1,162 @@
+name: Plan submission
+
+# Turns a "Plan submission" issue into a pull request: fills in the details Energy Manager's export leaves as "x"
+# (retailer, plan, state, distributor, start date) and the name from the form, writes tariffs/<file> and its
+# index.json entry with scripts/submit_plan.py, checks them (scripts/check_catalogue.py), then opens or updates the
+# PR "plan-submission/issue-<n>" that closes the issue. If a check fails, it comments on the issue with what to fix
+# instead; editing the issue runs it again.
+#
+# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests".
+# Issue text is untrusted: it's read only in github-script and handed on as a JSON file; only the issue number
+# goes into the branch name, and the result goes to the shell as environment values, always quoted.
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions: {}
+
+concurrency:
+  group: plan-submission-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    if: >
+      github.event.issue.pull_request == null &&
+      github.event.issue.state == 'open' &&
+      (contains(github.event.issue.labels.*.name, 'plan-submission') || startsWith(github.event.issue.title, '[Plan]'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the submission branch
+      pull-requests: write   # open or update its PR
+      issues: write          # comment on the issue, label it
+      actions: write         # start the Plan checks for the PR
+    steps:
+      - name: Read the form
+        id: read
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const fs = require('fs');
+            const issue = context.payload.issue;
+            const body = issue.body || '';
+            // Issue forms render "### <label>\n\n<answer>"; an empty answer is "_No response_"
+            const sections = {};
+            const parts = body.split(/^###[ \t]+/m).slice(1);
+            for (const part of parts) {
+              const nl = part.indexOf('\n');
+              const head = (nl < 0 ? part : part.slice(0, nl)).trim();
+              let value = nl < 0 ? '' : part.slice(nl + 1).trim();
+              if (value === '_No response_') value = '';
+              sections[head] = value;
+            }
+            const field = (label) => sections[label] || '';
+            const submission = {
+              kind: field('New plan or update?'),
+              retailer: field('Retailer'),
+              plan: field('Plan name'),
+              state: field('State'),
+              dnsp: field('Distributor (network)'),
+              effective_from: field('Rates start (effective from)'),
+              plan_json: field('Energy Manager export'),
+              source: field('Source'),
+            };
+            fs.writeFileSync(`${process.env.RUNNER_TEMP}/submission.json`, JSON.stringify(submission));
+            // Label it (the issue form's label only applies if the label exists)
+            try {
+              await github.rest.issues.createLabel({ ...context.repo, name: 'plan-submission', color: '1d76db',
+                description: 'A plan submitted through the issue form' });
+            } catch (e) { /* already exists */ }
+            if (!(issue.labels || []).some(l => l.name === 'plan-submission')) {
+              await github.rest.issues.addLabels({ ...context.repo, issue_number: issue.number, labels: ['plan-submission'] });
+            }
+            core.setOutput('number', String(issue.number));
+
+      - name: Check out the default branch
+        # zizmor: ignore[artipacked] this job pushes the submission branch, so it keeps the token
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check out the Energy Tariff Assistant library (AER retailer names)
+        uses: actions/checkout@v7
+        with:
+          repository: Roving-Ronin/energy-tariff-assistant
+          ref: main
+          path: eta
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Build and check the plan
+        run: |
+          python scripts/submit_plan.py --submission "$RUNNER_TEMP/submission.json" \
+            --result "$RUNNER_TEMP/result.json" --eta-repo eta
+
+      - name: Open or update the pull request, or say what to fix
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ steps.read.outputs.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          result="$RUNNER_TEMP/result.json"
+          sub="$RUNNER_TEMP/submission.json"
+          if [ "$(jq -r .ok "$result")" != "true" ]; then
+            {
+              echo "Thanks! The plan couldn't be added yet. Please fix these, then **edit this issue** and it will be checked again:"
+              echo
+              jq -r '.errors[] | "- " + .' "$result"
+              if [ "$(jq '.warnings | length' "$result")" != "0" ]; then
+                echo; echo "Also worth a look:"; echo
+                jq -r '.warnings[] | "- " + .' "$result"
+              fi
+            } > "$RUNNER_TEMP/comment.md"
+            gh issue comment "$NUMBER" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"
+            exit 0
+          fi
+
+          label="$(jq -r .label "$result")"
+          file="$(jq -r .file "$result")"
+          action="$(jq -r .action "$result")"
+          branch="plan-submission/issue-$NUMBER"
+          git switch -c "$branch"
+          git add -- "tariffs/$file" tariffs/index.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Plan submission: $label (#$NUMBER)"
+          git push -q --force origin "$branch"
+
+          {
+            echo "Plan submitted in #$NUMBER ($action)."
+            echo
+            echo "| | |"
+            echo "|---|---|"
+            echo "| Label in Energy Manager | $(jq -r .label "$result" | sed 's/|/\\|/g') |"
+            echo "| File | \`tariffs/$file\` |"
+            echo "| Source | $(jq -r .source "$sub" | sed 's/|/\\|/g') |"
+            echo
+            echo "The plan passed the checks: Energy Manager will import it, every hour has one import and one feed-in period, and its details are complete."
+            if [ "$(jq '.warnings | length' "$result")" != "0" ]; then
+              echo; echo "Worth a look:"; echo
+              jq -r '.warnings[] | "- " + .' "$result"
+            fi
+            echo
+            echo "Closes #$NUMBER"
+          } > "$RUNNER_TEMP/pr.md"
+
+          pr="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number')"
+          if [ -z "$pr" ]; then
+            url="$(gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" \
+                    --title "Plan: $label" --body-file "$RUNNER_TEMP/pr.md")"
+            gh issue comment "$NUMBER" --repo "$REPO" \
+              --body "Thanks! The plan passed the checks and is ready for review in $url. Edit this issue to change it."
+          else
+            gh pr edit "$pr" --repo "$REPO" --title "Plan: $label" --body-file "$RUNNER_TEMP/pr.md"
+            gh issue comment "$NUMBER" --repo "$REPO" --body "Updated #$pr with your changes; it passed the checks."
+          fi
+          # A PR opened with the workflow's token doesn't start pull_request workflows: start the checks by name
+          gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
