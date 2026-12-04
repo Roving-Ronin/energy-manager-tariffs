@@ -1,0 +1,98 @@
+"""check_catalogue.py: the real catalogue passes, and each kind of mistake is caught."""
+from datetime import date
+
+import pytest
+from conftest import read, write
+
+import check_catalogue as cc
+
+TODAY = date(2026, 12, 4)
+SOLSTICE = "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json"
+
+
+def errors(tariffs, brands=None):
+    return [f"{f}: {m}" for f, m in cc.check_catalogue(tariffs, brands, TODAY).errors]
+
+
+def edit_plan(tariffs, file, change):
+    doc = read(tariffs / file)
+    change(doc)
+    write(tariffs / file, doc)
+
+
+def test_catalogue_passes(tariffs, eta):
+    assert errors(tariffs, cc.load_brands(str(eta))) == []
+
+
+@pytest.mark.parametrize("change, expect", [
+    (lambda d: d.update(effective_from="202x-10-03"), "202x-10-03"),
+    (lambda d: d.update(provider="x"), "provider"),
+    (lambda d: d.update(name="Refresh tariff catalogue"), "Refresh tariff catalogue"),
+    (lambda d: d["entities"].update({"input_datetime.other_peak_1_start": "xx:xx:xx"}), "xx:xx:xx"),
+    (lambda d: d["entities"].pop("input_number.other_peak_tariff"), "other_peak_tariff"),
+    (lambda d: d["entities"].update({"input_number.other_shoulder_tariff": 25.5}), "range"),
+    (lambda d: d["entities"].update({"input_boolean.other_export_1": "on"}), "other_export_1"),
+    (lambda d: d["entities"].update({"input_number.other_bogus": 1}), "other_bogus"),
+    (lambda d: d.update(format="something_else"), "format"),
+])
+def test_plan_mistakes(tariffs, change, expect):
+    edit_plan(tariffs, SOLSTICE, change)
+    found = errors(tariffs)
+    assert any(expect in e for e in found), found
+
+
+def test_gap_in_import_times(tariffs):
+    def gap(d):
+        e = d["entities"]
+        on = [k for k, v in e.items() if k.startswith("input_boolean.other_") and v is True
+              and k.split("other_")[1] in {f"{g}_{n}" for g in ("peak", "shoulder", "offpeak") for n in (1, 2, 3)}]
+        slot = on[0].split("other_")[1]
+        e[f"input_boolean.other_{slot}"] = False
+    edit_plan(tariffs, SOLSTICE, gap)
+    assert any("import" in e.lower() for e in errors(tariffs))
+
+
+def test_network_must_be_em_and_serve_state(tariffs):
+    edit_plan(tariffs, SOLSTICE, lambda d: d.update(dnsp="EssentialEnergy"))
+    assert any("EssentialEnergy" in e for e in errors(tariffs))
+    # A real network, but not in this state
+    edit_plan(tariffs, SOLSTICE, lambda d: d.update(dnsp="Ausgrid"))
+    assert any("TAS" in e and "Ausgrid" in e for e in errors(tariffs))
+
+
+def test_index_must_match_file(tariffs):
+    index = read(tariffs / "index.json")
+    index["plans"][0]["plan"] += " changed"
+    write(tariffs / "index.json", index)
+    assert any('index "plan"' in e for e in errors(tariffs))
+
+
+def test_duplicate_label_and_orphan_file(tariffs):
+    index = read(tariffs / "index.json")
+    index["plans"][1]["label"] = index["plans"][0]["label"]
+    write(tariffs / "index.json", index)
+    (tariffs / "Stray-Plan-NSW-Ausgrid-20260701.json").write_text("{}")
+    found = errors(tariffs)
+    assert any("Energy Manager rejects the catalogue" in e for e in found)
+    assert any("isn't in index.json" in e for e in found)
+
+
+def test_retailer_names(tariffs, eta):
+    brands = cc.load_brands(str(eta))
+    # A legacy file keeps its older spelling
+    assert "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json" in cc.RULES["legacy_retailer_names"]["files"]
+    assert errors(tariffs, brands) == []
+    # A new plan must use the AER's spelling, with a suggestion
+    rep = cc.Report()
+    doc = read(tariffs / SOLSTICE)
+    doc["provider"] = "Globird"
+    cc.check_plan("Globird-Test-TAS-TasNetworks-20261003.json", doc, rep, brands, TODAY, new=True)
+    assert any("GloBird Energy" in m for _, m in rep.errors), rep.errors
+
+
+def test_fillers_are_narrow():
+    """Real names with an x in them aren't mistaken for template fillers."""
+    assert not cc.FILLER.search("Flexx")
+    assert not cc.FILLER.search("2x Rewards")
+    assert cc.FILLER.search("x")
+    assert cc.FILLER.search("{provider}")

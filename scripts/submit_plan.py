@@ -21,7 +21,7 @@ import json
 import re
 import sys
 from collections import OrderedDict
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -125,7 +125,7 @@ def main():
         entries.append(entry)
     else:
         entries[existing] = entry
-    index["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    index["updated_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     plan_path = tariffs / file
     old_plan_text = plan_path.read_text(encoding="utf-8") if plan_path.exists() else None
     plan_path.write_text(plan_text, encoding="utf-8")

@@ -33,6 +33,9 @@ from `--eta-repo`, so period matching is identical to the integration's. The rep
 | `scripts/submit_plan.py` | Turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
 | `.github/ISSUE_TEMPLATE/plan_submission.yml`, `.github/workflows/plan-submission.yaml` | The submission form and its workflow: on an issue opened or edited, run `submit_plan.py`, then comment the errors, or push branch `plan-submission/issue-N`, open (or update) a PR that closes the issue, and run `check-plans.yaml` on it (PRs made with `GITHUB_TOKEN` don't trigger workflows). Needs *Allow GitHub Actions to create and approve pull requests* on. |
 | `.github/workflows/check-plans.yaml` | Runs `check_catalogue.py` on pushes to `main` and PRs touching `tariffs/` or `scripts/`, and by hand. |
+| `.github/workflows/tests.yaml`, `tests/`, `ruff.toml`, `requirements_test.txt` | Ruff (pinned 0.16.9, rules as ETA's) over `scripts/` and `tests/`, and pytest: the real catalogue passes `check_catalogue.py`, each kind of mistake fails it, and `submit_plan.py` adds a good export and refuses bad ones without touching `index.json`. A stand-in brand list replaces ETA, so the tests don't need it. |
+| `.github/workflows/security.yaml` | As ETA's: zizmor (config `.github/zizmor.yml`), actionlint and CodeQL (actions, python), on PRs, pushes to `main` and weekly. |
+| `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | No blank issues; links to Energy Manager's repo (questions, bugs), the plan browser and CONTRIBUTING. The PR template is a checklist for plans added by hand. |
 | `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
 | `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with ETA's `main` checked out for the postcode table only; no `--convert` yet) and publishes it to GitHub Pages (push to `main` touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
 | `tariffs/` | EM's catalogue: the 17 hand-made plans from upstream, and what the browser shows. **Not changed by the converter yet**; with `--convert` the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
@@ -263,6 +266,7 @@ asking Justin.
 - Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
   totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
+  - `ruff check .` and `python3 -m pytest -q` pass; a new check in `check_catalogue.py` gets a test in `tests/`.
   - `python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant` passes on `tariffs/`, and on
     `_build/tariffs/` after a `--convert` build.
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
