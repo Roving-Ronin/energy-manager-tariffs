@@ -50,7 +50,15 @@ once the converted plans live in `tariffs/` itself).
 ## Plan browser
 - Same idea as ETA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
-  columns (peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
+  columns (state, network, peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
+- Header: Energy Manager's logo (the ha-energymanager GitHub organisation's avatar, loaded from
+  `avatars.githubusercontent.com`, also the favicon) and **Energy Manager - Tariff Plan Library** (Justin).
+- The list's heading says what's shown, built from the filters (Justin): "Electricity Plans for postcode 2580 on
+  the Essential Energy network from Covau with a Free Window"; the browser tab title follows it. Feature names are
+  capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
+  **Clear filters** resets every filter and the saved postcode (keeps the sort), disabled when nothing is filtered.
+- The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
+  a postcode picks its own states. A plan page's back link returns to the list it was opened from.
 - Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
   simplified.
 - Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy, only when it's in EM), import and feed-in

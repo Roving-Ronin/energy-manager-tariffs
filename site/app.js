@@ -13,10 +13,24 @@ const IMPORT_BUCKETS = [
 ];
 const EXPORT_COLOURS = ["#0f7a6c", "#3aa391", "#8fcfc2"];
 const FEATURES = {
-  free: "Free window",
-  grid: "Grid charging",
-  battery: "Battery export window",
-  cap: "Export cap",
+  free: "Free Window",
+  grid: "Grid Charging",
+  battery: "Battery Export Window",
+  cap: "Export Cap",
+};
+// How the page heading names a feature filter ("Electricity Plans … with a Free Window")
+const FEATURE_PHRASE = {
+  free: "with a Free Window",
+  grid: "with Grid Charging",
+  battery: "with a Battery Export Window",
+  cap: "with an Export Cap",
+};
+const STATUS_PHRASE = {
+  in_em: "in Energy Manager",
+  not_em: "not in Energy Manager yet",
+  hand: "hand-made",
+  faithful: "converted faithfully",
+  loss: "converted with simplifications",
 };
 const PAGE = 200;
 
@@ -236,6 +250,7 @@ function badges(p) {
 const COLUMNS = [
   ["Retailer", (p) => p.doc.provider, (p) => p.doc.provider],
   ["Plan", (p) => p.doc.plan, (p) => h("a", { href: planHref(p) }, p.doc.plan)],
+  ["State", (p) => p.doc.state, (p) => p.doc.state],
   ["Network", (p) => p.doc.dnsp, (p) => p.doc.dnsp],
   ["From", (p) => p.doc.effective_from, (p) => p.doc.effective_from, "nowrap"],
   ["Peak", (p) => p.sum.peak ?? -1, (p) => cents(p.sum.peak), "num"],
@@ -278,10 +293,12 @@ async function renderList(params) {
   const pcStates = pc && pc.networks.length
     ? [...new Set(pc.networks.flatMap((n) => lib.networks[n] || []))]
     : pc && states.includes(pc.region) ? [pc.region] : [];
-  const state = pcStates.length ? pcStates[0] : states.includes(params.get("state")) ? params.get("state") : states[0];
-  const scope = pcStates.length ? pcStates : [state];
+  // No state chosen (and no postcode): every state's plans
+  const chosen = states.includes(params.get("state")) ? params.get("state") : "";
+  view.lastList = location.hash || "#/"; // the plan page's back link returns here
+  const scope = pcStates.length ? pcStates : chosen ? [chosen] : states;
   const app = document.getElementById("app");
-  app.replaceChildren(h("p", { class: "muted" }, `Loading ${scope.join(" and ")}…`));
+  app.replaceChildren(h("p", { class: "muted" }, chosen || pcStates.length ? `Loading ${scope.join(" and ")}…` : "Loading the plans…"));
   const outside = pc && pc.region && !pc.networks.length && !states.includes(pc.region); // WA, NT
   const plans = outside ? [] : (await Promise.all(scope.map(statePlans))).flat()
     .filter((p) => !pc || !pc.networks.length || pc.networks.includes(p.doc.dnsp))
@@ -305,6 +322,25 @@ async function renderList(params) {
     view.shown = PAGE;
     go([], next);
   };
+  // Any filter in use (sorting isn't a filter, so it's kept when clearing)
+  const filtered = !!(pc || chosen || f.dnsp || f.retailer || f.conv || f.feature || f.q);
+  const clearFilters = () => {
+    savedPostcode("");
+    const next = new URLSearchParams();
+    for (const key of ["sort", "dir"]) if (params.get(key)) next.set(key, params.get(key));
+    view.shown = PAGE;
+    go([], next);
+  };
+  // The heading says what's shown: "Electricity Plans for postcode 2580 on the Essential Energy network from GloBird
+  // with a Free Window"
+  const where = pc && pc.region ? `for postcode ${pc.code}` : chosen ? `in ${chosen}` : "in all states";
+  const heading = ["Electricity Plans", where,
+    f.dnsp ? `on the ${f.dnsp} network` : "",
+    f.retailer ? `from ${f.retailer}` : "",
+    f.feature ? FEATURE_PHRASE[f.feature] : "",
+    f.conv && lib.converted ? `(${STATUS_PHRASE[f.conv]})` : "",
+    f.q ? `matching “${params.get("q").trim()}”` : ""].filter(Boolean).join(" ");
+  document.title = `${heading} - Energy Manager`;
 
   const inNetwork = plans.filter((p) => !f.dnsp || p.doc.dnsp === f.dnsp);
   const rows = inNetwork.filter((p) =>
@@ -334,9 +370,11 @@ async function renderList(params) {
   });
   const filters = h("div", { class: "filters" },
     lib.postcodes ? h("label", {}, "Postcode", postcodeBox) : null,
-    h("label", {}, "State", h("select", { onchange: (ev) => ev.target.value && set("state", ev.target.value) },
+    h("label", {}, "State", h("select", { onchange: (ev) => ev.target.value && set("state", ev.target.value === "all" ? "" : ev.target.value) },
       pcStates.length ? h("option", { value: "", selected: true }, `From postcode (${pcStates.join(", ")})`) : null,
-      states.map((s) => h("option", { value: s, selected: !pcStates.length && s === state }, `${s} (${lib.states[s]})`)))),
+      h("option", { value: "all", selected: !pcStates.length && !chosen },
+        `All states (${states.reduce((n, s) => n + lib.states[s], 0)})`),
+      states.map((s) => h("option", { value: s, selected: !pcStates.length && s === chosen }, `${s} (${lib.states[s]})`)))),
     h("label", {}, "Network", h("select", { onchange: (ev) => set("dnsp", ev.target.value) },
       options(plans.map((p) => p.doc.dnsp), f.dnsp, "All networks"))),
     h("label", {}, "Retailer", h("select", { onchange: (ev) => set("retailer", ev.target.value) },
@@ -349,10 +387,12 @@ async function renderList(params) {
       h("option", { value: "hand", selected: f.conv === "hand" }, "Hand-made"),
       h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: faithful"),
       h("option", { value: "loss", selected: f.conv === "loss" }, "Converted: simplified"))) : null,
-    h("label", {}, "Has", h("select", { onchange: (ev) => set("feature", ev.target.value) },
-      h("option", { value: "" }, "Anything"),
+    h("label", {}, "Features", h("select", { onchange: (ev) => set("feature", ev.target.value) },
+      h("option", { value: "" }, "All Features"),
       Object.entries(FEATURES).map(([k, v]) => h("option", { value: k, selected: f.feature === k }, v)))),
-    h("label", {}, "Search", search));
+    h("label", {}, "Search", search),
+    h("div", { class: "field" }, h("span", {}, " "),
+      h("button", { type: "button", class: "btn", disabled: !filtered, onclick: clearFilters }, "Clear filters")));
 
   const head = h("tr", {}, COLUMNS.map(([name, , , cls]) => h("th", {
     class: `sortable ${name === col[0] ? (f.dir > 0 ? "sorted-asc" : "sorted-desc") : ""} ${cls === "num" ? "num" : ""}`,
@@ -362,12 +402,12 @@ async function renderList(params) {
     h("tr", {}, COLUMNS.map(([, , cell, cls]) => h("td", { class: cls || "" }, cell(p))))));
 
   app.replaceChildren(...[
-    h("h1", {}, "Electricity plans for Energy Manager"),
+    h("h1", {}, heading),
     pc ? postcodeNote(pc, plans) : null,
     h("div", { class: "summary" },
       h("span", {}, h("b", {}, String(rows.length)), pc && pc.networks.length
         ? ` of ${plans.length} plans for ${pc.code}`
-        : outside ? ` plans for ${pc.code}` : ` of ${plans.length} plans in ${state}`),
+        : outside ? ` plans for ${pc.code}` : ` of ${plans.length} plans in ${chosen || "all states"}`),
       lib.converted
         ? h("span", {}, "Plans marked ", h("b", {}, "In Energy Manager"), " are in its ", h("b", {}, "Available Electricity Plan"),
           " list. Converted plans aren't in that list yet: use their settings to set Energy Manager up by hand.")
@@ -439,6 +479,7 @@ async function renderPlan(state, file, params) {
     app.replaceChildren(h("h1", {}, "Plan not found"), h("p", {}, h("a", { href: "#/" }, "Back to the plans")));
     return;
   }
+  document.title = `${p.doc.provider}: ${p.doc.plan} - Energy Manager`;
   const e = p.doc.entities;
   const imp = importSlots(e);
   const exp = exportSlots(e);
@@ -461,9 +502,11 @@ async function renderPlan(state, file, params) {
     h("td", {}, s.battery ? `Yes, down to ${s.floor}%` : "No")));
 
   app.replaceChildren(...[
-    h("p", {}, params.get("postcode")
-      ? h("a", { href: `#/?postcode=${encodeURIComponent(params.get("postcode"))}` }, `← Plans at ${params.get("postcode")}`)
-      : h("a", { href: `#/?state=${encodeURIComponent(state)}` }, `← ${state} plans`)),
+    h("p", {}, view.lastList
+      ? h("a", { href: view.lastList }, "← Back to the plans")
+      : params.get("postcode")
+        ? h("a", { href: `#/?postcode=${encodeURIComponent(params.get("postcode"))}` }, `← Plans at ${params.get("postcode")}`)
+        : h("a", { href: `#/?state=${encodeURIComponent(state)}` }, `← ${state} plans`)),
     h("div", { class: "card" },
       h("div", { class: "plan-head" },
         h("div", {},
@@ -616,6 +659,7 @@ async function renderAbout() {
 async function render() {
   const { parts, params } = route();
   try {
+    document.title = "Energy Manager - Tariff Plan Library"; // the list and plan pages set their own
     const lib = await library();
     // Without converted plans there's nothing "not available", and About describes the catalogue
     const notAvailable = document.querySelector('[data-nav="unsupported"]');
