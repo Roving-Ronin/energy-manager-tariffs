@@ -219,9 +219,15 @@ function legend(slots) {
 }
 
 function badges(p) {
-  const out = [p.status === "faithful"
-    ? h("span", { class: "badge ok", title: "Nothing that changes what Energy Manager does was lost" }, "Faithful")
-    : h("span", { class: "badge warn", title: p.losses.join("\n") }, "Simplified")];
+  const out = [];
+  if (p.in_em) out.push(h("span", { class: "badge confirmed", title: "In Energy Manager's Available Electricity Plan list" }, "In Energy Manager"));
+  if (p.source === "hand") {
+    // Only worth saying beside converted plans
+    if (cache.library && cache.library.converted) out.push(h("span", { class: "badge plain", title: "Entered by hand by Energy Manager users" }, "Hand-made"));
+  }
+  else if (p.status === "faithful") out.push(h("span", { class: "badge ok", title: "Nothing that changes what Energy Manager does was lost" }, "Faithful"));
+  else out.push(h("span", { class: "badge warn", title: p.losses.join("\n") }, "Simplified"));
+  if (p.problems.length) out.push(h("span", { class: "badge err", title: p.problems.join("\n") }, "Fails 24-hour check"));
   for (const [key, label] of Object.entries(FEATURES)) if (p.sum.features[key]) out.push(h("span", { class: "badge plain" }, label));
   return out;
 }
@@ -238,7 +244,7 @@ const COLUMNS = [
   ["Free", (p) => p.sum.free || "", (p) => p.sum.free || "–", "nowrap"],
   ["Best feed-in", (p) => p.sum.fit, (p) => cents(p.sum.fit), "num"],
   ["Supply /day", (p) => p.sum.supply, (p) => dollars(p.sum.supply), "num"],
-  ["Conversion", (p) => p.status, (p) => badges(p)],
+  ["Status", (p) => `${p.in_em ? 0 : 1}${p.status}`, (p) => badges(p)],
 ];
 
 function planHref(p) {
@@ -258,8 +264,8 @@ function postcodeNote(pc, plans) {
   return h("p", { class: "muted" }, `${pc.code} is supplied by `,
     pc.networks.flatMap((n, i) => [i ? (i === pc.networks.length - 1 ? " or " : ", ") : "", h("b", {}, n)]),
     pc.networks.length > 1 ? ". Postcodes on a network boundary have two: your bill names yours." : ".",
-    " Plans not sold at this postcode are hidden.",
-    empty.length ? ` No plans on ${empty.join(" or ")} have been converted yet.` : "");
+    plans.some((p) => p.excluded_postcodes.length) ? " Plans not sold at this postcode are hidden." : "",
+    empty.length ? ` There are no plans on ${empty.join(" or ")} in the library yet.` : "");
 }
 
 async function renderList(params) {
@@ -303,7 +309,7 @@ async function renderList(params) {
   const inNetwork = plans.filter((p) => !f.dnsp || p.doc.dnsp === f.dnsp);
   const rows = inNetwork.filter((p) =>
     (!f.retailer || p.doc.provider === f.retailer) &&
-    (!f.conv || p.status === f.conv) &&
+    (!f.conv || (f.conv === "in_em" ? p.in_em : f.conv === "not_em" ? !p.in_em : p.status === f.conv)) &&
     (!f.feature || p.sum.features[f.feature]) &&
     (!f.q || `${p.label} ${p.plan_id || ""}`.toLowerCase().includes(f.q)));
   const col = COLUMNS.find((c) => c[0] === f.sort) || COLUMNS[1];
@@ -327,7 +333,7 @@ async function renderList(params) {
     if (v === "" || v.length === 4) set("postcode", v);
   });
   const filters = h("div", { class: "filters" },
-    h("label", {}, "Postcode", postcodeBox),
+    lib.postcodes ? h("label", {}, "Postcode", postcodeBox) : null,
     h("label", {}, "State", h("select", { onchange: (ev) => ev.target.value && set("state", ev.target.value) },
       pcStates.length ? h("option", { value: "", selected: true }, `From postcode (${pcStates.join(", ")})`) : null,
       states.map((s) => h("option", { value: s, selected: !pcStates.length && s === state }, `${s} (${lib.states[s]})`)))),
@@ -335,10 +341,14 @@ async function renderList(params) {
       options(plans.map((p) => p.doc.dnsp), f.dnsp, "All networks"))),
     h("label", {}, "Retailer", h("select", { onchange: (ev) => set("retailer", ev.target.value) },
       options(inNetwork.map((p) => p.doc.provider), f.retailer, "All retailers"))),
-    h("label", {}, "Conversion", h("select", { onchange: (ev) => set("conv", ev.target.value) },
+    // Only meaningful with converted plans: without them every plan is in Energy Manager's catalogue
+    lib.converted ? h("label", {}, "Status", h("select", { onchange: (ev) => set("conv", ev.target.value) },
       h("option", { value: "" }, "All"),
-      h("option", { value: "faithful", selected: f.conv === "faithful" }, "Faithful only"),
-      h("option", { value: "loss", selected: f.conv === "loss" }, "Simplified only"))),
+      h("option", { value: "in_em", selected: f.conv === "in_em" }, "In Energy Manager"),
+      h("option", { value: "not_em", selected: f.conv === "not_em" }, "Not in Energy Manager yet"),
+      h("option", { value: "hand", selected: f.conv === "hand" }, "Hand-made"),
+      h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: faithful"),
+      h("option", { value: "loss", selected: f.conv === "loss" }, "Converted: simplified"))) : null,
     h("label", {}, "Has", h("select", { onchange: (ev) => set("feature", ev.target.value) },
       h("option", { value: "" }, "Anything"),
       Object.entries(FEATURES).map(([k, v]) => h("option", { value: k, selected: f.feature === k }, v)))),
@@ -356,9 +366,13 @@ async function renderList(params) {
     pc ? postcodeNote(pc, plans) : null,
     h("div", { class: "summary" },
       h("span", {}, h("b", {}, String(rows.length)), pc && pc.networks.length
-        ? ` of ${plans.length} plans sold at ${pc.code}`
+        ? ` of ${plans.length} plans for ${pc.code}`
         : outside ? ` plans for ${pc.code}` : ` of ${plans.length} plans in ${state}`),
-      h("span", {}, "Pick one, then choose its label in Energy Manager's ", h("b", {}, "Available Electricity Plan"), " list.")),
+      lib.converted
+        ? h("span", {}, "Plans marked ", h("b", {}, "In Energy Manager"), " are in its ", h("b", {}, "Available Electricity Plan"),
+          " list. Converted plans aren't in that list yet: use their settings to set Energy Manager up by hand.")
+        : h("span", {}, "These are the plans in Energy Manager's ", h("b", {}, "Available Electricity Plan"),
+          " list: open one to see its times, rates and battery settings, and the label to choose.")),
     filters,
     h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, head), body)),
     rows.length > view.shown
@@ -394,6 +408,9 @@ function controlSettings(e, imp, exp) {
 
 function availability(p, code) {
   const excluded = p.excluded_postcodes;
+  if (p.source === "hand") {
+    return h("p", { class: "muted" }, `Hand-made plans have no postcode list: check with ${p.doc.provider} that it's sold at your address.`);
+  }
   if (code && /^\d{4}$/.test(code)) {
     return excluded.includes(code)
       ? h("div", { class: "notice err" }, h("b", {}, `Not sold at ${code}. `),
@@ -453,10 +470,13 @@ async function renderPlan(state, file, params) {
           h("h1", {}, `${p.doc.provider}: ${p.doc.plan}`),
           h("div", {}, badges(p))),
         h("div", { class: "actions" },
-          h("button", { class: "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
+          h("button", { class: p.in_em ? "btn" : "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
           p.source_url ? h("a", { class: "btn", href: p.source_url, rel: "noopener" }, "Energy Made Easy") : null,
-          h("a", { class: "btn", href: p.eta_url, rel: "noopener" }, "Source plan (ETA)"))),
-      h("div", { class: "label-box" }, h("span", { class: "muted" }, "Label in Energy Manager:"), h("code", {}, p.label), copyBtn),
+          p.eta_url ? h("a", { class: "btn", href: p.eta_url, rel: "noopener" }, "Source plan (ETA)") : null,
+          p.github_url ? h("a", { class: "btn", href: p.github_url, rel: "noopener" }, "Plan file on GitHub") : null)),
+      p.in_em
+        ? h("div", { class: "label-box" }, h("span", { class: "muted" }, "Choose in Energy Manager:"), h("code", {}, p.label), copyBtn)
+        : h("div", { class: "label-box" }, h("span", { class: "muted" }, "Label once it's in Energy Manager:"), h("code", {}, p.label)),
       h("div", { class: "facts" },
         h("div", {}, h("span", {}, "State"), p.doc.state),
         h("div", {}, h("span", {}, "Network"), p.doc.dnsp),
@@ -464,10 +484,23 @@ async function renderPlan(state, file, params) {
         h("div", {}, h("span", {}, "Plan ID"), p.plan_id || "–"),
         h("div", {}, h("span", {}, "Supply charge"), `${dollars(p.sum.supply)} a day`),
         h("div", {}, h("span", {}, "Checked against source"), p.doc.source_checked || "–"))),
-    p.losses.length
-      ? h("div", { class: "notice warn" }, h("b", {}, "Simplified for Energy Manager. "),
-        "Energy Manager can't hold everything in this plan:", h("ul", {}, p.losses.map((t) => h("li", {}, t))))
-      : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
+    p.in_em ? null : h("div", { class: "notice warn" }, h("b", {}, "Not in Energy Manager's plan list yet. "),
+      "Energy Manager loads its list from ",
+      h("a", { href: "https://github.com/ha-energymanager/energy-manager-tariffs", rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
+      ", which doesn't have the converted plans, and it can't import a downloaded file. Until the plan is added there, " +
+      "enter the times, rates and battery settings below in Energy Manager's custom tariff settings."),
+    p.problems.length
+      ? h("div", { class: "notice err" }, h("b", {}, "Fails Energy Manager's 24-hour check. "),
+        h("ul", {}, p.problems.map((t) => h("li", {}, t))))
+      : null,
+    p.source === "hand"
+      ? h("div", { class: "notice ok" }, h("b", {}, "Hand-made. "),
+        "Entered by hand by Energy Manager users and in Energy Manager's plan list. Disabled slots in these files can " +
+        "hold leftover values; only enabled slots are shown.")
+      : p.losses.length
+        ? h("div", { class: "notice warn" }, h("b", {}, "Simplified for Energy Manager. "),
+          "Energy Manager can't hold everything in this plan:", h("ul", {}, p.losses.map((t) => h("li", {}, t))))
+        : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
     p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ")}.`) : null,
     availability(p, params.get("postcode") || ""),
     h("div", { class: "grid-2" },
@@ -514,10 +547,44 @@ async function renderAbout() {
   const c = lib.counts;
   const li = (...t) => h("li", {}, ...t);
   const month = new Date(2000, lib.month - 1, 1).toLocaleString("en-AU", { month: "long" });
+  const repo = "https://github.com/ha-energymanager/energy-manager-tariffs";
+  const canHold = [h("h2", {}, "What Energy Manager can hold"),
+    h("ul", {},
+      li("One rate each for peak, shoulder and off-peak, with up to 3 time windows each; one extra \"additional\" window; one free window."),
+      li("Up to 3 feed-in windows, each with its own rate, and a daily kWh cap after which exports stop."),
+      li("The same times every day of the year."),
+      li("Import times must cover the whole day once, with no gaps or overlaps, and so must feed-in times. " +
+        `Every plan here is checked against that${c.hand_problems ? `: ${c.hand_problems} fail` : " and passes"}.`))];
+  if (!lib.converted) {
+    document.getElementById("app").replaceChildren(h("div", { class: "prose" },
+      h("h1", {}, "About these plans"),
+      h("p", {}, `These ${c.hand} plans are Energy Manager's plan catalogue: `, h("code", {}, "tariffs/index.json"),
+        " and its plan files in ", h("a", { href: repo, rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
+        ". Each was entered by hand in Energy Manager and exported."),
+      h("h2", {}, "Using a plan in Energy Manager"),
+      h("ul", {},
+        li("Set your ", h("b", {}, "Electricity Distributor"), ": Energy Manager only lists plans on that network."),
+        li("Press ", h("b", {}, "Refresh Electricity Plans"), ", choose the plan's label in ", h("b", {}, "Available Electricity Plan"),
+          " (copy it from the plan's page here), then press ", h("b", {}, "Import Selected Electricity Plan"), "."),
+        li("The plan's battery settings are a starting point: change them to suit your battery and house.")),
+      lib.postcodes ? h("p", {}, "The Postcode box shows the plans on your postcode's network or networks. " +
+        "These plans have no list of where they're sold, so check with the retailer that one is offered at your address.") : null,
+      ...canHold,
+      h("h2", {}, "Adding a plan"),
+      h("p", {}, "See ", h("a", { href: `${repo}/blob/main/CONTRIBUTING.md`, rel: "noopener" }, "CONTRIBUTING.md"),
+        ": create the plan in Energy Manager, export it, and send it as a pull request with its line in index.json.")));
+    return;
+  }
   document.getElementById("app").replaceChildren(h("div", { class: "prose" },
     h("h1", {}, "How plans are converted"),
-    h("p", {}, `Every plan here is converted automatically from the Energy Tariff Assistant library: ${c.faithful} faithfully, ` +
-      `${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
+    h("p", {}, `The library holds ${c.hand} hand-made plans, which are in Energy Manager's plan list, and plans converted ` +
+      `automatically from the Energy Tariff Assistant library: ${c.faithful} faithfully, ${c.loss} simplified, and ` +
+      `${c.unsupported} couldn't be converted.`),
+    h("h2", {}, "Which plans are in Energy Manager"),
+    h("p", {}, "Energy Manager loads its Available Electricity Plan list from ",
+      h("a", { href: "https://github.com/ha-energymanager/energy-manager-tariffs", rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
+      ". Plans marked In Energy Manager are in it. The converted plans aren't in it yet, and Energy Manager can't import " +
+      "a downloaded file, so set one up by hand from its plan page until it's added."),
     h("h2", {}, "Which plans"),
     h("ul", {},
       li("Residential plans only."),
@@ -526,11 +593,7 @@ async function renderAbout() {
       li("Networks Energy Manager supports. Western Australia isn't included."),
       li("Enter a postcode to see only its network's plans, without the plans Energy Made Easy says aren't sold there. " +
         "Energy Manager itself still lists every plan on your network.")),
-    h("h2", {}, "What Energy Manager can hold"),
-    h("ul", {},
-      li("One rate each for peak, shoulder and off-peak, with up to 3 time windows each; one extra \"additional\" window; one free window."),
-      li("Up to 3 feed-in windows, each with its own rate, and a daily kWh cap after which exports stop."),
-      li("The same times every day of the year.")),
+    ...canHold,
     h("h2", {}, "When a plan is simplified"),
     h("ul", {},
       li(`Different weekend times: the weekday times are used.`),
@@ -553,11 +616,16 @@ async function renderAbout() {
 async function render() {
   const { parts, params } = route();
   try {
+    const lib = await library();
+    // Without converted plans there's nothing "not available", and About describes the catalogue
+    const notAvailable = document.querySelector('[data-nav="unsupported"]');
+    if (notAvailable) notAvailable.hidden = !lib.converted;
+    const about = document.querySelector('[data-nav="about"]');
+    if (about) about.textContent = lib.converted ? "How plans are converted" : "About";
     if (parts[0] === "plan" && parts.length >= 3) await renderPlan(parts[1], parts.slice(2).join("/"), params);
-    else if (parts[0] === "unsupported") await renderUnsupported(params);
+    else if (parts[0] === "unsupported" && lib.converted) await renderUnsupported(params);
     else if (parts[0] === "about") await renderAbout();
     else await renderList(params);
-    const lib = await library();
     document.getElementById("built").textContent = ` Built ${lib.built_at.slice(0, 10)}.`;
   } catch (err) {
     document.getElementById("app").replaceChildren(h("p", { class: "notice err" }, `Couldn't load the library: ${err.message}`));

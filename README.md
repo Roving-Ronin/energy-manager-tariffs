@@ -3,25 +3,29 @@ Energy Manager Tariff Templates
 
 ## Plan library
 
-**Browse the plans:** https://roving-ronin.github.io/energy-manager-tariffs/
+**Browse the plans:** https://ha-energymanager.github.io/energy-manager-tariffs/ (this repo's GitHub Pages site)
 
-The plan library converts the Australian residential plans in the
-[Energy Tariff Assistant](https://github.com/Roving-Ronin/energy-tariff-assistant) library (from Energy Made Easy)
-into Energy Manager's custom tariff format, and shows them in a browser:
+The plan library shows the plans in this catalogue (`tariffs/index.json`), the list Energy Manager offers under
+*Available Electricity Plan*:
 
 - Filter by postcode, state, network, retailer and features (free window, grid charging, battery export window,
-  export cap), or search by plan name or ID.
-- Each plan shows its peak, shoulder, off-peak, free and feed-in times on a 24-hour timeline, the battery settings
-  it starts with, and anything Energy Manager can't hold (weekend or seasonal times, stepped feed-in, block rates).
-- Copy the plan's label to pick it in Energy Manager, or download its Energy Manager file.
+  export cap), or search by plan name.
+- Each plan shows its peak, shoulder, off-peak, free and feed-in times on a 24-hour timeline, its rates, and the
+  battery settings it starts with, with the label to choose in Energy Manager (Copy).
+- Every plan is checked against Energy Manager's rule that import and feed-in times each cover the whole day once.
 
-Plans with a controlled load, business plans and WA plans aren't included. How plans are converted is on the
-browser's *How plans are converted* page and in [CLAUDE.md](CLAUDE.md).
+To use a plan: set your *Electricity Distributor* in Energy Manager, press *Refresh Electricity Plans*, choose the
+plan's label in *Available Electricity Plan*, then press *Import Selected Electricity Plan*. To add a plan, see
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
-The hand-made plans in `tariffs/` are unchanged; the converted catalogue is built by
-`scripts/build_em_catalogue.py` and isn't committed here yet.
+The page is built by `scripts/build_em_catalogue.py` and published by `.github/workflows/pages.yaml` whenever
+`tariffs/` changes. The postcode lookup comes from the
+[Energy Tariff Assistant](https://github.com/Roving-Ronin/energy-tariff-assistant) library.
 
 ```bash
 python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build
 python3 -m http.server -d _build/site 8000
 ```
+
+`scripts/eta_to_em.py` can also convert the Energy Tariff Assistant's residential plans to Energy Manager's format
+(`--convert`); that isn't switched on yet. The rules are in [CLAUDE.md](CLAUDE.md).

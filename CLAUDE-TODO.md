@@ -11,8 +11,13 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   rate after a free-period cap 85.
 - 2026-12-04: `build_em_catalogue.py` writes EM's `index.json` and the plan browser (`site/`); preview checked
   with no console errors. Plan browser has the postcode lookup (ETA's postcode table and `excluded_postcodes`).
-- 2026-12-04: lives in Roving-Ronin/energy-manager-tariffs (`scripts/`, `site/`), branch `plan-library-browser`,
-  with `.github/workflows/pages.yaml` to publish the browser. `tariffs/` unchanged.
+- 2026-12-04: built in the fork Roving-Ronin/energy-manager-tariffs (`scripts/`, `site/`), branch
+  `plan-library-browser` (fork PR #2, merged 2026-12-04; the fork's Pages site is on), with
+  `.github/workflows/pages.yaml` to publish the browser. `tariffs/` unchanged. Stage 1 follows on branch
+  `plan-library-catalogue-only` (fork PR #3). **Goal: a PR to ha-energymanager/energy-manager-tariffs.**
+- 2026-12-04 (Justin): **stage 1** = the browser over the existing `tariffs/` only (17 plans: NSW 8, QLD 8,
+  TAS 1; all pass EM's 24-hour check), to confirm it works. Conversion is behind `--convert` and not used by the
+  workflow. **Stage 2** = the automation that converts ETA's plans into `tariffs/` and `index.json`.
 - Unsupported: more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
 
 ## To confirm with the EM developer
@@ -30,12 +35,25 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   apply its own thresholds so these should be set more permissively?
 
 ## Planned
-- **Turn on GitHub Pages** (Settings → Pages → Source: GitHub Actions) after the PR merges, then run the Plan
-  browser workflow once by hand. Link the browser from EM's tariff import help.
+- **Upstream PR** to ha-energymanager/energy-manager-tariffs (Justin to approve when): from the fork's `main` once
+  stage 1 is merged and checked on https://roving-ronin.github.io/energy-manager-tariffs/. The PR adds `scripts/`,
+  `site/`, the workflow, `CLAUDE*.md` and a README section; `tariffs/` unchanged. The description should say what
+  the EM developer must do: Settings → Pages → Source: GitHub Actions, then run the Plan browser workflow once; and
+  link the fork's site as the preview.
+- **After it's upstream:** link the browser from EM's tariff import help.
 - **Current plans only:** skip plans with `effective_to` in the past and plans superseded by a newer version
   (same `plan_id` + dnsp + `feed_in_option`); keep the newest.
 - **Tests:** pytest with a few fixture plans: flat, TOU, TOU + free capped, stepped feed-in, premium evening
   window, weekend-different, seasonal, 4-window export (unsupported). Check the 24-hour rule in every test.
+- **Stage 2: converted plans into `tariffs/` and `index.json`** (EM only lists upstream's catalogue and can't
+  import a file). A workflow that runs the converter and opens a PR with the changed files (never a push to main),
+  then the browser shows them as catalogue plans with no `--convert`. Needs: what to do where a hand-made and a
+  converted plan are the same plan (keep, replace, or both), the catalogue size question above, and a way to keep
+  the conversion notes (simplified / faithful) for the browser, e.g. extra keys in `index.json` (EM ignores them).
+  Keep it out of the first upstream PR so the browser can be reviewed on its own.
+- **Plan browser: link hand-made and converted versions of the same plan** (e.g. Covau Solar Max TOU on Essential
+  Energy is in both); names differ ("Covau"/"CovaU", "Solar Max TOU"/"SolarMax NSW Essential Residential TOU"), so
+  match on retailer + network + effective date + rates rather than names.
 - **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
 - **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. Adding
   `excluded_postcodes` to `index.json` (EM ignores unknown keys) and a postcode helper in EM would let its list
