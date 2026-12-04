@@ -1,0 +1,568 @@
+"use strict";
+// Energy Manager tariff plan library. Plain JS, no build. Plan names are other people's text: the DOM is built from
+// text nodes only (h()), never innerHTML.
+
+const STATES = ["NSW", "ACT", "VIC", "QLD", "SA", "TAS"];
+const IMPORT_BUCKETS = [
+  // key, label, window count, colour
+  ["peak", "Peak", 3, "#d64545"],
+  ["shoulder", "Shoulder", 3, "#e0a100"],
+  ["offpeak", "Off-peak", 3, "#2b7bd6"],
+  ["additional", "Additional", 1, "#7a5af5"],
+  ["free", "Free", 1, "#1d9a4f"],
+];
+const EXPORT_COLOURS = ["#0f7a6c", "#3aa391", "#8fcfc2"];
+const FEATURES = {
+  free: "Free window",
+  grid: "Grid charging",
+  battery: "Battery export window",
+  cap: "Export cap",
+};
+const PAGE = 200;
+
+const cache = { library: null, states: {}, unsupported: null, postcodes: undefined };
+const SAVED_POSTCODE = "em-tariffs-postcode";
+const view = { shown: PAGE };
+
+// ---------- helpers ----------
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs || {})) {
+    if (value === null || value === undefined || value === false) continue;
+    if (key === "class") el.className = value;
+    else if (key === "style") el.style.cssText = value;
+    else if (key.startsWith("on")) el.addEventListener(key.slice(2), value);
+    else el.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    el.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return el;
+}
+
+async function getJSON(url) {
+  const res = await fetch(url, { cache: "no-cache" });
+  if (!res.ok) throw new Error(`${url}: ${res.status}`);
+  return res.json();
+}
+
+async function library() {
+  if (!cache.library) cache.library = await getJSON("data/library.json");
+  return cache.library;
+}
+
+async function statePlans(state) {
+  if (!cache.states[state]) {
+    const data = await getJSON(`data/${encodeURIComponent(state)}.json`);
+    cache.states[state] = data.plans.map((p) => ({ ...p, sum: summarise(p.doc) }));
+  }
+  return cache.states[state];
+}
+
+async function postcodeTable() {
+  if (cache.postcodes === undefined) {
+    try { cache.postcodes = (await getJSON("data/postcodes.json")).postcodes; } catch { cache.postcodes = null; }
+  }
+  return cache.postcodes;
+}
+
+// The state a postcode's first digit gives, with the ACT's ranges inside NSW's (as ETA's browser).
+function postcodeState(code) {
+  if (!/^\d{4}$/.test(code) || code[0] === "1") return null;
+  const n = Number(code);
+  if ((n >= 200 && n <= 299) || (n >= 2600 && n <= 2618) || (n >= 2900 && n <= 2920)) return "ACT";
+  if (code[0] === "0") return n >= 800 ? "NT" : null;
+  return { 2: "NSW", 3: "VIC", 8: "VIC", 4: "QLD", 9: "QLD", 5: "SA", 6: "WA", 7: "TAS" }[code[0]] || null;
+}
+
+// A postcode's state and networks (most plans on Energy Made Easy first).
+async function postcodeInfo(code) {
+  if (!code) return null;
+  const table = await postcodeTable();
+  const found = (table && table[code]) || {};
+  const networks = Object.keys(found).sort((a, b) => found[b] - found[a] || (a < b ? -1 : 1));
+  return { code, region: postcodeState(code), networks };
+}
+
+function savedPostcode(value) {
+  try {
+    if (value === undefined) return localStorage.getItem(SAVED_POSTCODE) || "";
+    if (value) localStorage.setItem(SAVED_POSTCODE, value); else localStorage.removeItem(SAVED_POSTCODE);
+  } catch { /* storage may be unavailable */ }
+  return value || "";
+}
+
+const cents = (v) => (v === null || v === undefined ? "–" : `${(v * 100).toFixed(2)}c`);
+const dollars = (v) => (v === null || v === undefined ? "–" : `$${Number(v).toFixed(4)}`);
+const hm = (t) => (t || "00:00:00").slice(0, 5);
+const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
+
+function route() {
+  const hash = decodeURIComponent(location.hash.replace(/^#\/?/, ""));
+  const [path, query = ""] = hash.split("?");
+  return { parts: path.split("/").filter(Boolean), params: new URLSearchParams(query) };
+}
+
+function go(parts, params) {
+  const q = params && [...params].length ? `?${params}` : "";
+  location.hash = `#/${parts.map(encodeURIComponent).join("/")}${q}`;
+}
+
+function setNav(name) {
+  for (const a of document.querySelectorAll("[data-nav]")) a.classList.toggle("active", a.dataset.nav === name);
+}
+
+// ---------- reading an EM plan ----------
+const ent = (e, kind, key) => e[`input_${kind}.other_${key}`];
+
+function slotWindows(e, key, count) {
+  const out = [];
+  for (let i = 1; i <= count; i++) {
+    if (!ent(e, "boolean", `${key}_${i}`)) continue;
+    out.push({ i, start: ent(e, "datetime", `${key}_${i}_start`), end: ent(e, "datetime", `${key}_${i}_end`) });
+  }
+  return out;
+}
+
+function windowText(w) {
+  return w.start === w.end ? "All day" : `${hm(w.start)}–${hm(w.end) === "00:00" ? "24:00" : hm(w.end)}`;
+}
+
+function minutesOfWindow(w) {
+  const a = mins(w.start);
+  const b = mins(w.end);
+  if (a === b) return [[0, 1440]];
+  if (b > a) return [[a, b]];
+  return [[a, 1440], [0, b]].filter(([x, y]) => y > x);
+}
+
+function importSlots(e) {
+  return IMPORT_BUCKETS.map(([key, label, count, colour]) => {
+    const windows = slotWindows(e, key, count);
+    if (!windows.length) return null;
+    const rate = key === "free" ? 0 : ent(e, "number", `${key}_tariff`);
+    const charge = key === "free"
+      ? !!ent(e, "boolean", "free_bat_1")
+      : windows.some((w) => ent(e, "boolean", `${key}_bat_${w.i}`));
+    return { key, label, colour, rate, windows, charge };
+  }).filter(Boolean);
+}
+
+function exportSlots(e) {
+  const out = [];
+  for (let i = 1; i <= 3; i++) {
+    if (!ent(e, "boolean", `export_${i}`)) continue;
+    out.push({
+      i,
+      label: `Export ${i}`,
+      colour: EXPORT_COLOURS[i - 1],
+      rate: ent(e, "number", `export_${i}_tariff`),
+      windows: [{ start: ent(e, "datetime", `export_${i}_start`), end: ent(e, "datetime", `export_${i}_end`) }],
+      cap: ent(e, "boolean", `export_${i}_limit`) ? ent(e, "number", `export_${i}_kwh`) : 0,
+      battery: !!ent(e, "boolean", `export_${i}_export`),
+      floor: ent(e, "number", `export_${i}_battery_limit`),
+    });
+  }
+  return out;
+}
+
+function summarise(doc) {
+  const e = doc.entities;
+  const imp = importSlots(e);
+  const exp = exportSlots(e);
+  const rate = (k) => imp.find((s) => s.key === k)?.rate ?? null;
+  const free = imp.find((s) => s.key === "free");
+  return {
+    peak: rate("peak"),
+    shoulder: rate("shoulder"),
+    offpeak: rate("offpeak"),
+    free: free ? windowText(free.windows[0]) : null,
+    fit: exp.length ? Math.max(...exp.map((s) => s.rate)) : 0,
+    supply: e["input_number.electricity_provider_daily_charge"],
+    features: {
+      free: !!free,
+      grid: imp.some((s) => s.key !== "free" && s.charge),
+      battery: exp.some((s) => s.battery),
+      cap: exp.some((s) => s.cap > 0),
+    },
+  };
+}
+
+// ---------- shared views ----------
+function timeline(slots) {
+  const owner = new Array(1440).fill(null);
+  for (const s of slots) for (const w of s.windows) for (const [a, b] of minutesOfWindow(w)) {
+    for (let m = a; m < b; m++) owner[m] = s;
+  }
+  const bar = h("div", { class: "tl-bar" });
+  let start = 0;
+  for (let m = 1; m <= 1440; m++) {
+    if (m < 1440 && owner[m] === owner[start]) continue;
+    const s = owner[start];
+    const width = ((m - start) / 1440) * 100;
+    bar.append(h("div", {
+      class: "tl-seg",
+      style: `width:${width}%;background:${s ? s.colour : "transparent"}`,
+      title: s ? `${s.label}: ${String(Math.floor(start / 60)).padStart(2, "0")}:${String(start % 60).padStart(2, "0")}` +
+        `–${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}, ${cents(s.rate)}` : "not covered",
+    }, width > 6 && s ? h("span", {}, s.label) : null));
+    start = m;
+  }
+  return h("div", { class: "timeline" },
+    h("div", { class: "tl-row" }, h("div", { class: "tl-label" }, "Every day"), bar),
+    h("div", { class: "tl-axis" }, h("div"), h("div", {}, ...["00:00", "06:00", "12:00", "18:00", "24:00"].map((t) => h("span", {}, t)))));
+}
+
+function legend(slots) {
+  return h("div", { class: "legend" }, slots.map((s) => h("span", {}, h("i", { style: `background:${s.colour}` }), `${s.label} ${cents(s.rate)}`)));
+}
+
+function badges(p) {
+  const out = [p.status === "faithful"
+    ? h("span", { class: "badge ok", title: "Nothing that changes what Energy Manager does was lost" }, "Faithful")
+    : h("span", { class: "badge warn", title: p.losses.join("\n") }, "Simplified")];
+  for (const [key, label] of Object.entries(FEATURES)) if (p.sum.features[key]) out.push(h("span", { class: "badge plain" }, label));
+  return out;
+}
+
+// ---------- plan list ----------
+const COLUMNS = [
+  ["Retailer", (p) => p.doc.provider, (p) => p.doc.provider],
+  ["Plan", (p) => p.doc.plan, (p) => h("a", { href: planHref(p) }, p.doc.plan)],
+  ["Network", (p) => p.doc.dnsp, (p) => p.doc.dnsp],
+  ["From", (p) => p.doc.effective_from, (p) => p.doc.effective_from, "nowrap"],
+  ["Peak", (p) => p.sum.peak ?? -1, (p) => cents(p.sum.peak), "num"],
+  ["Shoulder", (p) => p.sum.shoulder ?? -1, (p) => cents(p.sum.shoulder), "num"],
+  ["Off-peak", (p) => p.sum.offpeak ?? -1, (p) => cents(p.sum.offpeak), "num"],
+  ["Free", (p) => p.sum.free || "", (p) => p.sum.free || "–", "nowrap"],
+  ["Best feed-in", (p) => p.sum.fit, (p) => cents(p.sum.fit), "num"],
+  ["Supply /day", (p) => p.sum.supply, (p) => dollars(p.sum.supply), "num"],
+  ["Conversion", (p) => p.status, (p) => badges(p)],
+];
+
+function planHref(p) {
+  const q = route().params.get("postcode") || savedPostcode();
+  return `#/plan/${encodeURIComponent(p.doc.state)}/${encodeURIComponent(p.file)}${q ? `?postcode=${encodeURIComponent(q)}` : ""}`;
+}
+
+function postcodeNote(pc, plans) {
+  if (!pc.region) return h("p", { class: "notice err" }, `${pc.code} isn't a postcode for a supply address: enter 4 digits (not a PO box).`);
+  if (pc.region === "WA" || pc.region === "NT") {
+    return h("p", { class: "notice warn" }, `${pc.code} is in ${pc.region}. Energy Manager has no plans for ${pc.region} networks.`);
+  }
+  if (!pc.networks.length) {
+    return h("p", { class: "muted" }, `${pc.code} is in ${pc.region}, but Energy Made Easy lists no plans for it, so all of ${pc.region}'s plans are shown.`);
+  }
+  const empty = pc.networks.filter((n) => !plans.some((p) => p.doc.dnsp === n));
+  return h("p", { class: "muted" }, `${pc.code} is supplied by `,
+    pc.networks.flatMap((n, i) => [i ? (i === pc.networks.length - 1 ? " or " : ", ") : "", h("b", {}, n)]),
+    pc.networks.length > 1 ? ". Postcodes on a network boundary have two: your bill names yours." : ".",
+    " Plans not sold at this postcode are hidden.",
+    empty.length ? ` No plans on ${empty.join(" or ")} have been converted yet.` : "");
+}
+
+async function renderList(params) {
+  setNav("list");
+  const lib = await library();
+  const states = STATES.filter((s) => lib.states[s]);
+  if (!params.has("postcode") && !params.has("state") && savedPostcode()) params.set("postcode", savedPostcode());
+  const pc = await postcodeInfo((params.get("postcode") || "").trim());
+  // A postcode picks its networks' states (2620: Essential Energy in NSW and Evoenergy in the ACT)
+  const pcStates = pc && pc.networks.length
+    ? [...new Set(pc.networks.flatMap((n) => lib.networks[n] || []))]
+    : pc && states.includes(pc.region) ? [pc.region] : [];
+  const state = pcStates.length ? pcStates[0] : states.includes(params.get("state")) ? params.get("state") : states[0];
+  const scope = pcStates.length ? pcStates : [state];
+  const app = document.getElementById("app");
+  app.replaceChildren(h("p", { class: "muted" }, `Loading ${scope.join(" and ")}…`));
+  const outside = pc && pc.region && !pc.networks.length && !states.includes(pc.region); // WA, NT
+  const plans = outside ? [] : (await Promise.all(scope.map(statePlans))).flat()
+    .filter((p) => !pc || !pc.networks.length || pc.networks.includes(p.doc.dnsp))
+    .filter((p) => !pc || !pc.region || !p.excluded_postcodes.includes(pc.code));
+
+  const f = {
+    dnsp: params.get("dnsp") || "",
+    retailer: params.get("retailer") || "",
+    q: (params.get("q") || "").toLowerCase(),
+    conv: params.get("conv") || "",
+    feature: params.get("feature") || "",
+    sort: params.get("sort") || "Plan",
+    dir: params.get("dir") === "desc" ? -1 : 1,
+  };
+  const set = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value); else next.delete(key);
+    if (key === "state" || key === "postcode") { next.delete("dnsp"); next.delete("retailer"); }
+    if (key === "state") { next.delete("postcode"); savedPostcode(""); }
+    if (key === "postcode") { next.delete("state"); savedPostcode(value); }
+    view.shown = PAGE;
+    go([], next);
+  };
+
+  const inNetwork = plans.filter((p) => !f.dnsp || p.doc.dnsp === f.dnsp);
+  const rows = inNetwork.filter((p) =>
+    (!f.retailer || p.doc.provider === f.retailer) &&
+    (!f.conv || p.status === f.conv) &&
+    (!f.feature || p.sum.features[f.feature]) &&
+    (!f.q || `${p.label} ${p.plan_id || ""}`.toLowerCase().includes(f.q)));
+  const col = COLUMNS.find((c) => c[0] === f.sort) || COLUMNS[1];
+  rows.sort((a, b) => {
+    const x = col[1](a), y = col[1](b);
+    return (x < y ? -1 : x > y ? 1 : 0) * f.dir || a.label.localeCompare(b.label);
+  });
+
+  const options = (values, current, any) => [h("option", { value: "" }, any),
+    ...[...new Set(values)].sort().map((v) => h("option", { value: v, selected: v === current }, v))];
+  const search = h("input", { type: "search", placeholder: "Plan name or plan ID", value: params.get("q") || "" });
+  let timer;
+  search.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(() => set("q", search.value.trim()), 300); });
+
+  const postcodeBox = h("input", {
+    type: "text", inputmode: "numeric", maxlength: "4", class: "postcode", placeholder: "e.g. 2580",
+    value: params.get("postcode") || "", "aria-label": "Postcode",
+  });
+  postcodeBox.addEventListener("input", () => {
+    const v = postcodeBox.value.trim();
+    if (v === "" || v.length === 4) set("postcode", v);
+  });
+  const filters = h("div", { class: "filters" },
+    h("label", {}, "Postcode", postcodeBox),
+    h("label", {}, "State", h("select", { onchange: (ev) => ev.target.value && set("state", ev.target.value) },
+      pcStates.length ? h("option", { value: "", selected: true }, `From postcode (${pcStates.join(", ")})`) : null,
+      states.map((s) => h("option", { value: s, selected: !pcStates.length && s === state }, `${s} (${lib.states[s]})`)))),
+    h("label", {}, "Network", h("select", { onchange: (ev) => set("dnsp", ev.target.value) },
+      options(plans.map((p) => p.doc.dnsp), f.dnsp, "All networks"))),
+    h("label", {}, "Retailer", h("select", { onchange: (ev) => set("retailer", ev.target.value) },
+      options(inNetwork.map((p) => p.doc.provider), f.retailer, "All retailers"))),
+    h("label", {}, "Conversion", h("select", { onchange: (ev) => set("conv", ev.target.value) },
+      h("option", { value: "" }, "All"),
+      h("option", { value: "faithful", selected: f.conv === "faithful" }, "Faithful only"),
+      h("option", { value: "loss", selected: f.conv === "loss" }, "Simplified only"))),
+    h("label", {}, "Has", h("select", { onchange: (ev) => set("feature", ev.target.value) },
+      h("option", { value: "" }, "Anything"),
+      Object.entries(FEATURES).map(([k, v]) => h("option", { value: k, selected: f.feature === k }, v)))),
+    h("label", {}, "Search", search));
+
+  const head = h("tr", {}, COLUMNS.map(([name, , , cls]) => h("th", {
+    class: `sortable ${name === col[0] ? (f.dir > 0 ? "sorted-asc" : "sorted-desc") : ""} ${cls === "num" ? "num" : ""}`,
+    onclick: () => { const n = new URLSearchParams(params); n.set("sort", name); n.set("dir", name === col[0] && f.dir > 0 ? "desc" : "asc"); go([], n); },
+  }, name)));
+  const body = h("tbody", {}, rows.slice(0, view.shown).map((p) =>
+    h("tr", {}, COLUMNS.map(([, , cell, cls]) => h("td", { class: cls || "" }, cell(p))))));
+
+  app.replaceChildren(...[
+    h("h1", {}, "Electricity plans for Energy Manager"),
+    pc ? postcodeNote(pc, plans) : null,
+    h("div", { class: "summary" },
+      h("span", {}, h("b", {}, String(rows.length)), pc && pc.networks.length
+        ? ` of ${plans.length} plans sold at ${pc.code}`
+        : outside ? ` plans for ${pc.code}` : ` of ${plans.length} plans in ${state}`),
+      h("span", {}, "Pick one, then choose its label in Energy Manager's ", h("b", {}, "Available Electricity Plan"), " list.")),
+    filters,
+    h("div", { class: "table-wrap" }, h("table", {}, h("thead", {}, head), body)),
+    rows.length > view.shown
+      ? h("div", { class: "more-row" }, h("button", { class: "btn", onclick: () => { view.shown += PAGE; render(); } },
+        `Show ${Math.min(PAGE, rows.length - view.shown)} more`))
+      : null,
+    rows.length ? null : h("p", { class: "muted" }, "No plans match these filters.")].filter(Boolean));
+}
+
+// ---------- plan page ----------
+function controlSettings(e, imp, exp) {
+  const items = [];
+  const free = imp.find((s) => s.key === "free");
+  if (free) {
+    const cap = ent(e, "boolean", "free_import_limit") ? ent(e, "number", "free_kwh") : 0;
+    items.push(`Free window ${windowText(free.windows[0])}: charge the battery from the grid` +
+      (ent(e, "boolean", "free_force_import") ? " and force import" : "") +
+      (cap ? `, up to ${cap} kWh a day` : "") +
+      (ent(e, "boolean", "free_1_restrict") ? `; battery use restricted while under ${ent(e, "number", "free_1_battery_restrict_under")}%` : "") + ".");
+  }
+  const charging = imp.filter((s) => s.key !== "free" && s.charge);
+  items.push(charging.length
+    ? `Grid charging allowed in ${charging.map((s) => `${s.label.toLowerCase()} (${s.windows.map(windowText).join(", ")})`).join(" and ")}.`
+    : free ? "No grid charging outside the free window." : "No grid charging: the rates don't leave enough margin.");
+  for (const s of exp) {
+    if (s.battery) items.push(`${s.label} (${windowText(s.windows[0])}, ${cents(s.rate)}): export from the battery down to ${s.floor}%` +
+      (s.cap ? `, stopping after ${s.cap} kWh` : "") + ".");
+    else if (s.cap) items.push(`${s.label} (${windowText(s.windows[0])}): exports stop after ${s.cap} kWh a day (nothing is paid after that).`);
+  }
+  if (!exp.some((s) => s.battery)) items.push("No battery export to the grid: no feed-in window pays enough.");
+  return h("ul", { class: "settings" }, items.map((t) => h("li", {}, t)));
+}
+
+function availability(p, code) {
+  const excluded = p.excluded_postcodes;
+  if (code && /^\d{4}$/.test(code)) {
+    return excluded.includes(code)
+      ? h("div", { class: "notice err" }, h("b", {}, `Not sold at ${code}. `),
+        `${p.doc.provider} doesn't offer this plan at ${code}, though ${p.doc.dnsp} supplies it.`)
+      : h("p", { class: "muted" }, `Sold at ${code}, as far as Energy Made Easy says.`);
+  }
+  if (!excluded.length) return h("p", { class: "muted" }, `Sold everywhere on the ${p.doc.dnsp} network.`);
+  return h("details", {}, h("summary", {}, `Not sold at ${excluded.length} postcode${excluded.length === 1 ? "" : "s"} on the ${p.doc.dnsp} network`),
+    h("p", { class: "muted" }, excluded.join(", ")));
+}
+
+function download(p) {
+  const blob = new Blob([JSON.stringify(p.doc, null, 2) + "\n"], { type: "application/json" });
+  const a = h("a", { href: URL.createObjectURL(blob), download: p.file });
+  document.body.append(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
+async function renderPlan(state, file, params) {
+  setNav("list");
+  const app = document.getElementById("app");
+  const plans = await statePlans(state);
+  const p = plans.find((x) => x.file === file);
+  if (!p) {
+    app.replaceChildren(h("h1", {}, "Plan not found"), h("p", {}, h("a", { href: "#/" }, "Back to the plans")));
+    return;
+  }
+  const e = p.doc.entities;
+  const imp = importSlots(e);
+  const exp = exportSlots(e);
+  const copyBtn = h("button", { class: "btn" }, "Copy label");
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(p.label); copyBtn.textContent = "Copied"; } catch { copyBtn.textContent = "Copy failed"; }
+    setTimeout(() => { copyBtn.textContent = "Copy label"; }, 1500);
+  });
+
+  const importRows = imp.map((s) => h("tr", {},
+    h("td", {}, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
+    h("td", { class: "num" }, cents(s.rate)),
+    h("td", {}, s.windows.map(windowText).join(", ")),
+    h("td", {}, s.charge ? "Yes" : "No")));
+  const exportRows = exp.map((s) => h("tr", {},
+    h("td", {}, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
+    h("td", { class: "num" }, cents(s.rate)),
+    h("td", {}, windowText(s.windows[0])),
+    h("td", {}, s.cap ? `${s.cap} kWh` : "–"),
+    h("td", {}, s.battery ? `Yes, down to ${s.floor}%` : "No")));
+
+  app.replaceChildren(...[
+    h("p", {}, params.get("postcode")
+      ? h("a", { href: `#/?postcode=${encodeURIComponent(params.get("postcode"))}` }, `← Plans at ${params.get("postcode")}`)
+      : h("a", { href: `#/?state=${encodeURIComponent(state)}` }, `← ${state} plans`)),
+    h("div", { class: "card" },
+      h("div", { class: "plan-head" },
+        h("div", {},
+          h("h1", {}, `${p.doc.provider}: ${p.doc.plan}`),
+          h("div", {}, badges(p))),
+        h("div", { class: "actions" },
+          h("button", { class: "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
+          p.source_url ? h("a", { class: "btn", href: p.source_url, rel: "noopener" }, "Energy Made Easy") : null,
+          h("a", { class: "btn", href: p.eta_url, rel: "noopener" }, "Source plan (ETA)"))),
+      h("div", { class: "label-box" }, h("span", { class: "muted" }, "Label in Energy Manager:"), h("code", {}, p.label), copyBtn),
+      h("div", { class: "facts" },
+        h("div", {}, h("span", {}, "State"), p.doc.state),
+        h("div", {}, h("span", {}, "Network"), p.doc.dnsp),
+        h("div", {}, h("span", {}, "Effective from"), p.doc.effective_from),
+        h("div", {}, h("span", {}, "Plan ID"), p.plan_id || "–"),
+        h("div", {}, h("span", {}, "Supply charge"), `${dollars(p.sum.supply)} a day`),
+        h("div", {}, h("span", {}, "Checked against source"), p.doc.source_checked || "–"))),
+    p.losses.length
+      ? h("div", { class: "notice warn" }, h("b", {}, "Simplified for Energy Manager. "),
+        "Energy Manager can't hold everything in this plan:", h("ul", {}, p.losses.map((t) => h("li", {}, t))))
+      : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
+    p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ")}.`) : null,
+    availability(p, params.get("postcode") || ""),
+    h("div", { class: "grid-2" },
+      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"), timeline(imp), legend(imp),
+        h("table", {}, h("thead", {}, h("tr", {}, ["Period", "Rate", "Times", "Grid charging"].map((t) => h("th", {}, t)))), h("tbody", {}, importRows))),
+      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Selling (feed-in)"), timeline(exp), legend(exp),
+        h("table", {}, h("thead", {}, h("tr", {}, ["Slot", "Rate", "Times", "Daily cap", "Battery export"].map((t) => h("th", {}, t)))), h("tbody", {}, exportRows)))),
+    h("div", { class: "card", style: "margin-top:16px" }, h("h2", { style: "margin-top:0" }, "What Energy Manager will do"),
+      controlSettings(e, imp, exp),
+      h("p", { class: "muted small" }, "These are the plan's starting settings. You can change them in Energy Manager after importing.")),
+    h("details", {}, h("summary", {}, "Energy Manager file (JSON)"), h("pre", { class: "json" }, JSON.stringify(p.doc, null, 2)))]
+    .filter(Boolean));
+}
+
+// ---------- not available ----------
+async function renderUnsupported(params) {
+  setNav("unsupported");
+  if (!cache.unsupported) cache.unsupported = (await getJSON("data/unsupported.json")).plans;
+  const lib = await library();
+  const all = cache.unsupported;
+  const state = params.get("state") || "";
+  const rows = all.filter((p) => !state || p.state === state);
+  const app = document.getElementById("app");
+  app.replaceChildren(
+    h("h1", {}, "Plans not available in Energy Manager"),
+    h("p", { class: "prose" }, `These ${all.length} residential plans are in the Energy Tariff Assistant library but don't fit ` +
+      `Energy Manager's plan format. Plans with a controlled load (${lib.counts.skipped_controlled_load}) aren't listed here or converted: ` +
+      "see How plans are converted."),
+    h("div", { class: "filters" }, h("label", {}, "State", h("select", {
+      onchange: (ev) => go(["unsupported"], ev.target.value ? new URLSearchParams({ state: ev.target.value }) : null),
+    }, h("option", { value: "" }, "All states"), [...new Set(all.map((p) => p.state))].sort()
+      .map((s) => h("option", { value: s, selected: s === state }, s))))),
+    h("div", { class: "table-wrap" }, h("table", {},
+      h("thead", {}, h("tr", {}, ["Retailer", "Plan", "State", "Network", "Why"].map((t) => h("th", {}, t)))),
+      h("tbody", {}, rows.map((p) => h("tr", {},
+        h("td", {}, p.retailer), h("td", {}, h("a", { href: `https://github.com/Roving-Ronin/energy-tariff-assistant/blob/main/${p.eta_file}`, rel: "noopener" }, p.plan)),
+        h("td", {}, p.state), h("td", {}, p.dnsp), h("td", {}, p.reason)))))));
+}
+
+// ---------- about ----------
+async function renderAbout() {
+  setNav("about");
+  const lib = await library();
+  const c = lib.counts;
+  const li = (...t) => h("li", {}, ...t);
+  const month = new Date(2000, lib.month - 1, 1).toLocaleString("en-AU", { month: "long" });
+  document.getElementById("app").replaceChildren(h("div", { class: "prose" },
+    h("h1", {}, "How plans are converted"),
+    h("p", {}, `Every plan here is converted automatically from the Energy Tariff Assistant library: ${c.faithful} faithfully, ` +
+      `${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
+    h("h2", {}, "Which plans"),
+    h("ul", {},
+      li("Residential plans only."),
+      li(`No plans with a controlled load (${c.skipped_controlled_load} left out). Homes with solar and a battery are expected to heat ` +
+        "water from solar, a solar-surplus diverter, or cheap or free import times rather than a controlled-load circuit."),
+      li("Networks Energy Manager supports. Western Australia isn't included."),
+      li("Enter a postcode to see only its network's plans, without the plans Energy Made Easy says aren't sold there. " +
+        "Energy Manager itself still lists every plan on your network.")),
+    h("h2", {}, "What Energy Manager can hold"),
+    h("ul", {},
+      li("One rate each for peak, shoulder and off-peak, with up to 3 time windows each; one extra \"additional\" window; one free window."),
+      li("Up to 3 feed-in windows, each with its own rate, and a daily kWh cap after which exports stop."),
+      li("The same times every day of the year.")),
+    h("h2", {}, "When a plan is simplified"),
+    h("ul", {},
+      li(`Different weekend times: the weekday times are used.`),
+      li(`Seasonal times: the season covering ${month} is used.`),
+      li("Feed-in that drops to a lower rate after so many kWh: the first rate is used, and there is no cap unless it's a battery-export window."),
+      li("Block rates (e.g. the first 15 kWh a day at one price): the first rate is used."),
+      li("A capped free window: Energy Manager has no field for the rate after the cap."),
+      li("Demand charges are left out; they don't change the time-of-use rates.")),
+    h("h2", {}, "Battery settings"),
+    h("ul", {},
+      li("With a free window, the battery charges from the grid there and nowhere else."),
+      li("Without one, grid charging is allowed in the cheapest period when peak costs at least 15c more."),
+      li("Battery export is turned on in a time-limited feed-in window that pays at least 12c and more than charging costs, down to 80% charge. " +
+        "Elsewhere the battery doesn't export."),
+      li("Flat-rate plans are one all-day shoulder period.")),
+    h("p", { class: "muted" }, "These are starting settings. Change them in Energy Manager to suit your battery and house.")));
+}
+
+// ---------- router ----------
+async function render() {
+  const { parts, params } = route();
+  try {
+    if (parts[0] === "plan" && parts.length >= 3) await renderPlan(parts[1], parts.slice(2).join("/"), params);
+    else if (parts[0] === "unsupported") await renderUnsupported(params);
+    else if (parts[0] === "about") await renderAbout();
+    else await renderList(params);
+    const lib = await library();
+    document.getElementById("built").textContent = ` Built ${lib.built_at.slice(0, 10)}.`;
+  } catch (err) {
+    document.getElementById("app").replaceChildren(h("p", { class: "notice err" }, `Couldn't load the library: ${err.message}`));
+  }
+}
+
+window.addEventListener("hashchange", () => { render(); window.scrollTo(0, 0); });
+render();

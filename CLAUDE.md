@@ -1,0 +1,198 @@
+# CLAUDE.md: ETA to Energy Manager plan conversion
+
+Guidance for Claude Code when working on `scripts/eta_to_em.py` and the plan browser in this repo
+(Roving-Ronin/energy-manager-tariffs, a fork of ha-energymanager/energy-manager-tariffs). This file holds the
+conversion rules and the facts they rest on. Planned and open work is in `CLAUDE-TODO.md`. Read both at the start
+of a session.
+
+## What it does
+
+`eta_to_em.py` converts Energy Tariff Assistant (ETA) library plans (`"format": "ha_tariff_plan"`, v1) into
+Energy Manager (EM) custom tariff files (`"format": "energy_manager_custom_tariff"`, v1) for the
+energy-manager-tariffs catalogue (`tariffs/*.json` + `tariffs/index.json`).
+
+```bash
+python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --library --out out --report report.csv
+python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --library --state NSW --out out
+python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --month 6 PLAN.json ...   # pick the season by month
+```
+
+It imports the ETA engine (`custom_components/energy_tariff_assistant/engine`, pure Python, no Home Assistant)
+from `--eta-repo`, so period matching is identical to the integration's. The report CSV lists each plan as
+`clean`, `lossy` (with what was lost) or `unsupported` (with why).
+
+## Files
+
+| File | Role |
+|---|---|
+| `scripts/eta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
+| `scripts/build_em_catalogue.py` | Converts the whole library and writes `<out>/tariffs/*.json` + `<out>/tariffs/index.json` (EM's catalogue) and `<out>/site/` (the plan browser). Fails on a duplicate label or file name. |
+| `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
+| `.github/workflows/pages.yaml` | Builds the browser from ETA's `main` and publishes it to GitHub Pages (push to `main`, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
+| `tariffs/` | EM's catalogue as EM reads it today: the 17 hand-made plans from upstream. **Not changed by the converter yet**; the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
+
+```bash
+python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build   # month defaults to this month
+python3 -m http.server -d _build/site 8000                                                  # browse it locally
+```
+
+Published at https://roving-ronin.github.io/energy-manager-tariffs/ once Pages is on.
+
+## Plan browser
+- Same idea as ETA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
+  feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
+  columns (peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
+- Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy), import and feed-in
+  timelines over 24 hours, slot tables, the battery settings in words, what was simplified, a download of the EM
+  file, links to Energy Made Easy and the source ETA plan.
+- **Postcode box** (as ETA's): `data/postcodes.json` is ETA's `plans/AU/postcodes.json` (postcode → distributor →
+  plans on Energy Made Easy, from the AER's CDR data) with distributors renamed to EM's and WA dropped. A postcode
+  picks its networks and their states (`library.json` `networks`: network → states; 2620 is Essential Energy in
+  NSW and Evoenergy in the ACT), and hides plans whose `excluded_postcodes` include it. The plan page says whether
+  the plan is sold at the postcode. The last postcode typed is kept in the viewer's `localStorage`.
+- **Postcodes are the browser's only.** EM's plan file and catalogue have no postcode fields, and EM's import list
+  filters by distributor alone, so in EM a user still sees every plan on their network. Extra keys in the index are
+  ignored by EM's `Validate`, so adding `excluded_postcodes` there would be harmless, but EM would need a change to
+  use them.
+- Pages: `#/` list, `#/plan/<STATE>/<file>`, `#/unsupported` (plans that couldn't be converted, with why), `#/about`
+  (the rules in plain words; keep it in step with this file).
+- Data: `data/library.json` (states, counts, build time, month used), one `data/<STATE>.json` per state (each plan's
+  full EM file + notes), `data/unsupported.json`. NSW is ~4.6 MB, ~115 KB gzipped (GitHub Pages compresses JSON).
+- The build turns the converter's notes into plain sentences (`friendly()` in `build_em_catalogue.py`). A new
+  converter note needs a matching line there, or it shows as written.
+- Plan names are other people's text: the page builds the DOM from text nodes only (`h()`), never `innerHTML`,
+  as ETA's browser does.
+- Checks after a change: `node --check site/app.js`; build; open the list, a plan page, Not available and About
+  with no console errors; postcodes 2580 (two networks, NSW), 2620 (two states), 4000, 6000 (WA: no plans).
+
+## Where EM's format comes from
+
+Checked 2026-12-04 against `ha-energymanager/ha-energymanager` and `ha-energymanager/energy-manager-tariffs`:
+
+- Fields and meanings: `config/integrations/em_helpers.yaml` (`other_*` helpers, names and ranges).
+- Import and catalogue checks: Node-RED `nodered/flows.json`, tab **EnergyManager-Custom**, functions
+  `Validate` (catalogue and plan file: format, version, allowed entity list, safe file names, **unique labels and
+  file names across the whole index**, distributor filter) and `Check` (time coverage).
+- Battery decisions are made on EM's server (`Format JSON for API` posts the `other_*` values). Its logic can't be
+  read, so any meaning not stated below came from the EM developer or the hand-made plans.
+- The 17 hand-made plans in `energy-manager-tariffs/tariffs` are the examples the control rules were taken from.
+  They contain leftover values in disabled slots; ignore those when comparing.
+
+### EM's tariff model
+- **Import:** one rate each for `peak`, `shoulder`, `offpeak` (up to 3 windows each), `additional` (1 window), and
+  `free` (1 window, rate 0, optional daily kWh cap `other_free_kwh` with `other_free_import_limit`).
+- **Export:** up to 3 slots (`other_export_N`), each with one window, its own rate and an optional daily kWh cap.
+- **Times:** `HH:MM:SS`. Start = end means all day. End before start wraps midnight.
+- **Check rule:** the enabled import windows must cover all 24 hours with no overlap, and so must the enabled
+  export windows. Every converted file is checked against this.
+- **Not modelled:** weekday/weekend, seasons, holidays, demand charges, controlled load, import block tiers, the
+  rate after a free-period cap.
+- **Distributors:** `input_select.electricity_distributor` options. The catalogue filter is an exact
+  (case-insensitive) match on the index `dnsp`.
+
+### Field meanings confirmed by the EM developer (2026-12-04)
+- `other_export_N_battery_limit`: the battery SoC **floor** EM won't export below in that slot.
+- `other_export_N_kwh` (with `other_export_N_limit` on): when that many kWh have been exported in the slot's
+  period, **EM stops exporting** for the rest of that period.
+- Flat-rate plans are entered as **all-day shoulder**.
+- EM users are residential: convert **residential plans only**.
+
+## Conversion rules
+
+### Which plans
+- `customer_type == "residential"` only.
+- No controlled load: a plan with any `controlled_load` entry is skipped (not reported). See Decisions.
+- DNSP must map to an EM distributor (table `EM_DNSP`): `Endeavour Energy` → `Endeavour`, `AusNet Services` →
+  `Ausnet`, others by the same name. Horizon Power and Western Power (WA) have no EM option: unsupported.
+
+### Which day
+EM has one schedule for every day, so one day is converted:
+- A **Wednesday** (`REPRESENTATIVE_WEEKDAY`), in the season of `--month` (default 12).
+- If Saturday's schedule differs: lossy, "weekends differ".
+- If windows are seasonal: lossy, the season used is named.
+
+### Import
+1. Lay out the day minute by minute with ETA's matching: the first non-default period whose window covers the
+   minute, else the default period.
+2. A period whose rate (or first tier's rate) is 0 becomes **free**. Its cap is the first tier's `up_to_kwh`
+   (`other_free_kwh`, and `other_free_import_limit` on). EM has no field for the rate after the cap: lossy. More
+   than one free period: unsupported.
+3. Group the other periods by rate, highest first, and name the groups:
+
+   | Distinct rates | Names (highest first) |
+   |---|---|
+   | 1 | shoulder (all day) |
+   | 2 | peak, offpeak; **peak, shoulder** when the plan has a free window (as the hand-made free-window plans do) |
+   | 3 | peak, shoulder, offpeak |
+   | 4 | peak, shoulder, offpeak, additional |
+   | 5+ | unsupported |
+
+4. Each group's minutes become windows. A run that ends at midnight and one that starts at midnight join into one
+   wrapping window. A whole day is `00:00`-`00:00`.
+5. Window limits: 3 for peak, shoulder and offpeak; 1 for additional and free. Over a limit: unsupported.
+6. Block tiers on a priced period (e.g. first 15 kWh/day at one rate): the first tier's rate is used, lossy.
+7. Supply charge → `input_number.electricity_provider_daily_charge`.
+
+### Export
+1. Lay out the day the same way. Each run of one period is a slot, so one period may use 2 slots (e.g. the base
+   rate either side of a premium evening window). More than 3 slots: unsupported.
+2. Slots are numbered by rate, highest first, so `export_1` is the premium window.
+3. Each slot's rate is its period's rate, or its first tier's rate.
+4. **Caps** (EM stops exporting in the slot when `export_N_kwh` is reached):
+   - Nothing is paid after the cap → `export_N_kwh` = cap, `export_N_limit` on.
+   - Something is paid after the cap and the slot is a **battery-export window** → cap on too, so EM stops
+     selling the battery once the well-paid kWh are used (as the hand-made Covau Solar Max does: 18:00-21:00,
+     $0.15 for 30 kWh, then $0.05).
+   - Something is paid after the cap otherwise → **no cap** (EM would stop exports that still earn), first-step
+     rate used, `export_N_kwh` = 0, lossy ("stepped feed-in").
+   - A capped period split over 2 slots gives each slot the full cap: lossy.
+5. Unused slots: off, rate 0, kWh 0, times `00:00:00`, battery floor 100.
+
+### Control settings
+Taken from the hand-made plans. The dollar and SoC values are constants at the top of the script.
+
+| Setting | Rule |
+|---|---|
+| `other_free_1`, `_free_bat_1`, `_free_1_restrict`, `_free_force_import` | on when the plan has a free window |
+| `other_free_1_battery_restrict_under` | `FREE_RESTRICT_UNDER` (100) with a free window, else 0 |
+| `other_free_import_limit`, `other_free_kwh` | on, and the cap, when the free window is capped |
+| Grid charging (`offpeak_bat_N`, `shoulder_bat_N`, `additional_bat_1`) | With a free window: off everywhere (charge free instead). Without: on for every window of the **cheapest** priced group when peak − cheapest ≥ `GRID_CHARGE_MIN_SPREAD` ($0.15). Never for a flat plan. |
+| `offpeak_N_restrict`, `shoulder_N_restrict`, their `_battery_restrict_under` | off, 0 (every hand-made plan) |
+| Battery export (`export_N_export`) | on only for a time-limited slot that pays more than the lowest export slot, at ≥ `BATTERY_EXPORT_MIN_RATE` ($0.12) and ≥ the charge cost / 0.9 + $0.05 (charge cost 0 with a free window, else the cheapest import rate) |
+| `export_N_battery_limit` (export floor) | `BATTERY_EXPORT_SOC_LIMIT` (80) when battery export is on, keeping charge for the evening; `NO_BATTERY_EXPORT_SOC_LIMIT` (100) otherwise, so the battery never exports |
+
+### Names, labels and files
+- `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, plus ` ({plan_id})` and
+  ` FiT {option}` when present. Labels must be unique across the whole index or EM rejects the catalogue.
+- File name: the ETA plan's file name (already unique and within EM's `[A-Za-z0-9._-]+\.json` rule).
+- `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = ETA
+  `source.checked`.
+
+## Decisions
+Why the rules are the way they are. Add new decisions here, dated, with who made them. Don't reverse one without
+asking Justin.
+
+| Date | By | Decision | Why |
+|---|---|---|---|
+| 2026-12-04 | Justin | **Residential plans only.** | No known business users of EM. |
+| 2026-12-04 | Justin | **No plans with a controlled load.** | People with solar and a battery are assumed to have moved hot water off controlled load, heating it from solar, a solar-surplus diverter, or cheap/free import windows. EM doesn't model controlled load anyway. The plain version of most plans stays in the catalogue. 58 retailer + network pairs offer only controlled-load plans, so those retailers aren't listed for those networks. |
+| 2026-12-04 | Justin | **Flat-rate plans are all-day shoulder.** | How EM expects a flat plan entered. |
+| 2026-12-04 | Justin | **`export_N_battery_limit` is the export floor** (EM won't export the battery below it). | EM's meaning. 80 when battery export is on (as the hand-made plans), 100 when off. |
+| 2026-12-04 | Justin | **`export_N_kwh` stops exports** for the slot's period once reached. | EM's meaning. Drives the cap rules under Export. |
+| 2026-12-04 | Claude, from the above | **A stepped feed-in that still pays after its cap gets no EM cap**, except in a battery-export window. | A cap would stop exports that still earn. In a battery-export window it stops battery selling once the well-paid kWh are used, as the hand-made Covau Solar Max does. |
+| 2026-12-04 | Claude | **One Wednesday in the season of `--month` is converted.** Weekend and seasonal differences are reported as losses, not split into extra files. | EM has one schedule for every day. Revisit if EM accepts per-season or weekday/weekend files. |
+| 2026-12-04 | Claude | **Two priced rates with a free window are named peak + shoulder** (not peak + offpeak). | Matches the hand-made free-window plans (Covau Solar Max, GloBird FOUR4FREE). |
+| 2026-12-04 | Claude | **Grid charging only in the cheapest group, and never when there's a free window.** | Every hand-made free-window plan charges only in the free window. |
+| 2026-12-04 | Claude | **Demand charges are dropped silently** (not counted as a loss). | EM doesn't model them; the plan's time-of-use rates still convert correctly. |
+| 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
+
+## Rules for working on this
+- Never commit plan data copied from energy-manager-tariffs (it has no licence). Reading it to compare is fine.
+- Never push or open a PR on either repo without Justin's approval.
+- Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
+  totals in `CLAUDE-TODO.md` (status line) and the Covau Solar Max check below.
+- **Checks after any change:**
+  - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
+  - No duplicate labels or file names.
+  - `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701` matches the hand-made
+    `Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` in every enabled slot.
