@@ -31,6 +31,7 @@ Every pull request and push that touches `tariffs/` runs `scripts/check_catalogu
   and labels and file names are unique.
 
 Run the same checks yourself with `python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant`.
+Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pull request too.
 
 ## The manual way
 ### Step 1: Export your plan

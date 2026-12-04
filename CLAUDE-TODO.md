@@ -24,6 +24,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   checks pass. Converted (with AER names): **1,424** converted (all pass the checks, 5 warnings), **162**
   unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
   Western Power 3.
+- 2026-12-04: branch `repo-workflows` (on `plan-checks-and-submissions`): Tests (Ruff + 22 pytest tests),
+  Security (zizmor, actionlint, CodeQL), issue-form `config.yml`, PR template. Lint fixes in `eta_to_em.py` only
+  reflowed code: the converted catalogue is byte-identical.
 - Unsupported (before the AER names and cap guard): more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
 
 ## To confirm with the EM developer

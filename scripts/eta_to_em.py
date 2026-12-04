@@ -83,7 +83,8 @@ def timeline(stream, weekday, season):
 
 
 def runs(mask):
-    """Contiguous True runs as (start, end); a run touching both midnight ends is merged (wrap)."""
+    """Contiguous True runs as (start, end)
+    a run touching both midnight ends is merged (wrap)."""
     res, start = [], None
     for i, v in enumerate(mask + [False]):
         if v and start is None:
@@ -135,7 +136,7 @@ def build_import(stream, line, issues):
     if free and len(rates) == 2:
         names = ["peak", "shoulder"]  # hand-made free-window plans call the non-peak rate shoulder
     slots = []
-    for bucket, r in zip(names, rates):
+    for bucket, r in zip(names, rates, strict=True):
         mask = [p.id in priced[r] for p in line]
         slots.append(Slot(bucket, r, runs(mask)))
     if len(free) > 1:
@@ -207,9 +208,15 @@ def build_export(stream, line, issues):
 
 def em_entities(plan, imp, exp):
     e = {}
-    n = lambda k, v: e.__setitem__(f"input_number.other_{k}", v)
-    t = lambda k, v: e.__setitem__(f"input_datetime.other_{k}", v)
-    b = lambda k, v: e.__setitem__(f"input_boolean.other_{k}", v)
+    def n(k, v):
+        e[f"input_number.other_{k}"] = v
+
+    def t(k, v):
+        e[f"input_datetime.other_{k}"] = v
+
+    def b(k, v):
+        e[f"input_boolean.other_{k}"] = v
+
 
     by = {s.bucket: s for s in imp}
     for k in ("peak", "offpeak", "shoulder", "additional"):
@@ -219,7 +226,9 @@ def em_entities(plan, imp, exp):
         for i in range(1, count + 1):
             on = i <= len(wins)
             s, en = wins[i - 1] if on else (0, 0)
-            t(f"{k}_{i}_start", hhmmss(s)); t(f"{k}_{i}_end", hhmmss(en)); b(f"{k}_{i}", on)
+            t(f"{k}_{i}_start", hhmmss(s))
+            t(f"{k}_{i}_end", hhmmss(en))
+            b(f"{k}_{i}", on)
 
     # ---- control rules -------------------------------------------------
     priced = [s for s in imp if s.bucket != "free"]
@@ -236,7 +245,9 @@ def em_entities(plan, imp, exp):
             b(f"{k}_{i}_restrict", False)
             n(f"{k}_{i}_battery_restrict_under", 0)
     b("additional_bat_1", charge_bucket == "additional")
-    b("free_bat_1", bool(free)); b("free_1_restrict", bool(free)); b("free_force_import", bool(free))
+    b("free_bat_1", bool(free))
+    b("free_1_restrict", bool(free))
+    b("free_force_import", bool(free))
     b("free_import_limit", bool(free and free.cap_kwh))
     n("free_kwh", free.cap_kwh if free else 0)
     n("free_1_battery_restrict_under", FREE_RESTRICT_UNDER if free else 0)
@@ -253,15 +264,23 @@ def em_entities(plan, imp, exp):
             # is paid after the cap, or when the slot is a battery-export window (stop selling
             # the battery once the well-paid kWh are used, as the hand-made CovaU Solar Max does).
             hard_cap = bool(s.cap_kwh) and (not (s.after_cap_rate or 0) > 0 or batt)
-            n(f"export_{i}_tariff", round(s.rate, 5)); n(f"export_{i}_kwh", s.cap_kwh if hard_cap else 0)
-            b(f"export_{i}_limit", hard_cap); b(f"export_{i}", True)
+            n(f"export_{i}_tariff", round(s.rate, 5))
+            n(f"export_{i}_kwh", s.cap_kwh if hard_cap else 0)
+            b(f"export_{i}_limit", hard_cap)
+            b(f"export_{i}", True)
             b(f"export_{i}_export", batt)
             n(f"export_{i}_battery_limit", BATTERY_EXPORT_SOC_LIMIT if batt else NO_BATTERY_EXPORT_SOC_LIMIT)
-            t(f"export_{i}_start", hhmmss(st)); t(f"export_{i}_end", hhmmss(en))
+            t(f"export_{i}_start", hhmmss(st))
+            t(f"export_{i}_end", hhmmss(en))
         else:
-            n(f"export_{i}_tariff", 0); n(f"export_{i}_kwh", 0); n(f"export_{i}_battery_limit", NO_BATTERY_EXPORT_SOC_LIMIT)
-            b(f"export_{i}", False); b(f"export_{i}_export", False); b(f"export_{i}_limit", False)
-            t(f"export_{i}_start", "00:00:00"); t(f"export_{i}_end", "00:00:00")
+            n(f"export_{i}_tariff", 0)
+            n(f"export_{i}_kwh", 0)
+            n(f"export_{i}_battery_limit", NO_BATTERY_EXPORT_SOC_LIMIT)
+            b(f"export_{i}", False)
+            b(f"export_{i}_export", False)
+            b(f"export_{i}_limit", False)
+            t(f"export_{i}_start", "00:00:00")
+            t(f"export_{i}_end", "00:00:00")
     e["input_number.electricity_provider_daily_charge"] = round(plan.supply_charge, 5)
     return e
 
@@ -362,7 +381,9 @@ def main():
             json.dump(doc, open(os.path.join(a.out, em_filename(doc, os.path.basename(f))), "w"), indent=2)
     if a.report:
         with open(a.report, "w", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=["file", "status", "issues"]); w.writeheader(); w.writerows(rows)
+            w = csv.DictWriter(fh, fieldnames=["file", "status", "issues"])
+            w.writeheader()
+            w.writerows(rows)
     from collections import Counter
     print(Counter(r["status"] for r in rows))
 
