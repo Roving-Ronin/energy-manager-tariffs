@@ -54,7 +54,7 @@ once the converted plans live in `tariffs/` itself).
 - Header: Energy Manager's logo (the ha-energymanager GitHub organisation's avatar, loaded from
   `avatars.githubusercontent.com`, also the favicon) and **Energy Manager - Tariff Plan Library** (Justin).
 - The list's heading says what's shown, built from the filters (Justin): "Electricity Plans for postcode 2580 on
-  the Essential Energy network from Covau with a Free Window"; the browser tab title follows it. Feature names are
+  the Essential Energy network from CovaU with a Free Window"; the browser tab title follows it. Feature names are
   capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
   **Clear filters** resets every filter and the saved postcode (keeps the sort), disabled when nothing is filtered.
 - **Column alignment** (Justin, 2026-12-04): State to Supply /day are centred, headings and values (class `centre`
@@ -67,7 +67,7 @@ once the converted plans live in `tariffs/` itself).
   (sorted by paid hours), a **Feed-in** filter (All day / Limited hours / None, param `fit`) with a heading phrase
   ("with All-day Feed-in"), and a line on the plan page. A daily cap doesn't change the hours; the Export Cap
   feature shows it. Catalogue (17): 11 all day (SolarMax among them), 2 limited (GloBird FOUR4FREE 16:00–23:00),
-  4 none (Covau Basics TOU NSW, Solar Sharer ×3).
+  4 none (CovaU Basics TOU NSW, Solar Sharer ×3).
 - The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
   a postcode picks its own states. A plan page's back link returns to the list it was opened from.
 - Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
@@ -81,8 +81,9 @@ once the converted plans live in `tariffs/` itself).
   The build reads the catalogue (`--em-tariffs`, default this repo's `tariffs/`) and lists every plan in it as
   **In Energy Manager** (source "hand", the 17 hand-made plans today), using the index's state and network (some
   files spell the network differently). They're run through EM's 24-hour check (all 17 pass) and have no postcode
-  list. With `--convert`, converted plans whose label isn't in the catalogue are added as **Not in Energy Manager
-  yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
+  list. With `--convert`, converted plans whose label isn't in the catalogue and whose file name isn't a catalogue
+  file (same name = same retailer, plan, state, network and start date, e.g. `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json`
+  since the CovaU rename) are added as **Not in Energy Manager yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
   hidden (`library.json` `converted`) and About describes the catalogue and EM's Refresh / Import buttons.
 - **Postcode box** (as ETA's): `data/postcodes.json` is ETA's `plans/AU/postcodes.json` (postcode → distributor →
   plans on Energy Made Easy, from the AER's CDR data) with distributors renamed to EM's and WA dropped. A postcode
@@ -181,7 +182,7 @@ EM has one schedule for every day, so one day is converted:
 4. **Caps** (EM stops exporting in the slot when `export_N_kwh` is reached):
    - Nothing is paid after the cap → `export_N_kwh` = cap, `export_N_limit` on.
    - Something is paid after the cap and the slot is a **battery-export window** → cap on too, so EM stops
-     selling the battery once the well-paid kWh are used (as the hand-made Covau Solar Max does: 18:00-21:00,
+     selling the battery once the well-paid kWh are used (as the hand-made CovaU Solar Max does: 18:00-21:00,
      $0.15 for 30 kWh, then $0.05).
    - Something is paid after the cap otherwise → **no cap** (EM would stop exports that still earn), first-step
      rate used, `export_N_kwh` = 0, lossy ("stepped feed-in").
@@ -219,9 +220,9 @@ asking Justin.
 | 2026-12-04 | Justin | **Flat-rate plans are all-day shoulder.** | How EM expects a flat plan entered. |
 | 2026-12-04 | Justin | **`export_N_battery_limit` is the export floor** (EM won't export the battery below it). | EM's meaning. 80 when battery export is on (as the hand-made plans), 100 when off. |
 | 2026-12-04 | Justin | **`export_N_kwh` stops exports** for the slot's period once reached. | EM's meaning. Drives the cap rules under Export. |
-| 2026-12-04 | Claude, from the above | **A stepped feed-in that still pays after its cap gets no EM cap**, except in a battery-export window. | A cap would stop exports that still earn. In a battery-export window it stops battery selling once the well-paid kWh are used, as the hand-made Covau Solar Max does. |
+| 2026-12-04 | Claude, from the above | **A stepped feed-in that still pays after its cap gets no EM cap**, except in a battery-export window. | A cap would stop exports that still earn. In a battery-export window it stops battery selling once the well-paid kWh are used, as the hand-made CovaU Solar Max does. |
 | 2026-12-04 | Claude | **One Wednesday in the season of `--month` is converted.** Weekend and seasonal differences are reported as losses, not split into extra files. | EM has one schedule for every day. Revisit if EM accepts per-season or weekday/weekend files. |
-| 2026-12-04 | Claude | **Two priced rates with a free window are named peak + shoulder** (not peak + offpeak). | Matches the hand-made free-window plans (Covau Solar Max, GloBird FOUR4FREE). |
+| 2026-12-04 | Claude | **Two priced rates with a free window are named peak + shoulder** (not peak + offpeak). | Matches the hand-made free-window plans (CovaU Solar Max, GloBird FOUR4FREE). |
 | 2026-12-04 | Claude | **Grid charging only in the cheapest group, and never when there's a free window.** | Every hand-made free-window plan charges only in the free window. |
 | 2026-12-04 | Claude | **Demand charges are dropped silently** (not counted as a loss). | EM doesn't model them; the plan's time-of-use rates still convert correctly. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
@@ -232,9 +233,9 @@ asking Justin.
 - Never push or open a PR on any repo (the fork, upstream, ETA) without Justin's approval.
 - Nothing may depend on being in the fork: no fork URLs in the page, README, scripts or workflow.
 - Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
-  totals in `CLAUDE-TODO.md` (status line) and the Covau Solar Max check below.
+  totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.
   - `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701` matches the hand-made
-    `Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` in every enabled slot.
+    `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` in every enabled slot.

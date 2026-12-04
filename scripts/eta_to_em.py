@@ -236,7 +236,7 @@ def em_entities(plan, imp, exp):
             batt = premium and s.rate >= max(BATTERY_EXPORT_MIN_RATE, charge_cost / 0.9 + 0.05)
             # EM stops exporting in the slot once export_N_kwh is reached. Use that when nothing
             # is paid after the cap, or when the slot is a battery-export window (stop selling
-            # the battery once the well-paid kWh are used, as the hand-made Covau Solar Max does).
+            # the battery once the well-paid kWh are used, as the hand-made CovaU Solar Max does).
             hard_cap = bool(s.cap_kwh) and (not (s.after_cap_rate or 0) > 0 or batt)
             n(f"export_{i}_tariff", round(s.rate, 5)); n(f"export_{i}_kwh", s.cap_kwh if hard_cap else 0)
             b(f"export_{i}_limit", hard_cap); b(f"export_{i}", True)

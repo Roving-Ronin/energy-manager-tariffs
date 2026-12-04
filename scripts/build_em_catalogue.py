@@ -230,7 +230,10 @@ def main():
                 if p["label"] in em_labels:
                     continue  # already listed from the catalogue
                 if any(q["file"] == p["file"] for q in state_plans):
-                    sys.exit(f"converted plan file {p['file']} clashes with a catalogue plan's file name")
+                    # Same file name = same retailer, plan, state, network and start date (the naming pattern):
+                    # the catalogue's plan is the one EM lists, so it stays and the converted copy is left out
+                    skipped["already in the catalogue"] += 1
+                    continue
                 p["in_em"] = False
                 state_plans.append(p)
 
