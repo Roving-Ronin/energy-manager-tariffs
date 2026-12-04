@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""Check Energy Manager's plan catalogue (tariffs/*.json and tariffs/index.json).
+
+Errors are things Energy Manager would reject or get wrong; they fail the check. Warnings are worth a look.
+
+    python3 scripts/check_catalogue.py                                   # the whole catalogue
+    python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant   # + retailer names (AER brands)
+    python3 scripts/check_catalogue.py --github --summary "$GITHUB_STEP_SUMMARY"   # in a workflow
+
+The rules (and where they come from) are in scripts/catalogue_rules.json and CLAUDE.md, "Checks for plan files".
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import sys
+from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+RULES = json.loads((HERE / "catalogue_rules.json").read_text(encoding="utf-8"))
+TOP_LEVEL = ("format", "version", "name", "provider", "plan", "state", "dnsp", "effective_from", "source_checked",
+             "entities")
+INDEX_KEYS = ("label", "file", "provider", "plan", "state", "dnsp", "effective_from", "source_checked")
+SAFE_FILE = re.compile(r"^[A-Za-z0-9._-]+\.json$")  # Energy Manager's own rule
+TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2})$")
+# Left over from Energy Manager's export or CONTRIBUTING.md's template: "x", "{provider}"; in a date, any x
+# ("202x-xx-xx"). Names can legitimately contain x ("Flexx", "2x Rewards"), so only a lone x counts there.
+FILLER = re.compile(r"^\s*x\s*$|\{[a-z_ ]+\}", re.IGNORECASE)
+DATE_FILLER = re.compile(r"x", re.IGNORECASE)
+SYDNEY = ZoneInfo("Australia/Sydney")
+
+
+def clean(text: str) -> str:
+    """The file-name form of a name: letters and digits only (as CONTRIBUTING.md's examples)."""
+    return re.sub(r"[^A-Za-z0-9]", "", text or "")
+
+
+def label_for(provider, plan, state, dnsp, effective_from) -> str:
+    return f"{provider} - {plan} - {state} - {dnsp} - {effective_from}"
+
+
+def mins(t: str) -> int:
+    return int(t[:2]) * 60 + int(t[3:5])
+
+
+def coverage_problem(entities: dict, kind: str) -> str | None:
+    """Energy Manager's 24-hour check: enabled windows must cover the day once. None if they do."""
+    slots = ([("peak", 3), ("offpeak", 3), ("shoulder", 3), ("additional", 1), ("free", 1)] if kind == "import"
+             else [("export", 3)])
+    count = [0] * 1440
+    for name, n in slots:
+        for i in range(1, n + 1):
+            if entities.get(f"input_boolean.other_{name}_{i}") is not True:
+                continue
+            start = entities.get(f"input_datetime.other_{name}_{i}_start", "")
+            end = entities.get(f"input_datetime.other_{name}_{i}_end", "")
+            if not (TIME.match(str(start)) and TIME.match(str(end))):
+                return None  # reported as a bad time instead
+            a, b = mins(start), mins(end)
+            for lo, hi in [(0, 1440)] if a == b else [(a, b)] if b > a else [(a, 1440), (0, b)]:
+                for m in range(lo, hi):
+                    count[m] += 1
+    hhmm = lambda m: f"{m // 60:02d}:{m % 60:02d}"  # noqa: E731
+    for m, c in enumerate(count):
+        if c != 1:
+            end = next((x for x in range(m, 1440) if count[x] != c), 1440)
+            what = "no period" if c == 0 else "overlapping periods"
+            return f"{kind} times {hhmm(m)}-{hhmm(end)} have {what}"
+    return None
+
+
+def parse_date(value) -> date | None:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return None
+    try:
+        return date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def load_brands(eta_repo: str | None) -> set[str] | None:
+    """AER CDR brand names, as kept in Energy Tariff Assistant (scripts/eme_brands.json, plans/AU/retailers.json)."""
+    if not eta_repo:
+        return None
+    eta = Path(eta_repo)
+    names = set()
+    brands = eta / "scripts" / "eme_brands.json"
+    retailers = eta / "plans" / "AU" / "retailers.json"
+    if brands.exists():
+        names |= {b["name"] for b in json.loads(brands.read_text(encoding="utf-8")).get("brands", [])}
+    if retailers.exists():
+        names |= {r["name"] for r in json.loads(retailers.read_text(encoding="utf-8")).get("retailers", [])}
+    return names or None
+
+
+def closest_brand(name: str, brands: set[str]) -> str | None:
+    low = name.lower().replace(" ", "")
+    for b in sorted(brands):
+        bl = b.lower().replace(" ", "")
+        if bl == low or bl.startswith(low) or low.startswith(bl):
+            return b
+    return None
+
+
+@dataclass
+class Report:
+    errors: list = field(default_factory=list)    # (file, message)
+    warnings: list = field(default_factory=list)
+
+    def error(self, file, msg):
+        self.errors.append((file, msg))
+
+    def warn(self, file, msg):
+        self.warnings.append((file, msg))
+
+
+def check_plan(file: str, doc, rep: Report, brands: set[str] | None, today: date, new: bool = True):
+    """Check one plan file's contents. `new` = the AER retailer-name rule applies."""
+    if not isinstance(doc, dict):
+        rep.error(file, "isn't a JSON object")
+        return
+    if doc.get("format") != "energy_manager_custom_tariff":
+        rep.error(file, f'"format" must be "energy_manager_custom_tariff" (is {doc.get("format")!r})')
+    if doc.get("version") != 1:
+        rep.error(file, f'"version" must be 1 (is {doc.get("version")!r})')
+    for key in TOP_LEVEL:
+        if key not in doc:
+            rep.error(file, f'"{key}" is missing')
+    for key in doc:
+        if key not in TOP_LEVEL:
+            rep.warn(file, f'"{key}" isn\'t used by Energy Manager (remove it)')
+
+    # Template fillers and empty values in the plan's details
+    for key in ("name", "provider", "plan", "state", "dnsp", "effective_from", "source_checked"):
+        value = doc.get(key)
+        if not isinstance(value, str) or not value.strip():
+            rep.error(file, f'"{key}" is empty')
+        elif FILLER.search(value) or (key in ("effective_from", "source_checked") and DATE_FILLER.search(value)):
+            rep.error(file, f'"{key}" still has a template filler: {value!r}')
+
+    provider, plan, state, dnsp = (doc.get(k) or "" for k in ("provider", "plan", "state", "dnsp"))
+    effective = parse_date(doc.get("effective_from"))
+    checked = parse_date(doc.get("source_checked"))
+    if doc.get("effective_from") and not effective:
+        rep.error(file, f'"effective_from" must be a date like 2026-07-01 (is {doc.get("effective_from")!r})')
+    elif effective and not (2020 <= effective.year <= today.year + 1):
+        rep.error(file, f'"effective_from" {effective} is outside 2020 to {today.year + 1}')
+    if doc.get("source_checked") and not checked:
+        rep.error(file, f'"source_checked" must be a date like 2026-07-01 (is {doc.get("source_checked")!r})')
+    elif checked and checked > today + timedelta(days=1):
+        rep.error(file, f'"source_checked" {checked} is in the future')
+    elif checked and effective and checked > effective + timedelta(days=400):
+        rep.warn(file, f"rates last checked {checked}, over a year after they started ({effective}): still current?")
+
+    if state and state not in RULES["states"]:
+        rep.error(file, f'"state" {state!r} isn\'t one of {", ".join(RULES["states"])}')
+    networks = {k: v for k, v in RULES["distributors"].items() if not k.startswith("_")}
+    if dnsp and dnsp not in networks:
+        near = next((n for n in networks if clean(n).lower() == clean(dnsp).lower()), None)
+        hint = f' (use "{near}")' if near else f' (Energy Manager\'s are: {", ".join(networks)})'
+        rep.error(file, f'"dnsp" {dnsp!r} isn\'t an Energy Manager distributor{hint}')
+    elif dnsp and state and state not in networks[dnsp]:
+        rep.error(file, f"{dnsp} doesn't supply {state} (it supplies {', '.join(networks[dnsp])})")
+
+    # The name is what Energy Manager's list shows: exactly the label
+    expected = label_for(provider, plan, state, dnsp, doc.get("effective_from"))
+    name = doc.get("name")
+    if name and name != expected and not (isinstance(name, str) and re.fullmatch(re.escape(expected) + r" \(.+\)", name)):
+        rep.error(file, f'"name" must be "{expected}" (is {name!r})')
+
+    # File name: {provider}-{plan}-{state}-{dnsp}-{YYYYMMDD}.json
+    if not SAFE_FILE.match(file):
+        rep.error(file, "file name may only use letters, digits, '.', '_' and '-' (Energy Manager's rule)")
+    if provider and state and dnsp and effective:
+        head, tail = f"{clean(provider)}-", f"-{state}-{clean(dnsp)}-{effective:%Y%m%d}.json"
+        if not (file.startswith(head) and file.endswith(tail)):
+            rep.error(file, f"file name must be {clean(provider)}-<plan>-{state}-{clean(dnsp)}-{effective:%Y%m%d}.json")
+
+    # Retailer: the AER brand name, for every plan not on the legacy list
+    if brands is not None and provider and new and provider not in brands and not FILLER.search(provider):
+        near = closest_brand(provider, brands)
+        rep.error(file, f'retailer {provider!r} isn\'t an AER brand name' + (f' (use "{near}")' if near else
+                                                                               " (check the AER's CDR brand list)"))
+
+    check_entities(file, doc.get("entities"), rep)
+
+
+def check_entities(file: str, entities, rep: Report):
+    if not isinstance(entities, dict):
+        rep.error(file, '"entities" must be an object')
+        return
+    allowed = RULES["allowed_entities"]
+    missing = [k for k in allowed if k not in entities]
+    extra = [k for k in entities if k not in allowed]
+    if missing:
+        rep.error(file, f"missing {len(missing)} Energy Manager settings: {', '.join(missing[:6])}"
+                        + (" ..." if len(missing) > 6 else ""))
+    if extra:
+        rep.error(file, f"settings Energy Manager won't import: {', '.join(extra[:6])}" + (" ..." if len(extra) > 6 else ""))
+    ranges = RULES["number_ranges"]
+    for key, value in entities.items():
+        if key not in allowed:
+            continue
+        kind, name = key.split(".", 1)
+        if kind == "input_boolean":
+            if not isinstance(value, bool):
+                rep.error(file, f"{key} must be true or false (is {value!r})")
+        elif kind == "input_number":
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+                rep.error(file, f"{key} must be a number (is {value!r})")
+                continue
+            lo, hi = (ranges["daily_charge"] if name == "electricity_provider_daily_charge" else
+                      ranges["tariff"] if name.endswith("_tariff") else
+                      ranges["kwh"] if name.endswith("_kwh") else ranges["battery_percent"])
+            if not lo <= value <= hi:
+                rep.error(file, f"{key} = {value} is outside Energy Manager's range {lo} to {hi}")
+        elif kind == "input_datetime":
+            m = TIME.match(str(value))
+            if not m or int(m[1]) > 23 or int(m[2]) > 59 or int(m[3]) > 59:
+                rep.error(file, f"{key} must be a time like 07:00:00 (is {value!r})")
+    if missing or extra:
+        return
+    for kind in ("import", "export"):
+        if problem := coverage_problem(entities, kind):
+            rep.error(file, f"fails Energy Manager's 24-hour check: {problem}")
+    # Things worth a look
+    for slot in ("peak", "shoulder", "offpeak", "additional"):
+        n = 1 if slot == "additional" else 3
+        if any(entities.get(f"input_boolean.other_{slot}_{i}") for i in range(1, n + 1)) \
+                and not entities.get(f"input_number.other_{slot}_tariff"):
+            rep.warn(file, f"{slot} times are on but its rate is 0")
+    if not entities.get("input_number.electricity_provider_daily_charge"):
+        rep.warn(file, "supply charge is 0")
+
+
+def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None = None,
+                    legacy: set[str] | None = None) -> Report:
+    rep = Report()
+    today = today or datetime.now(SYDNEY).date()
+    legacy = set(RULES["legacy_retailer_names"]["files"]) if legacy is None else legacy
+    index_path = tariffs / "index.json"
+    try:
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as ex:
+        rep.error("index.json", f"can't be read: {ex}")
+        return rep
+    if index.get("format") != "energy_manager_tariff_index" or index.get("version") != 1:
+        rep.error("index.json", 'must have "format": "energy_manager_tariff_index" and "version": 1')
+    entries = index.get("plans")
+    if not isinstance(entries, list) or not entries:
+        rep.error("index.json", '"plans" must be a list of plans')
+        return rep
+
+    seen_labels, seen_files = {}, {}
+    for i, entry in enumerate(entries):
+        where = f"index.json plan {i + 1}"
+        if not isinstance(entry, dict):
+            rep.error(where, "isn't an object")
+            continue
+        for key in INDEX_KEYS:
+            if not entry.get(key):
+                rep.error(where, f'"{key}" is missing or empty')
+        label, file = entry.get("label"), entry.get("file")
+        # Energy Manager rejects the whole catalogue on a repeated label or file
+        if label in seen_labels:
+            rep.error(where, f"label {label!r} is also plan {seen_labels[label]}'s (Energy Manager rejects the catalogue)")
+        if file in seen_files:
+            rep.error(where, f"file {file!r} is also plan {seen_files[file]}'s (Energy Manager rejects the catalogue)")
+        seen_labels.setdefault(label, i + 1)
+        seen_files.setdefault(file, i + 1)
+        if not file:
+            continue
+        if not SAFE_FILE.match(file):
+            rep.error(where, f"file {file!r} isn't a safe file name (Energy Manager rejects the catalogue)")
+            continue
+        path = tariffs / file
+        if not path.exists():
+            rep.error(where, f"file {file!r} doesn't exist")
+            continue
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as ex:
+            rep.error(file, f"isn't valid JSON: {ex}")
+            continue
+        check_plan(file, doc, rep, brands, today, new=file not in legacy)
+        if isinstance(doc, dict):
+            if label != doc.get("name"):
+                rep.error(file, f'index label {label!r} differs from the file\'s "name" {doc.get("name")!r}')
+            for key in ("provider", "plan", "state", "dnsp", "effective_from", "source_checked"):
+                if entry.get(key) != doc.get(key):
+                    rep.error(file, f'index "{key}" {entry.get(key)!r} differs from the file\'s {doc.get(key)!r}')
+
+    listed = {e.get("file") for e in entries if isinstance(e, dict)}
+    for path in sorted(tariffs.glob("*.json")):
+        if path.name != "index.json" and path.name not in listed:
+            rep.error(path.name, "isn't in index.json, so Energy Manager won't list it")
+    return rep
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
+    ap.add_argument("--eta-repo", help="Energy Tariff Assistant checkout, for the AER brand names")
+    ap.add_argument("--github", action="store_true", help="also print GitHub Actions annotations")
+    ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
+    a = ap.parse_args()
+
+    brands = load_brands(a.eta_repo)
+    rep = check_catalogue(Path(a.tariffs), brands)
+    if brands is None:
+        rep.warn("(retailers)", "retailer names weren't checked: pass --eta-repo for the AER brand list")
+    for kind, items in (("error", rep.errors), ("warning", rep.warnings)):
+        for file, msg in items:
+            print(f"{kind.upper():7} {file}: {msg}")
+            if a.github:
+                path = f"tariffs/{file}" if file.endswith(".json") and " " not in file else "tariffs/index.json"
+                safe = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+                print(f"::{kind} file={path},title=Plan check::{safe}")
+    plans = len(list(Path(a.tariffs).glob("*.json"))) - 1
+    verdict = (f"{plans} plans: {len(rep.errors)} errors, {len(rep.warnings)} warnings"
+               if rep.errors or rep.warnings else f"{plans} plans: all checks passed")
+    print(verdict)
+    if a.summary:
+        lines = [f"## Plan checks\n\n{verdict}\n"]
+        for title, items in (("Errors", rep.errors), ("Warnings", rep.warnings)):
+            if items:
+                lines.append(f"\n### {title}\n\n| File | Problem |\n|---|---|")
+                lines += [f"| `{f}` | {m.replace('|', '/')} |" for f, m in items]
+        with open(a.summary, "a", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
+    sys.exit(1 if rep.errors else 0)
+
+
+if __name__ == "__main__":
+    main()

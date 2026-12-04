@@ -28,6 +28,11 @@ from `--eta-repo`, so period matching is identical to the integration's. The rep
 |---|---|
 | `scripts/eta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
 | `scripts/build_em_catalogue.py` | Builds the plan browser (`<out>/site/`) from EM's catalogue (`tariffs/index.json` and its files; `--em-tariffs`). With `--eta-repo` it adds ETA's postcode table. With `--convert` it also converts the whole ETA library into `<out>/tariffs/*.json` + `<out>/tariffs/index.json` and lists those plans too; fails on a duplicate label or file name. Never writes the repo's own `tariffs/`. |
+| `scripts/check_catalogue.py` | Checks a catalogue (`--tariffs`, default `tariffs/`) the way EM's `Validate` and `Check` do, plus our own rules (see Catalogue checks). `--github` writes annotations, `--summary` a Markdown summary; exits 1 on errors. Run by `check-plans.yaml`. |
+| `scripts/catalogue_rules.json` | Data for the checks: EM's states, distributors (with their states), the 87 allowed settings, number ranges, and the legacy retailer-name list. |
+| `scripts/submit_plan.py` | Turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
+| `.github/ISSUE_TEMPLATE/plan_submission.yml`, `.github/workflows/plan-submission.yaml` | The submission form and its workflow: on an issue opened or edited, run `submit_plan.py`, then comment the errors, or push branch `plan-submission/issue-N`, open (or update) a PR that closes the issue, and run `check-plans.yaml` on it (PRs made with `GITHUB_TOKEN` don't trigger workflows). Needs *Allow GitHub Actions to create and approve pull requests* on. |
+| `.github/workflows/check-plans.yaml` | Runs `check_catalogue.py` on pushes to `main` and PRs touching `tariffs/` or `scripts/`, and by hand. |
 | `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
 | `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with ETA's `main` checked out for the postcode table only; no `--convert` yet) and publishes it to GitHub Pages (push to `main` touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
 | `tariffs/` | EM's catalogue: the 17 hand-made plans from upstream, and what the browser shows. **Not changed by the converter yet**; with `--convert` the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
@@ -205,7 +210,9 @@ Taken from the hand-made plans. The dollar and SoC values are constants at the t
 ### Names, labels and files
 - `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, plus ` ({plan_id})` and
   ` FiT {option}` when present. Labels must be unique across the whole index or EM rejects the catalogue.
-- File name: the ETA plan's file name (already unique and within EM's `[A-Za-z0-9._-]+\.json` rule).
+- Retailer: the AER's CDR brand for the ETA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
+  GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported. File name: the ETA plan's, with the
+  retailer and network parts rebuilt from the EM names (`em_filename`).
 - `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = ETA
   `source.checked`.
 
@@ -225,7 +232,28 @@ asking Justin.
 | 2026-12-04 | Claude | **Two priced rates with a free window are named peak + shoulder** (not peak + offpeak). | Matches the hand-made free-window plans (CovaU Solar Max, GloBird FOUR4FREE). |
 | 2026-12-04 | Claude | **Grid charging only in the cheapest group, and never when there's a free window.** | Every hand-made free-window plan charges only in the free window. |
 | 2026-12-04 | Claude | **Demand charges are dropped silently** (not counted as a loss). | EM doesn't model them; the plan's time-of-use rates still convert correctly. |
+| 2026-12-04 | Justin | **New and converted plans use the AER's retailer names** (e.g. GloBird Energy, OVO Energy); the 4 existing plans with older spellings (GloBird ×3, Ovo) are listed in `catalogue_rules.json` and kept until they expire. | Existing EM users keep their selected labels; next July's plans move to the new names. |
+| 2026-12-04 | Claude | **An existing plan's details follow its index label**, and `source_checked` is the later of the index's and the file's. | The label is what EM users pick. Fixed: Solstice Circle's `202x-10-03` and `name` "Refresh tariff catalogue", CovaU file plan/dnsp spellings. No label changed. |
+| 2026-12-04 | Claude | **A daily kWh cap over 100 (EM's limit) makes a plan unsupported** ("fix it in ETA"), not clipped. | 5 VIC CovaU SolarMax plans hold 10,950 kWh/day (30 × 365, a yearly CDR figure stored per day); guessing would hide the data error. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
+
+## Catalogue checks
+`check_catalogue.py` checks each plan and the index. Errors fail the check; warnings are listed only.
+- **EM's own rules:** format `energy_manager_custom_tariff` v1; exactly the 87 settings from EM's `Validate`
+  (`catalogue_rules.json`); booleans true/false; numbers finite and in EM's ranges (`em_helpers.yaml`: tariffs 0–1,
+  kWh 0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each
+  cover 24 hours with no overlap; index format, unique labels and file names, safe file names.
+- **Template fillers:** `x`, `{provider}`-style placeholders, `x` in a date (`202x-10-03`) or time (`xx:xx:xx`).
+- **Dates:** real dates; `effective_from` from 2020 to next year; `source_checked` not in the future.
+- **Names:** the file's `name` is the index label (EM's export writes the dropdown's selected item, e.g. "Refresh
+  tariff catalogue"); the index entry's provider, plan, state, dnsp, effective_from and source_checked equal the
+  file's; the file name is `{Retailer}-{…}-{STATE}-{Dnsp}-{YYYYMMDD}.json` (letters and digits per part); no orphan
+  files.
+- **State and network:** EM's states (NSW, ACT, VIC, QLD, SA, TAS); `dnsp` exactly one of EM's distributors, and one
+  that serves the state.
+- **Retailer:** the AER's CDR brand name (ETA's `scripts/eme_brands.json`, needs `--eta-repo`; with a "did you mean"),
+  except files in `legacy_retailer_names`.
+- **Warnings:** an enabled slot with rate 0 outside the free window; supply charge 0.
 
 ## Rules for working on this
 - energy-manager-tariffs has no licence: never copy its plan files into energy-tariff-assistant (GPL-3.0). Reading
@@ -235,6 +263,8 @@ asking Justin.
 - Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
   totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
+  - `python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant` passes on `tariffs/`, and on
+    `_build/tariffs/` after a `--convert` build.
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.
   - `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701` matches the hand-made

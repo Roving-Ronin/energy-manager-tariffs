@@ -133,6 +133,10 @@ def dump(path: Path, data, pretty=False):
 def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsupported: list, skipped: Counter):
     """Convert ETA's residential, no-controlled-load plans; write them to <out>/tariffs/ and the browser's list."""
     index_plans = []
+    from check_catalogue import load_brands
+    brands = load_brands(str(eta))  # converted plans use AER retailer names (CLAUDE.md, Decisions)
+    if not brands:
+        sys.exit("--convert needs the AER brand list from the ETA checkout (scripts/eme_brands.json)")
     for path in sorted((eta / "plans" / "AU").glob("*/*/*.json")):
         raw = json.loads(path.read_text(encoding="utf-8"))
         if raw.get("customer_type") != "residential":
@@ -143,7 +147,7 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
             continue
         rel = path.relative_to(eta).as_posix()
         try:
-            doc, issues = conv.convert(raw, month)
+            doc, issues = conv.convert(raw, month, brands)
         except conv.Unsupported as ex:
             unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"),
                                 "state": raw.get("region"), "dnsp": raw.get("dnsp"),
@@ -151,7 +155,7 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
             continue
         losses = [i for i in issues if not i.startswith(MINOR)]
         notes = [i for i in issues if i.startswith(MINOR)]
-        file = path.name
+        file = conv.em_filename(doc, path.name)
         dump(out / "tariffs" / file, doc, pretty=True)
         index_plans.append({k: doc[k] for k in ("provider", "plan", "state", "dnsp",
                                                 "effective_from", "source_checked")}

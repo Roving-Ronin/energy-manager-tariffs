@@ -3,9 +3,9 @@
   "version": 1,
   "name": "CovaU - SolarMax TOU - NSW - Essential Energy - 2026-07-01",
   "provider": "CovaU",
-  "plan": "SolarMax Residential TOU",
+  "plan": "SolarMax TOU",
   "state": "NSW",
-  "dnsp": "EssentialEnergy",
+  "dnsp": "Essential Energy",
   "effective_from": "2026-07-01",
   "source_checked": "2026-08-25",
   "entities": {

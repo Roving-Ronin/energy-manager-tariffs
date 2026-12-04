@@ -144,7 +144,7 @@ def build_import(stream, line, issues):
         p = free[0]
         s = Slot("free", 0.0, runs([q.id == p.id for q in line]))
         if p.tiered:
-            s.cap_kwh = p.tiers[0].up_to_kwh or 0.0
+            s.cap_kwh = daily_cap(p)
             s.after_cap_rate = after_rate(p, stream)
             issues.append(f"free window capped at {s.cap_kwh:g} kWh; EM has no field for the "
                           f"after-cap rate ({s.after_cap_rate})")
@@ -155,6 +155,21 @@ def build_import(stream, line, issues):
         if len(s.windows) > limit:
             raise Unsupported(f"{s.bucket} needs {len(s.windows)} windows (EM allows {limit})")
     return slots
+
+
+MAX_DAILY_KWH = 100  # Energy Manager's limit for other_free_kwh and other_export_N_kwh (em_helpers.yaml)
+
+
+def daily_cap(period) -> float:
+    """A period's first-tier kWh cap, per day. EM holds 0 to 100 kWh; a bigger 'daily' cap is a data error
+    (e.g. a yearly figure stored as daily: 10950 = 30 x 365), so the plan isn't converted until it's fixed."""
+    cap = period.tiers[0].up_to_kwh or 0.0
+    if period.tier_reset != "day":
+        raise Unsupported(f"{period.name}'s kWh cap resets per {period.tier_reset}; EM's caps are per day")
+    if cap > MAX_DAILY_KWH:
+        hint = f" (looks like {cap / 365:g} kWh/day stored per year)" if cap % 365 == 0 else ""
+        raise Unsupported(f"{period.name}'s cap of {cap:g} kWh/day is over EM's {MAX_DAILY_KWH}{hint}: fix it in ETA")
+    return cap
 
 
 def build_export(stream, line, issues):
@@ -168,7 +183,7 @@ def build_export(stream, line, issues):
         for win in runs([q.id == pid for q in line]):
             s = Slot("export", base_rate(p) or 0.0, [win])
             if p.tiered:
-                s.cap_kwh = p.tiers[0].up_to_kwh or 0.0
+                s.cap_kwh = daily_cap(p)
                 s.after_cap_rate = after_rate(p, stream)
             slots.append(s)
     if len(slots) > 3:
@@ -251,13 +266,31 @@ def em_entities(plan, imp, exp):
     return e
 
 
-def convert(raw, month):
+def aer_brand(retailer: str, brands) -> str:
+    """The AER CDR brand name for an Energy Made Easy retailer name ("Globird Energy" -> "GloBird Energy",
+    "Dodo" -> "Dodo Power & Gas"). Raises Unsupported when there's none: every converted plan must use an AER name."""
+    if retailer in brands:
+        return retailer
+    low = {b.lower(): b for b in brands}
+    if retailer.lower() in low:
+        return low[retailer.lower()]
+    key = "".join(retailer.lower().split())
+    for b in sorted(brands):  # a brand that starts the name, or that the name starts ("Lumo Energy (SA)")
+        bk = "".join(b.lower().split())
+        if key.startswith(bk) or bk.startswith(key):
+            return b
+    raise Unsupported(f"retailer {retailer} isn't on the AER's CDR brand list")
+
+
+def convert(raw, month, brands=None):
+    """`brands`: the AER CDR brand names; when given, the plan's retailer becomes its AER name."""
     from engine.model import load_plan
     plan = load_plan(raw)
     issues = []
     dnsp = EM_DNSP.get(plan.dnsp or "")
     if not dnsp:
         raise Unsupported(f"DNSP {plan.dnsp} is not in Energy Manager's distributor list")
+    retailer = aer_brand(plan.retailer, brands) if brands else plan.retailer
     season = plan.season_for_month(month)
     wk_imp = timeline(plan.import_, REPRESENTATIVE_WEEKDAY, season)
     wk_exp = timeline(plan.export, REPRESENTATIVE_WEEKDAY, season)
@@ -274,19 +307,23 @@ def convert(raw, month):
     variant = raw.get("plan_id") or ""
     if raw.get("feed_in_option"):
         variant += f" FiT {raw['feed_in_option']}"
-    name = f"{plan.retailer} - {plan.plan} - {plan.region} - {dnsp} - {eff}" + (f" ({variant})" if variant else "")
+    name = f"{retailer} - {plan.plan} - {plan.region} - {dnsp} - {eff}" + (f" ({variant})" if variant else "")
     doc = {
         "format": "energy_manager_custom_tariff", "version": 1, "name": name,
-        "provider": plan.retailer, "plan": plan.plan, "state": plan.region, "dnsp": dnsp,
+        "provider": retailer, "plan": plan.plan, "state": plan.region, "dnsp": dnsp,
         "effective_from": eff, "source_checked": raw.get("source", {}).get("checked"),
         "entities": em_entities(plan, imp, exp),
     }
     return doc, issues
 
 
-def em_filename(doc):
-    clean = lambda s: "".join(ch for ch in s if ch.isalnum())
-    return f"{clean(doc['provider'])}-{clean(doc['plan'])}-{doc['state']}-{clean(doc['dnsp'])}-" \
+def em_filename(doc, eta_name: str) -> str:
+    """{AER retailer}-{plan part}-{state}-{EM distributor}-{YYYYMMDD}.json, as check_catalogue.py expects.
+    The plan part is ETA's (it carries the plan ID where ETA needed one to keep names unique)."""
+    clean = lambda s: "".join(ch for ch in s if ch.isalnum())  # noqa: E731
+    parts = eta_name[:-len(".json")].split("-")  # Retailer-Plan[-PlanID]-STATE-DNSP-YYYYMMDD
+    middle = "-".join(parts[1:-3]) or clean(doc["plan"])
+    return f"{clean(doc['provider'])}-{middle}-{doc['state']}-{clean(doc['dnsp'])}-" \
            f"{doc['effective_from'].replace('-', '')}.json"
 
 
@@ -301,6 +338,9 @@ def main():
     ap.add_argument("plans", nargs="*")
     a = ap.parse_args()
     sys.path.insert(0, os.path.join(a.eta_repo, "custom_components", "energy_tariff_assistant"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from check_catalogue import load_brands
+    brands = load_brands(a.eta_repo)  # AER brand names, so converted plans use them
     files = a.plans
     if a.library:
         files = sorted(glob.glob(os.path.join(a.eta_repo, "plans", "AU", a.state or "*", "*", "*.json")))
@@ -312,15 +352,14 @@ def main():
         if raw.get("controlled_load"):  # solar + battery homes heat water without a controlled load
             continue
         try:
-            doc, issues = convert(raw, a.month)
+            doc, issues = convert(raw, a.month, brands)
             status = "clean" if not issues else "lossy"
         except Unsupported as ex:
             doc, issues, status = None, [str(ex)], "unsupported"
         rows.append({"file": os.path.basename(f), "status": status, "issues": " | ".join(issues)})
         if doc and a.out:
             os.makedirs(a.out, exist_ok=True)
-            # ETA file stems are already unique and filename-safe; reuse them
-            json.dump(doc, open(os.path.join(a.out, os.path.basename(f)), "w"), indent=2)
+            json.dump(doc, open(os.path.join(a.out, em_filename(doc, os.path.basename(f))), "w"), indent=2)
     if a.report:
         with open(a.report, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["file", "status", "issues"]); w.writeheader(); w.writerows(rows)

@@ -3,7 +3,7 @@
   "version": 1,
   "name": "CovaU - Basics - QLD - Energex - 2026-07-01",
   "provider": "CovaU",
-  "plan": "Basic",
+  "plan": "Basics",
   "state": "QLD",
   "dnsp": "Energex",
   "effective_from": "2026-07-01",

@@ -3,9 +3,9 @@
   "version": 1,
   "name": "CovaU - Solar Sharer TOU - NSW - Essential Energy - 2026-07-01",
   "provider": "CovaU",
-  "plan": "Solar Sharer Residential TOU",
+  "plan": "Solar Sharer TOU",
   "state": "NSW",
-  "dnsp": "EssentialEnergy",
+  "dnsp": "Essential Energy",
   "effective_from": "2026-07-01",
   "source_checked": "2026-08-08",
   "entities": {

@@ -15,8 +15,15 @@ The plan library shows the plans in this catalogue (`tariffs/index.json`), the l
 - Every plan is checked against Energy Manager's rule that import and feed-in times each cover the whole day once.
 
 To use a plan: set your *Electricity Distributor* in Energy Manager, press *Refresh Electricity Plans*, choose the
-plan's label in *Available Electricity Plan*, then press *Import Selected Electricity Plan*. To add a plan, see
-[CONTRIBUTING.md](CONTRIBUTING.md).
+plan's label in *Available Electricity Plan*, then press *Import Selected Electricity Plan*.
+
+## Adding a plan
+
+Export the plan from Energy Manager, then open a new issue with the **Plan submission** form and paste the export.
+A workflow builds the plan file and its `index.json` entry, checks it, and opens a pull request (or comments on the
+issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/check-plans.yaml`: Energy
+Manager's format and ranges, 24-hour coverage, no leftover template values (`x`, `202x-…`), names and labels that
+match, Energy Manager's network names and the AER's retailer names. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The page is built by `scripts/build_em_catalogue.py` and published by `.github/workflows/pages.yaml` whenever
 `tariffs/` changes. The postcode lookup comes from the
