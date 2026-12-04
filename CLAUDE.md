@@ -57,6 +57,12 @@ once the converted plans live in `tariffs/` itself).
   the Essential Energy network from Covau with a Free Window"; the browser tab title follows it. Feature names are
   capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
   **Clear filters** resets every filter and the saved postcode (keeps the sort), disabled when nothing is filtered.
+- **Feed-in paid** (Justin, 2026-12-04): from the enabled export slots with a rate above 0, the hours feed-in is
+  paid: **All day** (every minute), the paid windows (e.g. "16:00–23:00", **Limited hours**) or **None**. A column
+  (sorted by paid hours), a **Feed-in** filter (All day / Limited hours / None, param `fit`) with a heading phrase
+  ("with All-day Feed-in"), and a line on the plan page. A daily cap doesn't change the hours; the Export Cap
+  feature shows it. Catalogue (17): 11 all day (SolarMax among them), 2 limited (GloBird FOUR4FREE 16:00–23:00),
+  4 none (Covau Basics TOU NSW, Solar Sharer ×3).
 - The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
   a postcode picks its own states. A plan page's back link returns to the list it was opened from.
 - Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
