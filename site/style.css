@@ -97,6 +97,7 @@ th.sorted-desc::after { content: " ↓"; opacity: 1; }
 tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
 th.num { text-align: right; } /* number headings line up over their right-aligned values */
+th.centre, td.centre { text-align: center; } /* centred columns: State to Supply /day in the plan list */
 /* Dates and plan IDs stay on one line; so do column headings and their sort arrows */
 td.nowrap, th { white-space: nowrap; }
 td .more { font-size: 12px; color: var(--muted); }

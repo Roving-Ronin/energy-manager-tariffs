@@ -57,6 +57,11 @@ once the converted plans live in `tariffs/` itself).
   the Essential Energy network from Covau with a Free Window"; the browser tab title follows it. Feature names are
   capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
   **Clear filters** resets every filter and the saved postcode (keeps the sort), disabled when nothing is filtered.
+- **Column alignment** (Justin, 2026-12-04): State to Supply /day are centred, headings and values (class `centre`
+  in `COLUMNS`); Retailer, Plan and Status are left-aligned. The plan page's slot tables keep numbers right-aligned.
+- **Status column** shows status badges only: In Energy Manager, Fails 24-hour check, and with `--convert`
+  Hand-made / Faithful / Simplified. Feature badges are on the plan page only (Justin, 2026-12-04); in the list the
+  Features filter covers them.
 - **Feed-in paid** (Justin, 2026-12-04): from the enabled export slots with a rate above 0, the hours feed-in is
   paid: **All day** (every minute), the paid windows (e.g. "16:00–23:00", **Limited hours**) or **None**. A column
   (sorted by paid hours), a **Feed-in** filter (All day / Limited hours / None, param `fit`) with a heading phrase

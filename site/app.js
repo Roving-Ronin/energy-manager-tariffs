@@ -261,7 +261,9 @@ function legend(slots) {
   return h("div", { class: "legend" }, slots.map((s) => h("span", {}, h("i", { style: `background:${s.colour}` }), `${s.label} ${cents(s.rate)}`)));
 }
 
-function badges(p) {
+// Status badges; the plan page adds the feature badges ({ features: true }), the list's Status column doesn't
+// (the Features filter covers them there)
+function badges(p, { features = false } = {}) {
   const out = [];
   if (p.in_em) out.push(h("span", { class: "badge confirmed", title: "In Energy Manager's Available Electricity Plan list" }, "In Energy Manager"));
   if (p.source === "hand") {
@@ -271,7 +273,9 @@ function badges(p) {
   else if (p.status === "faithful") out.push(h("span", { class: "badge ok", title: "Nothing that changes what Energy Manager does was lost" }, "Faithful"));
   else out.push(h("span", { class: "badge warn", title: p.losses.join("\n") }, "Simplified"));
   if (p.problems.length) out.push(h("span", { class: "badge err", title: p.problems.join("\n") }, "Fails 24-hour check"));
-  for (const [key, label] of Object.entries(FEATURES)) if (p.sum.features[key]) out.push(h("span", { class: "badge plain" }, label));
+  if (features) {
+    for (const [key, label] of Object.entries(FEATURES)) if (p.sum.features[key]) out.push(h("span", { class: "badge plain" }, label));
+  }
   return out;
 }
 
@@ -279,16 +283,17 @@ function badges(p) {
 const COLUMNS = [
   ["Retailer", (p) => p.doc.provider, (p) => p.doc.provider],
   ["Plan", (p) => p.doc.plan, (p) => h("a", { href: planHref(p) }, p.doc.plan)],
-  ["State", (p) => p.doc.state, (p) => p.doc.state],
-  ["Network", (p) => p.doc.dnsp, (p) => p.doc.dnsp],
-  ["From", (p) => p.doc.effective_from, (p) => p.doc.effective_from, "nowrap"],
-  ["Peak", (p) => p.sum.peak ?? -1, (p) => cents(p.sum.peak), "num"],
-  ["Shoulder", (p) => p.sum.shoulder ?? -1, (p) => cents(p.sum.shoulder), "num"],
-  ["Off-peak", (p) => p.sum.offpeak ?? -1, (p) => cents(p.sum.offpeak), "num"],
-  ["Free", (p) => p.sum.free || "", (p) => p.sum.free || "–", "nowrap"],
-  ["Feed-in paid", (p) => p.sum.feedIn.hours, (p) => p.sum.feedIn.text, "nowrap"],
-  ["Best feed-in", (p) => p.sum.fit, (p) => cents(p.sum.fit), "num"],
-  ["Supply /day", (p) => p.sum.supply, (p) => dollars(p.sum.supply), "num"],
+  // State to Supply /day are centred, headings and values (Justin, 2026-12-04)
+  ["State", (p) => p.doc.state, (p) => p.doc.state, "centre"],
+  ["Network", (p) => p.doc.dnsp, (p) => p.doc.dnsp, "centre"],
+  ["From", (p) => p.doc.effective_from, (p) => p.doc.effective_from, "nowrap centre"],
+  ["Peak", (p) => p.sum.peak ?? -1, (p) => cents(p.sum.peak), "num centre"],
+  ["Shoulder", (p) => p.sum.shoulder ?? -1, (p) => cents(p.sum.shoulder), "num centre"],
+  ["Off-peak", (p) => p.sum.offpeak ?? -1, (p) => cents(p.sum.offpeak), "num centre"],
+  ["Free", (p) => p.sum.free || "", (p) => p.sum.free || "–", "nowrap centre"],
+  ["Feed-in paid", (p) => p.sum.feedIn.hours, (p) => p.sum.feedIn.text, "nowrap centre"],
+  ["Best feed-in", (p) => p.sum.fit, (p) => cents(p.sum.fit), "num centre"],
+  ["Supply /day", (p) => p.sum.supply, (p) => dollars(p.sum.supply), "num centre"],
   ["Status", (p) => `${p.in_em ? 0 : 1}${p.status}`, (p) => badges(p)],
 ];
 
@@ -432,7 +437,7 @@ async function renderList(params) {
       h("button", { type: "button", class: "btn", disabled: !filtered, onclick: clearFilters }, "Clear filters")));
 
   const head = h("tr", {}, COLUMNS.map(([name, , , cls]) => h("th", {
-    class: `sortable ${name === col[0] ? (f.dir > 0 ? "sorted-asc" : "sorted-desc") : ""} ${cls === "num" ? "num" : ""}`,
+    class: `sortable ${name === col[0] ? (f.dir > 0 ? "sorted-asc" : "sorted-desc") : ""} ${(cls || "").split(" ").filter((c) => c === "num" || c === "centre").join(" ")}`,
     onclick: () => { const n = new URLSearchParams(params); n.set("sort", name); n.set("dir", name === col[0] && f.dir > 0 ? "desc" : "asc"); go([], n); },
   }, name)));
   const body = h("tbody", {}, rows.slice(0, view.shown).map((p) =>
@@ -548,7 +553,7 @@ async function renderPlan(state, file, params) {
       h("div", { class: "plan-head" },
         h("div", {},
           h("h1", {}, `${p.doc.provider}: ${p.doc.plan}`),
-          h("div", {}, badges(p))),
+          h("div", {}, badges(p, { features: true }))),
         h("div", { class: "actions" },
           h("button", { class: p.in_em ? "btn" : "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
           p.source_url ? h("a", { class: "btn", href: p.source_url, rel: "noopener" }, "Energy Made Easy") : null,
