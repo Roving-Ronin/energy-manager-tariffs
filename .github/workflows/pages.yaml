@@ -1,0 +1,67 @@
+name: Plan browser
+
+# Builds the Energy Manager plan browser from the Energy Tariff Assistant library (scripts/build_em_catalogue.py)
+# and publishes it to GitHub Pages. Runs when the page or scripts change on main, daily (ETA's plans change),
+# and by hand. On a pull request it only builds, as a check.
+# Pages must be set to Source: GitHub Actions (Settings -> Pages).
+
+permissions: {}
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "scripts/**", ".github/workflows/pages.yaml"]
+  pull_request:
+    paths: ["site/**", "scripts/**", ".github/workflows/pages.yaml"]
+  schedule:
+    - cron: "41 18 * * *"  # 05:41 Sydney (AEDT)
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out the Energy Tariff Assistant library
+        uses: actions/checkout@v7
+        with:
+          repository: Roving-Ronin/energy-tariff-assistant
+          ref: main
+          path: eta
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the page script  # Node is on the runner image
+
+        run: node --check site/app.js
+      - name: Build the catalogue and the plan browser
+        run: python scripts/build_em_catalogue.py --eta-repo eta --out _build
+      - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
+        with:
+          path: _build/site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
