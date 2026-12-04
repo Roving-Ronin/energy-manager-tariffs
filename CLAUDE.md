@@ -1,9 +1,10 @@
 # CLAUDE.md: ETA to Energy Manager plan conversion
 
-Guidance for Claude Code when working on `scripts/eta_to_em.py` and the plan browser in this repo
-(Roving-Ronin/energy-manager-tariffs, a fork of ha-energymanager/energy-manager-tariffs). This file holds the
-conversion rules and the facts they rest on. Planned and open work is in `CLAUDE-TODO.md`. Read both at the start
-of a session.
+Guidance for Claude Code when working on `scripts/eta_to_em.py` and the plan browser in
+ha-energymanager/energy-manager-tariffs. Work is done in the fork Roving-Ronin/energy-manager-tariffs and sent
+upstream as a PR, so nothing may depend on being in the fork: the same files must work in both repos. This file
+holds the conversion rules and the facts they rest on. Planned and open work is in `CLAUDE-TODO.md`. Read both at
+the start of a session.
 
 ## What it does
 
@@ -26,25 +27,44 @@ from `--eta-repo`, so period matching is identical to the integration's. The rep
 | File | Role |
 |---|---|
 | `scripts/eta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
-| `scripts/build_em_catalogue.py` | Converts the whole library and writes `<out>/tariffs/*.json` + `<out>/tariffs/index.json` (EM's catalogue) and `<out>/site/` (the plan browser). Fails on a duplicate label or file name. |
+| `scripts/build_em_catalogue.py` | Builds the plan browser (`<out>/site/`) from EM's catalogue (`tariffs/index.json` and its files; `--em-tariffs`). With `--eta-repo` it adds ETA's postcode table. With `--convert` it also converts the whole ETA library into `<out>/tariffs/*.json` + `<out>/tariffs/index.json` and lists those plans too; fails on a duplicate label or file name. Never writes the repo's own `tariffs/`. |
 | `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
-| `.github/workflows/pages.yaml` | Builds the browser from ETA's `main` and publishes it to GitHub Pages (push to `main`, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
-| `tariffs/` | EM's catalogue as EM reads it today: the 17 hand-made plans from upstream. **Not changed by the converter yet**; the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
+| `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with ETA's `main` checked out for the postcode table only; no `--convert` yet) and publishes it to GitHub Pages (push to `main` touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
+| `tariffs/` | EM's catalogue: the 17 hand-made plans from upstream, and what the browser shows. **Not changed by the converter yet**; with `--convert` the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
 
 ```bash
-python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build   # month defaults to this month
-python3 -m http.server -d _build/site 8000                                                  # browse it locally
+python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build             # tariffs/ only (as published)
+python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --convert --out _build   # + converted ETA plans
+python3 -m http.server -d _build/site 8000                                                            # browse it locally
 ```
 
-Published at https://roving-ronin.github.io/energy-manager-tariffs/ once Pages is on.
+Published on each repo's own Pages site once Pages is on: https://ha-energymanager.github.io/energy-manager-tariffs/
+upstream (linked from the README), https://roving-ronin.github.io/energy-manager-tariffs/ in the fork (preview).
+Both read their own `tariffs/`, so the fork's site shows the fork's catalogue, and a PR that adds plans shows them in
+its own build. EM itself always reads upstream's.
+
+**Stages (Justin, 2026-12-04):** first publish the browser over the existing `tariffs/` to confirm it works; later
+add the automation that converts ETA's plans into `tariffs/` and `index.json` (then turn on `--convert`, or drop it
+once the converted plans live in `tariffs/` itself).
 
 ## Plan browser
 - Same idea as ETA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
   columns (peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
-- Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy), import and feed-in
+- Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
+  simplified.
+- Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy, only when it's in EM), import and feed-in
   timelines over 24 hours, slot tables, the battery settings in words, what was simplified, a download of the EM
   file, links to Energy Made Easy and the source ETA plan.
+- **Catalogue plans and "In Energy Manager".** EM loads its *Available Electricity Plan* list and the plan files
+  only from `ha-energymanager/energy-manager-tariffs` `main` (URL fixed in the Node-RED flow, functions `Resolve`
+  and the catalogue fetch); it can't import a file from disk (it only exports to `/config/www/energy-manager/tariffs/export`).
+  The build reads the catalogue (`--em-tariffs`, default this repo's `tariffs/`) and lists every plan in it as
+  **In Energy Manager** (source "hand", the 17 hand-made plans today), using the index's state and network (some
+  files spell the network differently). They're run through EM's 24-hour check (all 17 pass) and have no postcode
+  list. With `--convert`, converted plans whose label isn't in the catalogue are added as **Not in Energy Manager
+  yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
+  hidden (`library.json` `converted`) and About describes the catalogue and EM's Refresh / Import buttons.
 - **Postcode box** (as ETA's): `data/postcodes.json` is ETA's `plans/AU/postcodes.json` (postcode → distributor →
   plans on Energy Made Easy, from the AER's CDR data) with distributors renamed to EM's and WA dropped. A postcode
   picks its networks and their states (`library.json` `networks`: network → states; 2620 is Essential Energy in
@@ -62,8 +82,9 @@ Published at https://roving-ronin.github.io/energy-manager-tariffs/ once Pages i
   converter note needs a matching line there, or it shows as written.
 - Plan names are other people's text: the page builds the DOM from text nodes only (`h()`), never `innerHTML`,
   as ETA's browser does.
-- Checks after a change: `node --check site/app.js`; build; open the list, a plan page, Not available and About
-  with no console errors; postcodes 2580 (two networks, NSW), 2620 (two states), 4000, 6000 (WA: no plans).
+- Checks after a change: `node --check site/app.js`; build **both ways** (without and with `--convert`); open the
+  list, a plan page, About (and Not available with `--convert`) with no console errors; postcodes 2580 (two
+  networks, NSW), 2620 (two states), 3000 (no catalogue plans on CitiPower yet), 4000, 6000 (WA: no plans).
 
 ## Where EM's format comes from
 
@@ -187,8 +208,10 @@ asking Justin.
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
 
 ## Rules for working on this
-- Never commit plan data copied from energy-manager-tariffs (it has no licence). Reading it to compare is fine.
-- Never push or open a PR on either repo without Justin's approval.
+- energy-manager-tariffs has no licence: never copy its plan files into energy-tariff-assistant (GPL-3.0). Reading
+  them to compare is fine.
+- Never push or open a PR on any repo (the fork, upstream, ETA) without Justin's approval.
+- Nothing may depend on being in the fork: no fork URLs in the page, README, scripts or workflow.
 - Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
   totals in `CLAUDE-TODO.md` (status line) and the Covau Solar Max check below.
 - **Checks after any change:**
