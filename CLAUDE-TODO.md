@@ -5,7 +5,7 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 ## Status
 - 2026-12-04: prototype `eta_to_em.py` runs over the whole library. Residential plans without a controlled load:
   **1,586** (2,889 controlled-load plans skipped). Faithful **673**, converted with a real loss **760**, unsupported
-  **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; Covau Solar Max (Essential) matches
+  **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; CovaU Solar Max (Essential) matches
   the hand-made file.
 - Losses: weekends differ 319, seasonal windows 254, stepped feed-in without a cap 181, import block tiers ~135,
   rate after a free-period cap 85.
@@ -51,9 +51,11 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   converted plan are the same plan (keep, replace, or both), the catalogue size question above, and a way to keep
   the conversion notes (simplified / faithful) for the browser, e.g. extra keys in `index.json` (EM ignores them).
   Keep it out of the first upstream PR so the browser can be reviewed on its own.
-- **Plan browser: link hand-made and converted versions of the same plan** (e.g. Covau Solar Max TOU on Essential
-  Energy is in both); names differ ("Covau"/"CovaU", "Solar Max TOU"/"SolarMax NSW Essential Residential TOU"), so
-  match on retailer + network + effective date + rates rather than names.
+- **Plan browser: link hand-made and converted versions of the same plan** (e.g. CovaU Solar Max TOU on Essential
+  Energy is in both); plan names differ ("SolarMax TOU"/"SolarMax NSW Essential Residential TOU"), so match on
+  retailer + network + effective date + rates rather than names.
+- **Solstice Circle's file `name` is "Refresh tariff catalogue"** (upstream, as exported; the index label is right,
+  and EM and the browser use the label). Fix in the file when convenient.
 - **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
 - **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. Adding
   `excluded_postcodes` to `index.json` (EM ignores unknown keys) and a postcode helper in EM would let its list
