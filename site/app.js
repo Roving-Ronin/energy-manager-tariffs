@@ -181,6 +181,34 @@ function exportSlots(e) {
   return out;
 }
 
+// When feed-in is paid (rate > 0): kind "all" (every minute), "limited" (some) or "none", the paid windows as
+// text, and the paid hours for sorting
+const FEED_IN_KINDS = { all: "All day", limited: "Limited hours", none: "None" };
+const FEED_IN_PHRASE = { all: "with All-day Feed-in", limited: "with Limited-hours Feed-in", none: "with no Feed-in" };
+
+function feedIn(exp) {
+  const paid = new Array(1440).fill(false);
+  for (const s of exp) {
+    if (!(s.rate > 0)) continue;
+    for (const w of s.windows) for (const [a, b] of minutesOfWindow(w)) for (let m = a; m < b; m++) paid[m] = true;
+  }
+  const minutes = paid.filter(Boolean).length;
+  if (minutes === 1440) return { kind: "all", text: "All day", hours: 24 };
+  if (minutes === 0) return { kind: "none", text: "None", hours: 0 };
+  const runs = [];
+  for (let m = 0; m < 1440; m++) {
+    if (paid[m] && (m === 0 || !paid[m - 1])) runs.push([m, m + 1]);
+    else if (paid[m]) runs[runs.length - 1][1] = m + 1;
+  }
+  if (runs.length > 1 && runs[0][0] === 0 && runs[runs.length - 1][1] === 1440) {
+    runs[runs.length - 1][1] = runs[0][1]; // joins across midnight
+    runs.shift();
+  }
+  const hhmm = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  const text = runs.map(([a, b]) => `${hhmm(a)}–${b === 1440 ? "24:00" : hhmm(b)}`).join(", ");
+  return { kind: "limited", text, hours: minutes / 60 };
+}
+
 function summarise(doc) {
   const e = doc.entities;
   const imp = importSlots(e);
@@ -193,6 +221,7 @@ function summarise(doc) {
     offpeak: rate("offpeak"),
     free: free ? windowText(free.windows[0]) : null,
     fit: exp.length ? Math.max(...exp.map((s) => s.rate)) : 0,
+    feedIn: feedIn(exp),
     supply: e["input_number.electricity_provider_daily_charge"],
     features: {
       free: !!free,
@@ -257,6 +286,7 @@ const COLUMNS = [
   ["Shoulder", (p) => p.sum.shoulder ?? -1, (p) => cents(p.sum.shoulder), "num"],
   ["Off-peak", (p) => p.sum.offpeak ?? -1, (p) => cents(p.sum.offpeak), "num"],
   ["Free", (p) => p.sum.free || "", (p) => p.sum.free || "–", "nowrap"],
+  ["Feed-in paid", (p) => p.sum.feedIn.hours, (p) => p.sum.feedIn.text, "nowrap"],
   ["Best feed-in", (p) => p.sum.fit, (p) => cents(p.sum.fit), "num"],
   ["Supply /day", (p) => p.sum.supply, (p) => dollars(p.sum.supply), "num"],
   ["Status", (p) => `${p.in_em ? 0 : 1}${p.status}`, (p) => badges(p)],
@@ -310,6 +340,7 @@ async function renderList(params) {
     q: (params.get("q") || "").toLowerCase(),
     conv: params.get("conv") || "",
     feature: params.get("feature") || "",
+    fit: FEED_IN_KINDS[params.get("fit")] ? params.get("fit") : "",
     sort: params.get("sort") || "Plan",
     dir: params.get("dir") === "desc" ? -1 : 1,
   };
@@ -323,7 +354,7 @@ async function renderList(params) {
     go([], next);
   };
   // Any filter in use (sorting isn't a filter, so it's kept when clearing)
-  const filtered = !!(pc || chosen || f.dnsp || f.retailer || f.conv || f.feature || f.q);
+  const filtered = !!(pc || chosen || f.dnsp || f.retailer || f.conv || f.feature || f.fit || f.q);
   const clearFilters = () => {
     savedPostcode("");
     const next = new URLSearchParams();
@@ -338,6 +369,8 @@ async function renderList(params) {
     f.dnsp ? `on the ${f.dnsp} network` : "",
     f.retailer ? `from ${f.retailer}` : "",
     f.feature ? FEATURE_PHRASE[f.feature] : "",
+    // "with a Battery Export Window and All-day Feed-in"
+    f.fit ? (f.feature ? `and ${FEED_IN_PHRASE[f.fit].replace(/^with /, "")}` : FEED_IN_PHRASE[f.fit]) : "",
     f.conv && lib.converted ? `(${STATUS_PHRASE[f.conv]})` : "",
     f.q ? `matching “${params.get("q").trim()}”` : ""].filter(Boolean).join(" ");
   document.title = `${heading} - Energy Manager`;
@@ -347,6 +380,7 @@ async function renderList(params) {
     (!f.retailer || p.doc.provider === f.retailer) &&
     (!f.conv || (f.conv === "in_em" ? p.in_em : f.conv === "not_em" ? !p.in_em : p.status === f.conv)) &&
     (!f.feature || p.sum.features[f.feature]) &&
+    (!f.fit || p.sum.feedIn.kind === f.fit) &&
     (!f.q || `${p.label} ${p.plan_id || ""}`.toLowerCase().includes(f.q)));
   const col = COLUMNS.find((c) => c[0] === f.sort) || COLUMNS[1];
   rows.sort((a, b) => {
@@ -390,6 +424,9 @@ async function renderList(params) {
     h("label", {}, "Features", h("select", { onchange: (ev) => set("feature", ev.target.value) },
       h("option", { value: "" }, "All Features"),
       Object.entries(FEATURES).map(([k, v]) => h("option", { value: k, selected: f.feature === k }, v)))),
+    h("label", {}, "Feed-in", h("select", { onchange: (ev) => set("fit", ev.target.value) },
+      h("option", { value: "" }, "Any Feed-in"),
+      Object.entries(FEED_IN_KINDS).map(([k, v]) => h("option", { value: k, selected: f.fit === k }, v)))),
     h("label", {}, "Search", search),
     h("div", { class: "field" }, h("span", {}, " "),
       h("button", { type: "button", class: "btn", disabled: !filtered, onclick: clearFilters }, "Clear filters")));
@@ -550,6 +587,10 @@ async function renderPlan(state, file, params) {
       h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"), timeline(imp), legend(imp),
         h("table", {}, h("thead", {}, h("tr", {}, ["Period", "Rate", "Times", "Grid charging"].map((t) => h("th", {}, t)))), h("tbody", {}, importRows))),
       h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Selling (feed-in)"), timeline(exp), legend(exp),
+        h("p", { class: "muted" }, h("b", {}, "Feed-in paid: "), p.sum.feedIn.kind === "all"
+          ? "all day"
+          : p.sum.feedIn.kind === "none" ? "never (no feed-in rate)" : `${p.sum.feedIn.text} only; nothing at other times`,
+          p.sum.feedIn.kind !== "none" && exp.some((s) => s.cap > 0 && s.rate > 0) ? ". A daily cap stops exports in a capped slot." : "."),
         h("table", {}, h("thead", {}, h("tr", {}, ["Slot", "Rate", "Times", "Daily cap", "Battery export"].map((t) => h("th", {}, t)))), h("tbody", {}, exportRows)))),
     h("div", { class: "card", style: "margin-top:16px" }, h("h2", { style: "margin-top:0" }, "What Energy Manager will do"),
       controlSettings(e, imp, exp),
