@@ -90,8 +90,8 @@ once the converted plans live in `tariffs/` itself).
   **In Energy Manager** (source "hand", the 17 hand-made plans today), using the index's state and network (some
   files spell the network differently). They're run through EM's 24-hour check (all 17 pass) and have no postcode
   list. With `--convert`, converted plans whose label isn't in the catalogue and whose file name isn't a catalogue
-  file (same name = same retailer, plan, state, network and start date, e.g. `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json`
-  since the CovaU rename) are added as **Not in Energy Manager yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
+  file are added (converted file names carry the plan ID, so since 2026-12-05 a converted plan no longer clashes
+  with its hand-made twin: both are listed until the import replaces hand-made plans, see `CLAUDE-TODO.md`) as **Not in Energy Manager yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
   hidden (`library.json` `converted`) and About describes the catalogue and EM's Refresh / Import buttons.
 - **Postcode box** (as ETA's): `data/postcodes.json` is ETA's `plans/AU/postcodes.json` (postcode → distributor →
   plans on Energy Made Easy, from the AER's CDR data) with distributors renamed to EM's and WA dropped. A postcode
@@ -213,9 +213,13 @@ Taken from the hand-made plans. The dollar and SoC values are constants at the t
 ### Names, labels and files
 - `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, plus ` ({plan_id})` and
   ` FiT {option}` when present. Labels must be unique across the whole index or EM rejects the catalogue.
+- `{plan}` is ETA's plan name tidied (`tidy_plan`): without the retailer, the state, the network (with its short
+  forms, `NETWORK_WORDS`) and "Residential", whole words only. "SolarMax NSW Essential Residential TOU" →
+  "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)".
 - Retailer: the AER's CDR brand for the ETA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
-  GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported. File name: the ETA plan's, with the
-  retailer and network parts rebuilt from the EM names (`em_filename`).
+  GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported.
+- File name (`em_filename`): `{retailer}-{plan}-{plan ID}-{STATE}-{dnsp}-{YYYYMMDD}.json`, letters and digits per
+  part, e.g. `CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json`.
 - `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = ETA
   `source.checked`.
 
@@ -238,6 +242,7 @@ asking Justin.
 | 2026-12-04 | Justin | **New and converted plans use the AER's retailer names** (e.g. GloBird Energy, OVO Energy); the 4 existing plans with older spellings (GloBird ×3, Ovo) are listed in `catalogue_rules.json` and kept until they expire. | Existing EM users keep their selected labels; next July's plans move to the new names. |
 | 2026-12-04 | Claude | **An existing plan's details follow its index label**, and `source_checked` is the later of the index's and the file's. | The label is what EM users pick. Fixed: Solstice Circle's `202x-10-03` and `name` "Refresh tariff catalogue", CovaU file plan/dnsp spellings. No label changed. |
 | 2026-12-04 | Claude | **A daily kWh cap over 100 (EM's limit) makes a plan unsupported** ("fix it in ETA"), not clipped. | 5 VIC CovaU SolarMax plans hold 10,950 kWh/day (30 × 365, a yearly CDR figure stored per day); guessing would hide the data error. |
+| 2026-12-05 | Justin | **Labels don't repeat themselves; plans are residential unless they say Business.** The plan part drops the retailer, state, network and "Residential"; the plan ID stays. | ETA's names copy Energy Made Easy's ("SolarMax NSW Essential Residential TOU"), which repeats what the label already says. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
 
 ## Catalogue checks
@@ -271,5 +276,6 @@ asking Justin.
     `_build/tariffs/` after a `--convert` build.
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.
-  - `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701` matches the hand-made
-    `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` in every enabled slot.
+  - The converted `CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json` matches the hand-made
+    `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` in every enabled slot (export floors in slots without
+    battery export aside: 0 hand-made, 100 converted).

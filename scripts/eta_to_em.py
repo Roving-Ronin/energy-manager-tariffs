@@ -24,6 +24,7 @@ import csv
 import glob
 import json
 import os
+import re
 import sys
 from dataclasses import dataclass, field
 
@@ -40,6 +41,22 @@ EM_DNSP = {
     "Powercor": "Powercor", "SA Power Networks": "SA Power Networks",
     "TasNetworks": "TasNetworks", "United Energy": "United Energy",
 }
+
+# Words a plan name repeats from the rest of the label (state, network), by ETA network name. Short forms as
+# retailers write them in Energy Made Easy plan names.
+STATE_WORDS = {
+    "NSW": ["New South Wales", "NSW"], "ACT": ["Australian Capital Territory", "ACT"], "VIC": ["Victoria", "VIC"],
+    "QLD": ["Queensland", "QLD"], "SA": ["South Australia", "SA"], "TAS": ["Tasmania", "TAS"],
+}
+NETWORK_WORDS = {
+    "Ausgrid": ["Ausgrid"], "AusNet Services": ["AusNet Services", "AusNet"], "CitiPower": ["CitiPower"],
+    "Endeavour Energy": ["Endeavour Energy", "Endeavour"], "Energex": ["Energex"],
+    "Ergon Energy": ["Ergon Energy", "Ergon"], "Essential Energy": ["Essential Energy", "Essential"],
+    "Evoenergy": ["Evoenergy", "Evo Energy", "ActewAGL"], "Jemena": ["Jemena"], "Powercor": ["Powercor"],
+    "SA Power Networks": ["SA Power Networks", "SAPN"], "TasNetworks": ["TasNetworks", "Tas Networks"],
+    "United Energy": ["United Energy"],
+}
+
 
 # ---------------- CONTROL RULES (tunable; derived from the 17 hand-made plans) ----
 GRID_CHARGE_MIN_SPREAD = 0.15     # $/kWh peak minus cheapest rate before grid charging pays
@@ -326,24 +343,43 @@ def convert(raw, month, brands=None):
     variant = raw.get("plan_id") or ""
     if raw.get("feed_in_option"):
         variant += f" FiT {raw['feed_in_option']}"
-    name = f"{retailer} - {plan.plan} - {plan.region} - {dnsp} - {eff}" + (f" ({variant})" if variant else "")
+    plan_name = tidy_plan(plan.plan, retailer, plan.retailer, plan.region, plan.dnsp)
+    name = f"{retailer} - {plan_name} - {plan.region} - {dnsp} - {eff}" + (f" ({variant})" if variant else "")
     doc = {
         "format": "energy_manager_custom_tariff", "version": 1, "name": name,
-        "provider": retailer, "plan": plan.plan, "state": plan.region, "dnsp": dnsp,
+        "provider": retailer, "plan": plan_name, "state": plan.region, "dnsp": dnsp,
         "effective_from": eff, "source_checked": raw.get("source", {}).get("checked"),
         "entities": em_entities(plan, imp, exp),
     }
     return doc, issues
 
 
-def em_filename(doc, eta_name: str) -> str:
-    """{AER retailer}-{plan part}-{state}-{EM distributor}-{YYYYMMDD}.json, as check_catalogue.py expects.
-    The plan part is ETA's (it carries the plan ID where ETA needed one to keep names unique)."""
-    clean = lambda s: "".join(ch for ch in s if ch.isalnum())  # noqa: E731
-    parts = eta_name[:-len(".json")].split("-")  # Retailer-Plan[-PlanID]-STATE-DNSP-YYYYMMDD
-    middle = "-".join(parts[1:-3]) or clean(doc["plan"])
-    return f"{clean(doc['provider'])}-{middle}-{doc['state']}-{clean(doc['dnsp'])}-" \
-           f"{doc['effective_from'].replace('-', '')}.json"
+def tidy_plan(name: str, retailer: str, eta_retailer: str, state: str, network: str) -> str:
+    """The plan part of a label without what the label already says: the retailer, the state, the network and
+    "Residential" (every EM plan is residential; Justin, 2026-12-05). "SolarMax NSW Essential Residential TOU"
+    → "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)"."""
+    words = {retailer, eta_retailer, retailer.split()[0], eta_retailer.split()[0], "Residential",
+             *STATE_WORDS.get(state, []), *NETWORK_WORDS.get(network, [])}
+    out = name
+    for w in sorted(words, key=len, reverse=True):  # longest first: "Essential Energy" before "Essential"
+        out = re.sub(rf"(?<![A-Za-z0-9]){re.escape(w)}(?![A-Za-z0-9])", " ", out, flags=re.IGNORECASE)
+    out = re.sub(r"\s*[-–]\s*\)", ")", re.sub(r"\(\s*[-–]\s*", "(", out))  # "(Two Rate - )"
+    out = re.sub(r"\(\s*\)", " ", out)                      # "()" left empty
+    out = re.sub(r"\s*[-–]\s*(?=[-–]|$)", "", out)          # dangling or doubled dashes
+    out = re.sub(r"^\s*[-–]\s*", "", out)
+    out = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", out))   # "(Two Rate )"
+    out = re.sub(r"\s+", " ", out).strip(" -–")
+    return out or name
+
+
+def em_filename(doc) -> str:
+    """{AER retailer}-{plan}-{plan ID}-{state}-{EM distributor}-{YYYYMMDD}.json (letters and digits per part),
+    as check_catalogue.py expects; the plan ID (and feed-in option) from the label keeps names unique."""
+    def clean(s):
+        return "".join(ch for ch in s if ch.isalnum())
+    variant = re.search(r"\(([^()]*)\)$", doc["name"])
+    parts = [clean(doc["provider"]), clean(doc["plan"])] + ([clean(variant.group(1))] if variant else [])
+    return "-".join([*parts, doc["state"], clean(doc["dnsp"]), doc["effective_from"].replace("-", "")]) + ".json"
 
 
 def main():
@@ -378,7 +414,7 @@ def main():
         rows.append({"file": os.path.basename(f), "status": status, "issues": " | ".join(issues)})
         if doc and a.out:
             os.makedirs(a.out, exist_ok=True)
-            json.dump(doc, open(os.path.join(a.out, em_filename(doc, os.path.basename(f))), "w"), indent=2)
+            json.dump(doc, open(os.path.join(a.out, em_filename(doc)), "w"), indent=2)
     if a.report:
         with open(a.report, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["file", "status", "issues"])

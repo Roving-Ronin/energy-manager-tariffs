@@ -1,0 +1,30 @@
+"""eta_to_em.tidy_plan: the plan part of a label without what the rest of the label already says."""
+import pytest
+
+from eta_to_em import em_filename, tidy_plan
+
+
+@pytest.mark.parametrize("plan, retailer, eta_retailer, state, network, expect", [
+    ("SolarMax NSW Essential Residential TOU", "CovaU", "CovaU", "NSW", "Essential Energy", "SolarMax TOU"),
+    ("CovaU Solar Sharer Offer NSW Ausgrid Residential TOU", "CovaU", "CovaU", "NSW", "Ausgrid",
+     "Solar Sharer Offer TOU"),
+    ("FOUR4FREE Residential (Flexible Rate)-Essential", "GloBird Energy", "Globird Energy", "NSW",
+     "Essential Energy", "FOUR4FREE (Flexible Rate)"),
+    ("Residential Solar Savers", "AGL", "AGL", "QLD", "Energex", "Solar Savers"),
+    ("FOUR4FREE Residential (Flexible Rate CTL)-SAPN", "GloBird Energy", "Globird Energy", "SA",
+     "SA Power Networks", "FOUR4FREE (Flexible Rate CTL)"),
+    ("Combo FOUR4FREE (Two Rate - Residential)", "GloBird Energy", "Globird Energy", "VIC", "CitiPower",
+     "Combo FOUR4FREE (Two Rate)"),
+    ("The EV Plan", "OVO Energy", "OVO Energy", "NSW", "Endeavour Energy", "The EV Plan"),
+    ("Essentials Saver", "AGL", "AGL", "NSW", "Essential Energy", "Essentials Saver"),  # whole words only
+    ("Residential", "AGL", "AGL", "NSW", "Ausgrid", "Residential"),  # never empty
+])
+def test_tidy_plan(plan, retailer, eta_retailer, state, network, expect):
+    assert tidy_plan(plan, retailer, eta_retailer, state, network) == expect
+
+
+def test_file_name_carries_the_plan_id():
+    doc = {"provider": "CovaU", "plan": "SolarMax TOU", "state": "NSW", "dnsp": "Essential Energy",
+           "effective_from": "2026-07-01",
+           "name": "CovaU - SolarMax TOU - NSW - Essential Energy - 2026-07-01 (COV1117612MRE3)"}
+    assert em_filename(doc) == "CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json"
