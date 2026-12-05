@@ -1,0 +1,85 @@
+name: Import ETA plans
+
+# Brings the Energy Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
+# scripts/import_eta.py, and opens (or updates) the pull request "import/eta" with its report: plans added,
+# updated and removed, hand-made plans replaced, plans per network. Nothing is written unless the whole catalogue
+# passes scripts/check_catalogue.py. Weekly, after ETA's own state imports (Saturday and Sunday nights), and by hand.
+#
+# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests".
+
+on:
+  schedule:
+    - cron: "17 21 * * 0"  # Sundays 21:17 UTC (Monday morning in Sydney), after ETA's ACT and TAS imports
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: import-eta
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write        # push the import branch
+      pull-requests: write   # open or update its PR
+      actions: write         # start the Plan checks and Tests for the PR
+    steps:
+      - name: Check out the default branch
+        # zizmor: ignore[artipacked] this job pushes the import branch, so it keeps the token
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check out the Energy Tariff Assistant library
+        uses: actions/checkout@v7
+        with:
+          repository: Roving-Ronin/energy-tariff-assistant
+          ref: main
+          path: eta
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - name: Import
+        run: python scripts/import_eta.py --eta-repo eta --report "$RUNNER_TEMP/report.md"
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$(git status --porcelain -- tariffs)" ]; then
+            echo "The catalogue is already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Only updated_at changed: nothing to send
+          if [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
+             [ -z "$(git status --porcelain -- tariffs | grep -v ' tariffs/index.json$')" ] && \
+             [ "$(git diff -U0 -- tariffs/index.json | grep -c '^[-+] ')" = "2" ]; then
+            echo "Only the index's timestamp would change." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="import/eta"
+          git switch -c "$branch"
+          git add -A -- tariffs
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -m "Plans: import from the Energy Tariff Assistant library"
+          git push -q --force origin "$branch"
+          cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/pr.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          title="Plans: import from the Energy Tariff Assistant library"
+          existing="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
+          else
+            gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
+          fi
+          # Pull requests opened with GITHUB_TOKEN don't start workflows: run the checks on the branch
+          gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run tests.yaml --repo "$REPO" --ref "$branch"

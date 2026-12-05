@@ -421,8 +421,8 @@ async function renderList(params) {
     // Only meaningful with converted plans: without them every plan is in Energy Manager's catalogue
     lib.converted ? h("label", {}, "Status", h("select", { onchange: (ev) => set("conv", ev.target.value) },
       h("option", { value: "" }, "All"),
-      h("option", { value: "in_em", selected: f.conv === "in_em" }, "In Energy Manager"),
-      h("option", { value: "not_em", selected: f.conv === "not_em" }, "Not in Energy Manager yet"),
+      lib.extra ? h("option", { value: "in_em", selected: f.conv === "in_em" }, "In Energy Manager") : null,
+      lib.extra ? h("option", { value: "not_em", selected: f.conv === "not_em" }, "Not in Energy Manager yet") : null,
       h("option", { value: "hand", selected: f.conv === "hand" }, "Hand-made"),
       h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: faithful"),
       h("option", { value: "loss", selected: f.conv === "loss" }, "Converted: simplified"))) : null,
@@ -450,7 +450,7 @@ async function renderList(params) {
       h("span", {}, h("b", {}, String(rows.length)), pc && pc.networks.length
         ? ` of ${plans.length} plans for ${pc.code}`
         : outside ? ` plans for ${pc.code}` : ` of ${plans.length} plans in ${chosen || "all states"}`),
-      lib.converted
+      lib.extra
         ? h("span", {}, "Plans marked ", h("b", {}, "In Energy Manager"), " are in its ", h("b", {}, "Available Electricity Plan"),
           " list. Converted plans aren't in that list yet: use their settings to set Energy Manager up by hand.")
         : h("span", {}, "These are the plans in Energy Manager's ", h("b", {}, "Available Electricity Plan"),
@@ -666,14 +666,20 @@ async function renderAbout() {
   }
   document.getElementById("app").replaceChildren(h("div", { class: "prose" },
     h("h1", {}, "How plans are converted"),
-    h("p", {}, `The library holds ${c.hand} hand-made plans, which are in Energy Manager's plan list, and plans converted ` +
-      `automatically from the Energy Tariff Assistant library: ${c.faithful} faithfully, ${c.loss} simplified, and ` +
-      `${c.unsupported} couldn't be converted.`),
+    h("p", {}, `The library holds ${c.hand} hand-made plans and plans converted automatically from the `,
+      h("a", { href: "https://github.com/Roving-Ronin/energy-tariff-assistant", rel: "noopener" }, "Energy Tariff Assistant"),
+      ` library: ${c.faithful} faithfully, ${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
     h("h2", {}, "Which plans are in Energy Manager"),
-    h("p", {}, "Energy Manager loads its Available Electricity Plan list from ",
-      h("a", { href: "https://github.com/ha-energymanager/energy-manager-tariffs", rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
-      ". Plans marked In Energy Manager are in it. The converted plans aren't in it yet, and Energy Manager can't import " +
-      "a downloaded file, so set one up by hand from its plan page until it's added."),
+    lib.extra
+      ? h("p", {}, "Energy Manager loads its Available Electricity Plan list from ",
+        h("a", { href: repo, rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
+        ". Plans marked In Energy Manager are in it. The others aren't in it yet, and Energy Manager can't import " +
+        "a downloaded file, so set one up by hand from its plan page until it's added.")
+      : h("p", {}, "All of them: Energy Manager loads its Available Electricity Plan list from ",
+        h("a", { href: repo, rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
+        ", and the converted plans are brought into it each week from the Energy Tariff Assistant library. Set your ",
+        h("b", {}, "Electricity Distributor"), ", press ", h("b", {}, "Refresh Electricity Plans"), ", choose the plan's label in ",
+        h("b", {}, "Available Electricity Plan"), " and press ", h("b", {}, "Import Selected Electricity Plan"), "."),
     h("h2", {}, "Which plans"),
     h("ul", {},
       li("Residential plans only."),

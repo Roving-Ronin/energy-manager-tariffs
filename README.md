@@ -17,7 +17,18 @@ The plan library shows the plans in this catalogue (`tariffs/index.json`), the l
 To use a plan: set your *Electricity Distributor* in Energy Manager, press *Refresh Electricity Plans*, choose the
 plan's label in *Available Electricity Plan*, then press *Import Selected Electricity Plan*.
 
+## Where the plans come from
+
+Most plans are converted each week from the [Energy Tariff Assistant](https://github.com/Roving-Ronin/energy-tariff-assistant)
+library, which imports retailers' published plans from Energy Made Easy (the AER's CDR data):
+`.github/workflows/import-eta.yaml` runs `scripts/import_eta.py` and opens a pull request with what changed. Residential
+plans without a controlled load are included, with battery settings worked out from each plan's rates; plans that
+have ended drop out. A few plans were made by hand in Energy Manager and are kept where the library doesn't have
+them.
+
 ## Adding a plan
+
+Most plans arrive from the library each week, so check the plan browser first.
 
 Export the plan from Energy Manager, then open a new issue with the **Plan submission** form and paste the export.
 A workflow builds the plan file and its `index.json` entry, checks it, and opens a pull request (or comments on the

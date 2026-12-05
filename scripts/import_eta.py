@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Bring Energy Tariff Assistant's plans into Energy Manager's catalogue (tariffs/ and tariffs/index.json).
+
+Converts ETA's residential, no-controlled-load plans with eta_to_em.py and rewrites the converted part of the
+catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
+
+- Plans ETA has ended (effective_to before today) are left out.
+- scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
+- handmade_plans.json "replace": the hand-made plan goes once a converted plan with its retailer, plan, state and
+  network is in; "keep": it stays, and the converted plans it lists in "hide" stay out.
+- Converted plans are marked in the index with "source": "eta" and their "plan_id" (Energy Manager ignores extra
+  index keys), so the next run knows which entries are its own.
+
+Nothing is written unless the whole result passes check_catalogue.py.
+
+    python3 scripts/import_eta.py --eta-repo ../energy-tariff-assistant --report report.md
+    python3 scripts/import_eta.py --eta-repo ../energy-tariff-assistant --dry-run
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+import tempfile
+from collections import Counter
+from datetime import date, datetime, UTC
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+
+
+def load(path: Path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def dump(path: Path, doc) -> None:
+    path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def key(retailer: str, plan: str, state: str, dnsp: str) -> tuple[str, str, str, str]:
+    return (retailer.lower(), plan.lower(), state, dnsp.lower())
+
+
+def plan_id_of(doc) -> str:
+    """The plan ID from the label's trailing "(…)"."""
+    name = doc["name"]
+    return name[name.rfind("(") + 1:-1].split(" FiT ")[0] if name.endswith(")") else ""
+
+
+def apply_overrides(doc, overrides) -> list[str]:
+    k = key(doc["provider"], doc["plan"], doc["state"], doc["dnsp"])
+    used = []
+    for o in overrides:
+        if key(o["retailer"], o["plan"], o["state"], o["dnsp"]) == k:
+            for entity, value in o["settings"].items():
+                if entity not in doc["entities"]:
+                    raise SystemExit(f"em_overrides.json: {entity} isn't an Energy Manager setting")
+                doc["entities"][entity] = value
+            used.append(o["why"])
+    return used
+
+
+def convert_all(eta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
+    """Converted docs (not ended, not hidden) and counts of what was left out."""
+    docs, left_out, unsupported = [], Counter(), Counter()
+    for path in sorted((eta / "plans" / "AU").glob("*/*/*.json")):
+        raw = load(path)
+        if raw.get("customer_type") != "residential":
+            left_out["not residential"] += 1
+            continue
+        if raw.get("controlled_load"):
+            left_out["controlled load"] += 1
+            continue
+        if raw.get("effective_to") and raw["effective_to"] < today.isoformat():
+            left_out["ended"] += 1
+            continue
+        try:
+            doc, _ = conv.convert(raw, month, brands)
+        except conv.Unsupported as ex:
+            unsupported[str(ex).split(":")[0][:60]] += 1
+            continue
+        if plan_id_of(doc) in hidden:
+            left_out["hidden (a hand-made plan disagrees)"] += 1
+            continue
+        doc["_overrides"] = apply_overrides(doc, overrides)
+        docs.append(doc)
+    return docs, left_out, unsupported
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--eta-repo", required=True, help="Energy Tariff Assistant checkout")
+    ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
+    ap.add_argument("--month", type=int, default=12, help="season to convert (default December)")
+    ap.add_argument("--today", help="YYYY-MM-DD (default: today in Sydney)")
+    ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
+    ap.add_argument("--report", help="write a Markdown report (for the pull request)")
+    a = ap.parse_args()
+
+    eta = Path(a.eta_repo).resolve()
+    sys.path.insert(0, str(eta / "custom_components" / "energy_tariff_assistant"))
+    sys.path.insert(0, str(HERE))
+    import eta_to_em as conv
+    from check_catalogue import SYDNEY, check_catalogue, load_brands
+
+    today = date.fromisoformat(a.today) if a.today else datetime.now(SYDNEY).date()
+    tariffs = Path(a.tariffs)
+    brands = load_brands(str(eta))
+    if not brands:
+        sys.exit("needs the AER brand list from the ETA checkout (scripts/eme_brands.json)")
+    overrides = load(HERE / "em_overrides.json")["overrides"]
+    handmade = load(HERE / "handmade_plans.json")
+    hidden = {pid for k in handmade["keep"].values() for pid in k.get("hide", [])}
+
+    index = load(tariffs / "index.json")
+    own = [e for e in index["plans"] if e.get("source") == "eta"]
+    others = [e for e in index["plans"] if e.get("source") != "eta"]
+
+    docs, left_out, unsupported = convert_all(eta, a.month, conv, brands, today, hidden, overrides)
+    converted_keys = {key(d["provider"], d["plan"], d["state"], d["dnsp"]) for d in docs}
+
+    kept, replaced = [], []
+    for e in others:
+        r = handmade["replace"].get(e["file"])
+        if r and key(r["retailer"], r["plan"], e["state"], e["dnsp"]) in converted_keys:
+            replaced.append((e, r["why"]))
+        else:
+            kept.append(e)
+
+    new_entries, files = [], {}
+    taken_labels = {e["label"] for e in kept}
+    taken_files = {e["file"] for e in kept}
+    for d in sorted(docs, key=lambda d: (d["state"], d["dnsp"], d["provider"], d["plan"], d["effective_from"], d["name"])):
+        file = conv.em_filename(d)
+        if d["name"] in taken_labels or file in taken_files:
+            left_out["label or file name already in the catalogue"] += 1
+            continue
+        taken_labels.add(d["name"])
+        taken_files.add(file)
+        d.pop("_overrides")
+        files[file] = d
+        new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
+                            "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
+                            "source_checked": d["source_checked"], "source": "eta", "plan_id": plan_id_of(d)})
+
+    old_files = {e["file"] for e in own}
+    added = sorted(set(files) - old_files)
+    removed = sorted(old_files - set(files))
+    changed = sorted(f for f in set(files) & old_files
+                     if load(tariffs / f) != files[f])
+    new_index = {"format": index["format"], "version": index["version"],
+                 "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "plans": sorted(kept + new_entries, key=lambda e: (e["state"], e["dnsp"], e["provider"],
+                                                                     e["plan"], e["effective_from"], e["label"]))}
+
+    # Check the whole result in a scratch copy before touching tariffs/.
+    with tempfile.TemporaryDirectory() as tmp:
+        scratch = Path(tmp) / "tariffs"
+        scratch.mkdir()
+        for e in kept:
+            shutil.copy(tariffs / e["file"], scratch / e["file"])
+        for f, d in files.items():
+            dump(scratch / f, d)
+        dump(scratch / "index.json", new_index)
+        rep = check_catalogue(scratch, brands, today)
+
+    per_network = Counter((e["state"], e["dnsp"]) for e in new_index["plans"])
+    lines = [
+        "## Energy Tariff Assistant → Energy Manager catalogue",
+        "",
+        f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from ETA, {len(kept)} hand-made",
+        f"- From ETA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",
+        f"- Hand-made plans replaced by their ETA version: **{len(replaced)}**",
+        f"- Checks: **{len(rep.errors)}** errors, {len(rep.warnings)} warnings",
+        "",
+        "### Plans per network", "", "| State | Network | Plans |", "|---|---|---|",
+        *[f"| {s} | {n} | {c} |" for (s, n), c in sorted(per_network.items())],
+        "", "### Left out", "",
+        *[f"- {why}: {c}" for why, c in left_out.most_common()],
+        *[f"- unsupported, {why}: {c}" for why, c in unsupported.most_common()],
+    ]
+    if replaced:
+        lines += ["", "### Hand-made plans replaced", "", *[f"- `{e['file']}`: {why}" for e, why in replaced]]
+    used = [o for o in overrides if key(o["retailer"], o["plan"], o["state"], o["dnsp"]) in converted_keys]
+    if used:
+        lines += ["", "### Energy Manager choices kept from hand-made plans", "",
+                  *[f"- {o['retailer']} {o['plan']} ({o['state']}, {o['dnsp']}): {o['why']}" for o in used]]
+    if rep.errors:
+        lines += ["", "### Errors (nothing written)", "", *[f"- `{f}`: {m}" for f, m in rep.errors[:50]]]
+    report = "\n".join(lines) + "\n"
+    print(report)
+    if a.report:
+        Path(a.report).write_text(report, encoding="utf-8")
+    if rep.errors:
+        return 1
+    if a.dry_run:
+        return 0
+
+    for e, _ in replaced:
+        (tariffs / e["file"]).unlink(missing_ok=True)
+    for f in removed:
+        (tariffs / f).unlink(missing_ok=True)
+    for f in added + changed:
+        dump(tariffs / f, files[f])
+    dump(tariffs / "index.json", new_index)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

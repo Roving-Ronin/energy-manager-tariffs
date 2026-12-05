@@ -1,0 +1,21 @@
+{
+  "_comment": "Energy Manager settings a hand-made plan chose differently from the converter's rules. import_eta.py applies them to every converted version of the plan (matched by retailer, plan, state and network, not date or plan ID), so they carry over to next year's version. Slot numbers are the converter's (export_1 is the best-paid feed-in window). Add one only with a reason.",
+  "overrides": [
+    {
+      "retailer": "AGL", "plan": "Solar Savers", "state": "QLD", "dnsp": "Energex",
+      "why": "Hand-made plan (2026-07): sell up to 8 kWh a day from the battery at the flat feed-in, keeping 80%.",
+      "settings": {
+        "input_boolean.other_export_1_limit": true, "input_number.other_export_1_kwh": 8,
+        "input_boolean.other_export_1_export": true, "input_number.other_export_1_battery_limit": 80
+      }
+    },
+    {
+      "retailer": "GloBird Energy", "plan": "SOLARPLUS (Flexible Energy)", "state": "QLD", "dnsp": "Energex",
+      "why": "Hand-made plan (2026-07): stop feed-in after the 8 kWh paid at the higher rate, and no grid charging.",
+      "settings": {
+        "input_boolean.other_export_1_limit": true, "input_number.other_export_1_kwh": 8,
+        "input_boolean.other_offpeak_bat_1": false
+      }
+    }
+  ]
+}

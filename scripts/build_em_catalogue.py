@@ -106,6 +106,7 @@ def hand_made(em_tariffs: Path) -> list[dict]:
         plans.append({
             "file": entry["file"],
             "label": entry["label"],
+            "eta_plan_id": entry.get("plan_id") if entry.get("source") == "eta" else None,
             "source": "hand",
             "status": "hand",
             "in_em": True,
@@ -119,6 +120,52 @@ def hand_made(em_tariffs: Path) -> list[dict]:
             "doc": doc | {"state": entry.get("state") or doc.get("state"), "dnsp": entry.get("dnsp") or doc.get("dnsp")},
         })
     return plans
+
+
+def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: list | None, skipped: Counter) -> None:
+    """Fill in catalogue plans that import_eta.py brought in from ETA (index "source": "eta", "plan_id"), and list
+    (in `unsupported`, unless None) ETA's current residential plans that couldn't be converted."""
+    wanted = {p["eta_plan_id"]: p for p in em_plans if p.get("eta_plan_id")}
+    if not wanted:
+        return
+    from check_catalogue import load_brands
+    brands = load_brands(str(eta))
+    today = datetime.now(UTC).date().isoformat()
+    for path in sorted((eta / "plans" / "AU").glob("*/*/*.json")):
+        raw = json.loads(path.read_text(encoding="utf-8"))
+        if raw.get("customer_type") != "residential":
+            skipped["not residential"] += 1
+            continue
+        if raw.get("controlled_load"):
+            skipped["controlled load"] += 1
+            continue
+        p = wanted.get(raw.get("plan_id"))
+        if p and conv.EM_DNSP.get(raw.get("dnsp")) != p["doc"]["dnsp"]:
+            p = None
+        if not p and (unsupported is None or (raw.get("effective_to") or "9") < today):
+            continue
+        rel = path.relative_to(eta).as_posix()
+        try:
+            _, issues = conv.convert(raw, month, brands)
+        except conv.Unsupported as ex:
+            if unsupported is not None:
+                unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"), "state": raw.get("region"),
+                                    "dnsp": raw.get("dnsp"), "eta_file": rel, "reason": str(ex)})
+            continue
+        if not p:
+            continue
+        losses = [i for i in issues if not i.startswith(MINOR)]
+        p.update({
+            "source": "converted",
+            "status": "loss" if losses else "faithful",
+            "losses": [friendly(i) for i in losses],
+            "notes": [friendly(i) for i in issues if i.startswith(MINOR)],
+            "plan_id": raw.get("plan_id"),
+            "excluded_postcodes": raw.get("excluded_postcodes") or [],
+            "eta_file": rel,
+            "eta_url": ETA_REPO_URL + rel,
+            "source_url": (raw.get("source") or {}).get("url"),
+        })
 
 
 def dump(path: Path, data, pretty=False):
@@ -221,8 +268,15 @@ def main():
     for p in em_plans:
         by_state.setdefault(p["doc"]["state"], []).append(p)
 
-    # Converted ETA plans, only with --convert; marked In Energy Manager when the catalogue has the same label
+    # Catalogue plans imported from ETA (import_eta.py): their ETA plan, Energy Made Easy link, postcodes and
+    # what was simplified, from ETA's library
     unsupported, index_plans, skipped = [], [], Counter()
+    if eta:
+        from_eta(em_plans, eta, a.month, conv, None if a.convert else unsupported, skipped)
+        if a.convert:
+            skipped.clear()
+
+    # Converted ETA plans, only with --convert; marked In Energy Manager when the catalogue has the same label
     if a.convert:
         converted: dict[str, list] = {}
         index_plans = convert_library(eta, a.month, conv, out, converted, unsupported, skipped)
@@ -267,12 +321,15 @@ def main():
 
     dump(site / "data" / "library.json", {
         "format": "em_tariff_site", "version": 1, "built_at": built, "month": a.month,
-        "converted": a.convert,
+        # Converted plans listed (from ETA in the catalogue, or --convert); "extra": converted plans not in EM
+        "converted": a.convert or any(p["source"] == "converted" for p in em_plans),
+        "extra": a.convert,
         "postcodes": bool(table_path and table_path.exists()),
         "states": {s: len(p) for s, p in sorted(by_state.items())},
         "networks": {n: sorted(s) for n, s in sorted(networks.items())},
         "counts": {
-            "hand": len(em_plans),
+            "hand": sum(p["source"] == "hand" for p in em_plans),
+            "catalogue": len(em_plans),
             "hand_problems": sum(bool(p["problems"]) for p in em_plans),
             "in_em": sum(bool(p.get("in_em")) for ps in by_state.values() for p in ps),
             "faithful": sum(p["status"] == "faithful" for ps in by_state.values() for p in ps),
