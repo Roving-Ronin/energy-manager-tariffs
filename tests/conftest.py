@@ -14,9 +14,17 @@ BRANDS = ["CovaU", "GloBird Energy", "OVO Energy", "AGL", "Solstice Energy", "Or
 
 @pytest.fixture
 def tariffs(tmp_path):
-    """A copy of tariffs/ in a temporary folder."""
+    """A small copy of tariffs/ in a temporary folder: every hand-made plan, and the first few plans imported from
+    ETA whose retailers are in BRANDS (the whole catalogue would need the AER's full brand list, and be slow)."""
     dest = tmp_path / "tariffs"
-    shutil.copytree(REPO / "tariffs", dest)
+    dest.mkdir()
+    index = json.loads((REPO / "tariffs" / "index.json").read_text(encoding="utf-8"))
+    hand = [e for e in index["plans"] if e.get("source") != "eta"]
+    eta = [e for e in index["plans"] if e.get("source") == "eta" and e["provider"] in BRANDS][:12]
+    index["plans"] = hand + eta
+    for e in index["plans"]:
+        shutil.copy(REPO / "tariffs" / e["file"], dest / e["file"])
+    (dest / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
     return dest
 
 

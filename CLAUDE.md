@@ -38,7 +38,10 @@ from `--eta-repo`, so period matching is identical to the integration's. The rep
 | `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | No blank issues; links to Energy Manager's repo (questions, bugs), the plan browser and CONTRIBUTING. The PR template is a checklist for plans added by hand. |
 | `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
 | `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with ETA's `main` checked out for the postcode table only; no `--convert` yet) and publishes it to GitHub Pages (push to `main` touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
-| `tariffs/` | EM's catalogue: the 17 hand-made plans from upstream, and what the browser shows. **Not changed by the converter yet**; with `--convert` the generated catalogue goes to `_build/tariffs/` only (see `CLAUDE-TODO.md`). |
+| `scripts/import_eta.py` | Brings ETA's plans into `tariffs/` and `index.json` (see ETA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
+| `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan ETA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
+| `.github/workflows/import-eta.yaml` | Weekly (Sunday 21:17 UTC, after ETA's state imports) and by hand: runs `import_eta.py` and opens or updates the PR `import/eta` with its report, then runs Check Plans and Tests on it. Never pushes to `main`. |
+| `tariffs/` | EM's catalogue: plans imported from ETA (index `"source": "eta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
 python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build             # tariffs/ only (as published)
@@ -52,8 +55,23 @@ Both read their own `tariffs/`, so the fork's site shows the fork's catalogue, a
 its own build. EM itself always reads upstream's.
 
 **Stages (Justin, 2026-12-04):** first publish the browser over the existing `tariffs/` to confirm it works; later
-add the automation that converts ETA's plans into `tariffs/` and `index.json` (then turn on `--convert`, or drop it
-once the converted plans live in `tariffs/` itself).
+add the automation that converts ETA's plans into `tariffs/` and `index.json`. Stage 2 is `import_eta.py` and
+`import-eta.yaml` (2026-12-05); `--convert` stays for previewing conversion changes before they're imported.
+
+## ETA import (`import_eta.py`)
+1. Convert every ETA plan under the conversion rules below. Left out: business, controlled load, unsupported, and
+   plans ETA has ended (`effective_to` before today). A newer version of a plan is a separate ETA plan; the old one
+   goes when ETA ends it.
+2. Apply `em_overrides.json` to every converted plan with the same retailer, plan (tidied), state and network.
+3. Hand-made and submitted plans (no `"source": "eta"` in the index) stay, except those `handmade_plans.json` lists
+   under `replace`: they go once a converted plan with their retailer, plan, state and network is in. Plans under
+   `keep` stay, and the ETA plan IDs in their `hide` stay out while the two disagree.
+4. A converted plan whose label or file name is already taken by a hand-made plan is left out.
+5. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
+   written, the workflow fails). A run with nothing new changes only the index's `updated_at`, which the workflow
+   ignores.
+- The browser reads the import's entries back from ETA by plan ID (`from_eta` in `build_em_catalogue.py`): ETA
+  and Energy Made Easy links, `excluded_postcodes` for the Postcode box, and what was simplified.
 
 ## Plan browser
 - Same idea as ETA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
@@ -243,6 +261,8 @@ asking Justin.
 | 2026-12-04 | Claude | **An existing plan's details follow its index label**, and `source_checked` is the later of the index's and the file's. | The label is what EM users pick. Fixed: Solstice Circle's `202x-10-03` and `name` "Refresh tariff catalogue", CovaU file plan/dnsp spellings. No label changed. |
 | 2026-12-04 | Claude | **A daily kWh cap over 100 (EM's limit) makes a plan unsupported** ("fix it in ETA"), not clipped. | 5 VIC CovaU SolarMax plans hold 10,950 kWh/day (30 × 365, a yearly CDR figure stored per day); guessing would hide the data error. |
 | 2026-12-05 | Justin | **Labels don't repeat themselves; plans are residential unless they say Business.** The plan part drops the retailer, state, network and "Residential"; the plan ID stays. | ETA's names copy Energy Made Easy's ("SolarMax NSW Essential Residential TOU"), which repeats what the label already says. |
+| 2026-12-05 | Justin | **ETA plans go into `tariffs/` weekly by PR** (`import-eta.yaml`); hand-made plans ETA has are replaced by the converted version (same data, or a newer version), keeping their Energy Manager choices as overrides; where the data disagrees on the same date, the hand-made plan stays and ETA's is held back until checked. Plans ETA doesn't have stay. | Justin, after the comparison of the 17 hand-made plans: 10 replaced, 2 held (CovaU Basics TOU Essential, CovaU Basics Energex), 5 not in ETA. |
+| 2026-12-05 | Claude | **Every plan that converts goes in (2,335), until the EM developer says the dropdown can't cope.** | Justin didn't choose a filter; the import can be narrowed later. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
 
 ## Catalogue checks

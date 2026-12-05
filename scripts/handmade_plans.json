@@ -1,0 +1,24 @@
+{
+  "_comment": "What import_eta.py does with each hand-made (or submitted) plan in tariffs/ when ETA has the same plan. 'replace': removed once a converted plan with the same retailer, plan, state and network is in the catalogue (its Energy Manager choices are in em_overrides.json). 'keep': stays, and the converted plans listed in 'hide' (ETA plan IDs) stay out while the two disagree. Plans not listed here are kept. From the comparison of the 17 hand-made plans with ETA, 2026-12-05.",
+  "replace": {
+    "AGL-SolarSavers-QLD-Energex-20260701.json": {"retailer": "AGL", "plan": "Solar Savers", "why": "Same rates and times; its battery choices are an override."},
+    "AGL-SmartSaver-QLD-Energex-20260701.json": {"retailer": "AGL", "plan": "Smart Saver", "why": "Superseded by the 2026-11-10 version (feed-in 3c)."},
+    "CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json": {"retailer": "CovaU", "plan": "SolarMax TOU", "why": "Same plan, same settings."},
+    "CovaU-SolarMaxTOU-NSW-Endeavour-20260701.json": {"retailer": "CovaU", "plan": "SolarMax TOU", "why": "Same settings; superseded by the 2026-10-01 version."},
+    "CovaU-SolarSharerTOU-NSW-Ausgrid-20260901.json": {"retailer": "CovaU", "plan": "Solar Sharer Offer TOU", "why": "Superseded by the 2026-09-09 version, which has the 15:00-21:00 peak this one lacks."},
+    "CovaU-SolarSharerTOU-NSW-EssentialEnergy-20260701.json": {"retailer": "CovaU", "plan": "Solar Sharer Offer TOU", "why": "Same settings; superseded by the 2026-09-09 version."},
+    "CovaU-SolarSharerTOU-QLD-Energex-20260701.json": {"retailer": "CovaU", "plan": "Solar Sharer Offer TOU", "why": "Same settings; superseded by the 2026-09-09 version."},
+    "GloBird-FOUR4FREE-QLD-Energex-20260723.json": {"retailer": "GloBird Energy", "plan": "FOUR4FREE (Flexible Rate)", "why": "Superseded by the 2026-11 versions (new rates, 30 kWh free cap)."},
+    "GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json": {"retailer": "GloBird Energy", "plan": "FOUR4FREE (Flexible Rate)", "why": "Superseded by the 2026-11 versions (new rates, 30 kWh free cap)."},
+    "GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json": {"retailer": "GloBird Energy", "plan": "SOLARPLUS (Flexible Energy)", "why": "Superseded by the 2026-11 versions; its choices are an override."}
+  },
+  "keep": {
+    "CovaU-BasicsTOU-NSW-EssentialEnergy-20260701.json": {"why": "Same date as ETA but the feed-in differs ($0 here, 5.5c in ETA): check the fact sheet.", "hide": ["COV1118747SRE1", "COV940735SRE2"]},
+    "CovaU-Basics-QLD-Energex-20260701.json": {"why": "Same date as ETA but every rate differs (these match AGL Smart Saver): check the fact sheet.", "hide": ["COV961465SRE2"]},
+    "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json": {"why": "Not in ETA (ETA's OVO 'The EV Plan' is a different plan)."},
+    "AGL-NightSaverEV-QLD-Energex-20260701.json": {"why": "Not in ETA."},
+    "AGL-BatteryRewards-QLD-Energex-20260701.json": {"why": "Not in ETA."},
+    "AGL-BatteryRewards-NSW-Endeavour-20260701.json": {"why": "Not in ETA."},
+    "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json": {"why": "Not in ETA (ETA has only Solstice's business plans)."}
+  }
+}

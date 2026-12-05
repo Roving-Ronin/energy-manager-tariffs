@@ -1,6 +1,10 @@
 # Contribution guidelines
 This repository is strictly used to populate Energy Manager with a list of easily imported Electricity Plans from the Australian market.  It is important that the correct format is followed if you wish to contribute.
 
+Most plans in this catalogue are converted each week from the Energy Tariff Assistant library (Energy Made Easy
+data), so search the [plan browser](https://ha-energymanager.github.io/energy-manager-tariffs/) first. Submit a plan
+when it isn't there, or when you've tuned its battery settings in a way others would want.
+
 ## The easy way: submit a plan with the form
 1) Create the plan in Energy Manager and press **Export**. The file is saved in `/config/www/energy-manager/tariffs/export`.
 2) Open a new issue and choose **Plan submission**. Fill in the retailer, plan name, state, network and the date

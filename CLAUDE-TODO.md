@@ -24,6 +24,10 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   checks pass. Converted (with AER names): **1,424** converted (all pass the checks, 5 warnings), **162**
   unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
   Western Power 3.
+- 2026-12-05: branch `eta-to-tariffs` (after `eta-import`, PR #10): `import_eta.py` + `import-eta.yaml`, ETA plans
+  in `tariffs/`: **2,342** plans (2,335 from ETA, 7 hand-made), 0 errors, 31 warnings. 10 hand-made plans replaced,
+  2 held, 5 not in ETA. Left out: 78 ended, 232 unsupported (135 four feed-in windows, 77 WA, 15 yearly caps,
+  5 Ezi Power). Browser reads ETA details back by plan ID.
 - 2026-12-05: branch `eta-import`: labels without repeats (`tidy_plan`), file names with the plan ID. ETA after
   the GloBird feed-in fix (ETA #150) and this week's imports: **2,414** converted (all pass the checks, 31
   warnings), **234** unsupported. The count includes ended ETA plans: leaving those out is the next step.
@@ -57,18 +61,14 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   (same `plan_id` + dnsp + `feed_in_option`); keep the newest.
 - **Tests:** pytest with a few fixture plans: flat, TOU, TOU + free capped, stepped feed-in, premium evening
   window, weekend-different, seasonal, 4-window export (unsupported). Check the 24-hour rule in every test.
-- **Stage 2: converted plans into `tariffs/` and `index.json`** (EM only lists upstream's catalogue and can't
-  import a file). A workflow that runs the converter and opens a PR with the changed files (never a push to main),
-  then the browser shows them as catalogue plans with no `--convert`. Needs: what to do where a hand-made and a
-  converted plan are the same plan (keep, replace, or both), the catalogue size question above, and a way to keep
-  the conversion notes (simplified / faithful) for the browser, e.g. extra keys in `index.json` (EM ignores them).
-  Keep it out of the first upstream PR so the browser can be reviewed on its own.
-- **Plan browser: link hand-made and converted versions of the same plan** (e.g. CovaU Solar Max TOU on Essential
-  Energy is in both); plan names differ ("SolarMax TOU"/"SolarMax NSW Essential Residential TOU"), so match on
-  retailer + network + effective date + rates rather than names.
-- **ETA data: 5 VIC CovaU SolarMax plans have an export cap of 10,950 kWh/day** (`export_rate_1` first tier,
-  `tier_reset` day): looks like 30 kWh/day × 365 from a CDR yearly figure. Fix in ETA's importer; they convert
-  once it's ≤100.
+- **Check the 2 held hand-made plans against CovaU's fact sheets** (`handmade_plans.json` `keep` with `hide`):
+  CovaU Basics TOU (Essential) feed-in $0 vs ETA 5.5c; CovaU Basics (Energex) rates match AGL Smart Saver to the
+  cent (copied?). If ETA is right, move them to `replace`.
+- **Ask the EM developer: is a dropdown of 300+ plans per network workable?** (Essential 340, Endeavour 306,
+  Ausgrid 270.) If not, narrow `import_eta.py` (e.g. free window, premium feed-in window, grid-charging value).
+- **ETA data: daily feed-in caps that are yearly figures** (15 plans unsupported: 5 VIC CovaU SolarMax at 10,950 =
+  30 × 365, 10 at 3,650 = 10 × 365). Fix in ETA's importer (CDR `P1Y` volumes); they convert once ≤100.
+- **Plan page: show the Energy Manager choices kept from a hand-made plan** (`em_overrides.json` `why`).
 - **Ezi Power** isn't on the AER's CDR brand list (5 plans unsupported): find its AER name, or add an alias.
 - **Repo setting** (fork and upstream): *Allow GitHub Actions to create and approve pull requests*, for the
   submission workflow.

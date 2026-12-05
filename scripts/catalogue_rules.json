@@ -54,9 +54,6 @@
   "legacy_retailer_names": {
     "_about": "Plans added before retailer names were checked keep their names until they expire (Justin, 2026-12-04). Every other plan must use the AER CDR brand name (e.g. 'GloBird Energy', 'OVO Energy'). Don't add to this list.",
     "files": [
-      "GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
-      "GloBird-FOUR4FREE-QLD-Energex-20260723.json",
-      "GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
       "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json"
     ]
   },
