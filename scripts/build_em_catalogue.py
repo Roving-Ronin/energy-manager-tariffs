@@ -154,7 +154,7 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
             continue
         losses = [i for i in issues if not i.startswith(MINOR)]
         notes = [i for i in issues if i.startswith(MINOR)]
-        file = conv.em_filename(doc, path.name)
+        file = conv.em_filename(doc)
         dump(out / "tariffs" / file, doc, pretty=True)
         index_plans.append({k: doc[k] for k in ("provider", "plan", "state", "dnsp",
                                                 "effective_from", "source_checked")}
