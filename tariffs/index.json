@@ -1,6 +1,6 @@
 {
   "format": "energy_manager_tariff_index",
-  "version": 1,
+  "version": 2,
   "updated_at": "2026-08-09T00:00:00Z",
   "plans": [
     {
