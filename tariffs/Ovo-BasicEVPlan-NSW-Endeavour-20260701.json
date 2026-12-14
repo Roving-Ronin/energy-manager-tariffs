@@ -1,6 +1,6 @@
 {
   "format": "energy_manager_custom_tariff",
-  "version": 1,
+  "version": 2,
   "name": "Ovo - Basic EV Plan - NSW - Endeavour - 2026-07-01",
   "provider": "Ovo",
   "plan": "Basic EV Plan",
@@ -95,6 +95,15 @@
     "input_boolean.other_export_3_export": false,
     "input_boolean.other_export_1_limit": false,
     "input_boolean.other_export_2_limit": false,
-    "input_boolean.other_export_3_limit": false
+    "input_boolean.other_export_3_limit": false,
+    "input_select.other_export_1_limit_type": "none",
+    "input_number.other_export_1_excess_tariff": 0,
+    "input_select.other_export_1_limit_reset": "local_day",
+    "input_select.other_export_2_limit_type": "none",
+    "input_number.other_export_2_excess_tariff": 0,
+    "input_select.other_export_2_limit_reset": "local_day",
+    "input_select.other_export_3_limit_type": "none",
+    "input_number.other_export_3_excess_tariff": 0,
+    "input_select.other_export_3_limit_reset": "local_day"
   }
 }
