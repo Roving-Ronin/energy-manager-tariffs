@@ -1,0 +1,19 @@
+{
+  "_about": "Energy Manager battery and grid-charging settings the converter (eta_to_em.py) gives every plan converted from the Energy Tariff Assistant library. Edit a value here and the next ETA import (import-eta.yaml, weekly or run by hand) applies it to every converted plan. Rates are $/kWh including GST; floors are battery state of charge in %. Hand-made plans aren't changed. Energy Manager has no per-slot switch to stop solar export, so solar always exports at whatever a feed-in slot pays.",
+  "battery_export": {
+    "_about": "Battery export (input_boolean.other_export_N_export) is on in a feed-in slot only when its rate is at least min_rate and above the cost of charging the battery (the cheapest import rate, or 0 with a free window) / round_trip_efficiency + wear_cost. Below that the slot exports solar only.",
+    "min_rate": 0.30,
+    "round_trip_efficiency": 0.9,
+    "wear_cost": 0.05,
+    "floor_when_on": 80,
+    "floor_when_off": 100
+  },
+  "grid_charging": {
+    "_about": "Without a free window, the battery may charge from the grid in the cheapest import period when the peak rate is at least min_spread more. With a free window it charges only there.",
+    "min_spread": 0.15
+  },
+  "free_window": {
+    "_about": "input_number.other_free_1_battery_restrict_under when the plan has a free window.",
+    "battery_restrict_under": 100
+  }
+}
