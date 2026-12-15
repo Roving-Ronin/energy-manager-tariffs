@@ -1,0 +1,101 @@
+# CLAUDE-TODO.md: ETA to Energy Manager plan conversion
+
+Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
+
+## Status
+- 2026-12-04: prototype `eta_to_em.py` runs over the whole library. Residential plans without a controlled load:
+  **1,586** (2,889 controlled-load plans skipped). Faithful **673**, converted with a real loss **760**, unsupported
+  **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; CovaU Solar Max (Essential) matches
+  the hand-made file.
+- Losses: weekends differ 319, seasonal windows 254, stepped feed-in without a cap 181, import block tiers ~135,
+  rate after a free-period cap 85.
+- 2026-12-04: `build_em_catalogue.py` writes EM's `index.json` and the plan browser (`site/`); preview checked
+  with no console errors. Plan browser has the postcode lookup (ETA's postcode table and `excluded_postcodes`).
+- 2026-12-04: built in the fork Roving-Ronin/energy-manager-tariffs (`scripts/`, `site/`), branch
+  `plan-library-browser` (fork PR #2, merged 2026-12-04; the fork's Pages site is on), with
+  `.github/workflows/pages.yaml` to publish the browser. `tariffs/` unchanged. Stage 1 follows on branch
+  `plan-library-catalogue-only` (fork PR #3). **Goal: a PR to ha-energymanager/energy-manager-tariffs.**
+- 2026-12-04 (Justin): **stage 1** = the browser over the existing `tariffs/` only (17 plans: NSW 8, QLD 8,
+  TAS 1; all pass EM's 24-hour check), to confirm it works. Conversion is behind `--convert` and not used by the
+  workflow. **Stage 2** = the automation that converts ETA's plans into `tariffs/` and `index.json`.
+- 2026-12-04: branch `plan-checks-and-submissions` (after PR #7, CovaU): `check_catalogue.py` + `check-plans.yaml`,
+  the **Plan submission** issue form + `plan-submission.yaml`, AER retailer names for new and converted plans,
+  existing plan details aligned to their labels (Solstice Circle date and name fixed). Catalogue: 17 plans, all
+  checks pass. Converted (with AER names): **1,424** converted (all pass the checks, 5 warnings), **162**
+  unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
+  Western Power 3.
+- 2026-12-15: branch `v2` from upstream `main-v2` (#11 closed by Justin; #10 superseded): v2 converter, checks, submissions,
+  browser and import; ETA's new `plans/AU/Electricity/` paths; import refuses a drop of over 20%;
+  `em_rules.json`. Catalogue: **2,373** plans (2,366 from ETA, 7 hand-made), 0 errors, 33 warnings. Feed-in
+  slots: 2,338 none, 189 tiered, 12 fixed; no battery export ($0.30 rule). 39 tests.
+- **Default branch:** scheduled (`import-eta.yaml`) and issue-triggered (`plan-submission.yaml`) workflows only run
+  from the repo's default branch. Upstream's default is `main` (v1), so they won't fire for `main-v2` until the
+  default changes, or the workflow files are also on `main` (they target `main-v2` explicitly).
+- **Ask the EM developer:** does EM keep exporting from the battery in a `tiered` slot once the allowance is used?
+  (Moot while no converted plan has battery export.)
+- 2026-12-05: branch `eta-to-tariffs` (after `eta-import`, PR #10): `import_eta.py` + `import-eta.yaml`, ETA plans
+  in `tariffs/`: **2,342** plans (2,335 from ETA, 7 hand-made), 0 errors, 31 warnings. 10 hand-made plans replaced,
+  2 held, 5 not in ETA. Left out: 78 ended, 232 unsupported (135 four feed-in windows, 77 WA, 15 yearly caps,
+  5 Ezi Power). Browser reads ETA details back by plan ID.
+- 2026-12-05: branch `eta-import`: labels without repeats (`tidy_plan`), file names with the plan ID. ETA after
+  the GloBird feed-in fix (ETA #150) and this week's imports: **2,414** converted (all pass the checks, 31
+  warnings), **234** unsupported. The count includes ended ETA plans: leaving those out is the next step.
+- 2026-12-04: branch `repo-workflows` (on `plan-checks-and-submissions`): Tests (Ruff + 22 pytest tests),
+  Security (zizmor, actionlint, CodeQL), issue-form `config.yml`, PR template. Lint fixes in `eta_to_em.py` only
+  reflowed code: the converted catalogue is byte-identical.
+- Unsupported (before the AER names and cap guard): more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
+
+## To confirm with the EM developer
+- **Does the export cap stop solar exports too, or only battery exports?** The battery-export-window rule assumes
+  it costs little either way because those windows are evenings. If it stops solar too, midday capped windows
+  that still pay after the cap must stay uncapped (current rule already does that).
+- **Free-period cap (`other_free_kwh` + `other_free_import_limit`):** after the cap, which rate does EM assume, and
+  does it stop force-importing? ETA plans give the after-cap rate (e.g. GloBird FOUR4FREE $0.22); EM has no field.
+- **Is `export_N_kwh` ignored when `export_N_limit` is off?** The converter writes 0 there to be safe.
+- **Weekend and seasonal plans:** would EM take more than one file per plan (e.g. "…- Summer", "…- Winter"), or a
+  weekday/weekend split in a future format version?
+- **Catalogue size:** about 500-650 residential plans per network in NSW and QLD land in one dropdown. Is that
+  workable in EM, or should the index be split (by retailer) or trimmed (current plans only)?
+- **Grid-charge spread ($0.15) and battery-export minimum ($0.12):** sensible defaults, or does EM's server already
+  apply its own thresholds so these should be set more permissively?
+
+## Planned
+- **Upstream PR** to ha-energymanager/energy-manager-tariffs (Justin to approve when): from the fork's `main` once
+  stage 1 is merged and checked on https://roving-ronin.github.io/energy-manager-tariffs/. The PR adds `scripts/`,
+  `site/`, the workflow, `CLAUDE*.md` and a README section; `tariffs/` unchanged. The description should say what
+  the EM developer must do: Settings → Pages → Source: GitHub Actions, then run the Plan browser workflow once; and
+  link the fork's site as the preview.
+- **After it's upstream:** link the browser from EM's tariff import help.
+- **Current plans only:** skip plans with `effective_to` in the past and plans superseded by a newer version
+  (same `plan_id` + dnsp + `feed_in_option`); keep the newest.
+- **Tests:** pytest with a few fixture plans: flat, TOU, TOU + free capped, stepped feed-in, premium evening
+  window, weekend-different, seasonal, 4-window export (unsupported). Check the 24-hour rule in every test.
+- **Check the 2 held hand-made plans against CovaU's fact sheets** (`handmade_plans.json` `keep` with `hide`):
+  CovaU Basics TOU (Essential) feed-in $0 vs ETA 5.5c; CovaU Basics (Energex) rates match AGL Smart Saver to the
+  cent (copied?). If ETA is right, move them to `replace`.
+- **Ask the EM developer: is a dropdown of 300+ plans per network workable?** (Essential 340, Endeavour 306,
+  Ausgrid 270.) If not, narrow `import_eta.py` (e.g. free window, premium feed-in window, grid-charging value).
+- **ETA data: daily feed-in caps that are yearly figures** (15 plans unsupported: 5 VIC CovaU SolarMax at 10,950 =
+  30 × 365, 10 at 3,650 = 10 × 365). Fix in ETA's importer (CDR `P1Y` volumes); they convert once ≤100.
+- **Plan page: show the Energy Manager choices kept from a hand-made plan** (`em_overrides.json` `why`).
+- **Ezi Power** isn't on the AER's CDR brand list (5 plans unsupported): find its AER name, or add an alias.
+- **Repo setting** (fork and upstream): *Allow GitHub Actions to create and approve pull requests*, for the
+  submission workflow.
+- **Hand-made CovaU SolarMax: `export_2_battery_limit` is 0**, the converter writes 100 (export 2 has battery export
+  off, so the floor has no effect). Matches the rule; noted so the comparison isn't surprising.
+- **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
+- **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. Adding
+  `excluded_postcodes` to `index.json` (EM ignores unknown keys) and a postcode helper in EM would let its list
+  match the browser's.
+- **Plan browser: download** works on GitHub Pages; the claude.ai preview blocks downloads, so it can't be tested
+  there.
+- **Catalogue workflow:** when the generated `tariffs/` is wanted, regenerate on plan changes in ETA (or weekly)
+  and open a PR with the changed files and a summary of the report. PR, not a push to main. (The browser already
+  rebuilds daily from ETA's `main`.)
+- **Hand-made plans:** keep the 17 hand-made files when the generated catalogue lands (prefer hand-made where both
+  exist?), or replace them. Justin to decide.
+- **Report the loss in EM:** EM files have no notes field. Consider a `notes` key in the index (EM's `Validate`
+  ignores extra index keys) so users can see "weekday schedule used" etc.
+
+## Decided
+Decisions and their reasons are in `CLAUDE.md` (Decisions). Record new ones there, not here.
