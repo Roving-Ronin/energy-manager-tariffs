@@ -1,13 +1,15 @@
-# Contribution guidelines
+# Contribution guidelines — tariff format v2
 This repository is strictly used to populate Energy Manager with a list of easily imported Electricity Plans from the Australian market.  It is important that the correct format is followed if you wish to contribute.
 
 ## Requirements
+
+Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tariffs/index.json` and individual tariff files must have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
 ### Step 1: Export your plan
-1) Create your plan in Energy Manager and then select **export**.
-2) Copy the contents of the created json file in /config/www/energy-manager/tariffs/export.
+1) Create your plan in Energy Manager and then select **Export**.
+2) Copy the contents of the exported JSON file in `/config/www/energy-manager/tariffs/export/`.
 ### Step 2: Update index.json
-1) Add the following block to the index.json file:
-```bash
+1) Add the following block to the `plans` array in `tariffs/index.json`:
+```json
     {
       "label": "{provider} - {plan} - {state} - {dnsp} - {start_date}",
       "file": "{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json",
@@ -17,18 +19,18 @@ This repository is strictly used to populate Energy Manager with a list of easil
       "dnsp": "{dnsp}",
       "effective_from": "{start_date}",
       "source_checked": "{date_now}"
-    },
+    }
 ```
 
 Note, follow the format of existing plan details if you are unsure what to add.
 
 ### Step 3: Create a new json file specifically for the electricity plan
-1) Create a new file named according to the following pattern:  {provider}-{plan}-{state}-{dnsp}-{start_date_short}.json
-2) Paste the content from Step 1 above, making sure that it matches the below format exactly: (note, export date will need to be removed, plus some others added. Replace all "x" with the real values.)
-```bash
+1) Create a new file in `tariffs/` named according to the following pattern:  {provider}-{plan}-{state}-{dnsp}-{start_date_short}.json
+2) Paste the content from Step 1 above, making sure that it matches the below format exactly: (replace all placeholders with real values; remove any export-only metadata).
+```json
 {
   "format": "energy_manager_custom_tariff",
-  "version": 1,
+  "version": 2,
   "name": "{provider} - {plan} - {state} - {dnsp} - {start_date}",
   "provider": "{provider}",
   "plan": "{plan}",
@@ -96,7 +98,7 @@ Note, follow the format of existing plan details if you are unsure what to add.
     "input_boolean.other_offpeak_bat_1": x,
     "input_boolean.other_offpeak_bat_2": x,
     "input_boolean.other_offpeak_bat_3": x,
-     "input_boolean.other_offpeak_1_restrict": x,
+    "input_boolean.other_offpeak_1_restrict": x,
     "input_boolean.other_offpeak_2_restrict": x,
     "input_boolean.other_offpeak_3_restrict": x,
     "input_boolean.other_shoulder_1": x,
@@ -123,8 +125,62 @@ Note, follow the format of existing plan details if you are unsure what to add.
     "input_boolean.other_export_3_export": x,
     "input_boolean.other_export_1_limit": x,
     "input_boolean.other_export_2_limit": x,
-    "input_boolean.other_export_3_limit": x
+    "input_boolean.other_export_3_limit": x,
+    "input_select.other_export_1_limit_type": "none",
+    "input_number.other_export_1_excess_tariff": 0,
+    "input_select.other_export_1_limit_reset": "local_day",
+    "input_select.other_export_2_limit_type": "none",
+    "input_number.other_export_2_excess_tariff": 0,
+    "input_select.other_export_2_limit_reset": "local_day",
+    "input_select.other_export_3_limit_type": "none",
+    "input_number.other_export_3_excess_tariff": 0,
+    "input_select.other_export_3_limit_reset": "local_day"
   }
 }
 ```
-### Step 4: The plan will be reviewed and accepted if the format has been followed correctly.
+
+### Export restrictions (new in v2)
+
+All three export periods require the following fields, even when a period is disabled. Replace `N` with 1, 2 or 3.
+
+| Entity | Allowed values / meaning |
+| --- | --- |
+| `input_select.other_export_N_limit_type` | `none`, `fixed`, or `tiered` |
+| `input_boolean.other_export_N_limit` | `true` for fixed caps only; otherwise `false` |
+| `input_number.other_export_N_kwh` | Fixed export cap or primary-rate allowance in kWh; use 0 when unrestricted |
+| `input_number.other_export_N_tariff` | Primary feed-in rate in AUD/kWh |
+| `input_number.other_export_N_excess_tariff` | Feed-in rate after the tier allowance is exhausted, in AUD/kWh; zero is valid |
+| `input_select.other_export_N_limit_reset` | `local_day` (Per Day) or `billing_period_daily_average` (Per Day (Monthly Average)) |
+| `input_boolean.other_export_N_export` | Whether battery export is permitted; independent of the tariff restriction type |
+
+- **None:** No export allowance or fixed cap. Use `false` for the legacy limit switch, 0 for the allowance and excess rate, and `local_day` for the reset.
+- **Fixed:** Use `true` for the legacy limit switch and enter the fixed cap in kWh. The existing fixed-cap behaviour is retained.
+- **Tiered:** Use `false` for the legacy limit switch and enter the positive primary-rate allowance in kWh and the excess rate. All grid export during the configured period counts towards the allowance, including solar export. Exhaustion changes the applicable tariff, not the physical export cap.
+
+For example, an illustrative tariff paying 15 cents/kWh for the first 30 kWh per day in export period 1, and 5 cents/kWh thereafter, uses:
+
+```json
+{
+  "input_select.other_export_1_limit_type": "tiered",
+  "input_boolean.other_export_1_limit": false,
+  "input_number.other_export_1_kwh": 30,
+  "input_number.other_export_1_tariff": 0.15,
+  "input_number.other_export_1_excess_tariff": 0.05,
+  "input_select.other_export_1_limit_reset": "local_day"
+}
+```
+
+This is an excerpt of the required `entities` object, not a complete tariff file.
+
+Daily allowances reset at local midnight. For the monthly-average method, the configured kWh value is a daily average: the billing-cycle allowance is that value multiplied by the actual number of days in the billing cycle, not a hard daily cap.  Use the machine-readable reset identifiers shown above, not the Home Assistant display labels.
+
+### Step 4: Validate and submit
+
+- Check the rates, supply charge, effective date and distributor against the retailer's published plan information. Include a link to the source in the pull request.
+- Use numbers for numeric entities (AUD/kWh for energy rates, AUD/day for supply charge, kWh for allowances), JSON booleans for switches, and strings for selectors and times (`HH:MM:SS`).
+- Retain every required entity key, including disabled periods. Do not add unrecognised entity keys.
+- Ensure enabled import and export periods each cover the full day without overlaps. Run Energy Manager's tariff validator before exporting.
+- Ensure the catalogue entry's filename, label and metadata agree with the plan file. Use unique filenames and labels.
+- Validate both files as JSON and submit a pull request targeting `main-v2`.
+
+The plan will be reviewed before acceptance.
