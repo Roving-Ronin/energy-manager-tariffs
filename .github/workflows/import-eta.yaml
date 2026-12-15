@@ -59,7 +59,7 @@ jobs:
           fi
           # Only updated_at changed: nothing to send
           if [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
-             [ -z "$(git status --porcelain -- tariffs | grep -v ' tariffs/index.json$')" ] && \
+             ! git status --porcelain -- tariffs | grep -qv ' tariffs/index.json$' && \
              [ "$(git diff -U0 -- tariffs/index.json | grep -c '^[-+] ')" = "2" ]; then
             echo "Only the index's timestamp would change." >> "$GITHUB_STEP_SUMMARY"
             exit 0
