@@ -1,9 +1,9 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "Covau - Basics - QLD - Energex - 2026-07-01",
-  "provider": "Covau",
-  "plan": "Basic",
+  "name": "CovaU - Basics - QLD - Energex - 2026-07-01",
+  "provider": "CovaU",
+  "plan": "Basics",
   "state": "QLD",
   "dnsp": "Energex",
   "effective_from": "2026-07-01",

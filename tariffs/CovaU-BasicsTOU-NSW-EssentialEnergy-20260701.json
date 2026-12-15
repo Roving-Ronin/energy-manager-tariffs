@@ -1,11 +1,11 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "Covau - Basics TOU - NSW - Essential Energy - 2026-07-01",
-  "provider": "Covau",
-  "plan": "Basics Residential TOU",
+  "name": "CovaU - Basics TOU - NSW - Essential Energy - 2026-07-01",
+  "provider": "CovaU",
+  "plan": "Basics TOU",
   "state": "NSW",
-  "dnsp": "EssentialEnergy",
+  "dnsp": "Essential Energy",
   "effective_from": "2026-07-01",
   "source_checked": "2026-08-08",
   "entities": {
