@@ -28,3 +28,11 @@ def test_file_name_carries_the_plan_id():
            "effective_from": "2026-07-01",
            "name": "CovaU - SolarMax TOU - NSW - Essential Energy - 2026-07-01 (COV1117612MRE3)"}
     assert em_filename(doc) == "CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json"
+
+
+def test_engine_found_whatever_the_integration_is_called(tmp_path):
+    from eta_to_em import engine_root
+    engine = tmp_path / "custom_components" / "utility_tariff_assistant" / "engine"
+    engine.mkdir(parents=True)
+    (engine / "__init__.py").write_text("")
+    assert engine_root(tmp_path) == str(engine.parent)

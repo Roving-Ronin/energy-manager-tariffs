@@ -24,6 +24,13 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   checks pass. Converted (with AER names): **1,424** converted (all pass the checks, 5 warnings), **162**
   unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
   Western Power 3.
+- 2026-12-15: branch `uta-ready`: `source_library.json` (library name, repository, branch, read by the workflows,
+  browser and import report) and `engine_root()` (any `custom_components/*/engine`), so ETA's planned rename to
+  Roving-Ronin/Utility-Tariff-Assistant needs one edit. Checked against a copy with the integration folder renamed.
+  Removed committed `__pycache__`, added `.gitignore`. 40 tests.
+- 2026-12-18: ETA renamed Utility Tariff Assistant (Roving-Ronin/Utility-Tariff-Assistant, folder
+  `utility_tariff_assistant`); `source_library.json`, README and CONTRIBUTING updated on `uta-ready`. Plans and the
+  brand list didn't move.
 - 2026-12-15: branch `v2` from upstream `main-v2` (#11 closed by Justin; #10 superseded): v2 converter, checks, submissions,
   browser and import; ETA's new `plans/AU/Electricity/` paths; import refuses a drop of over 20%;
   `em_rules.json`. Catalogue: **2,373** plans (2,366 from ETA, 7 hand-made), 0 errors, 33 warnings. Feed-in

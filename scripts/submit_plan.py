@@ -9,7 +9,7 @@ The submission is a JSON file of the form's answers:
 Energy Manager's export leaves "x" in provider / plan / state / dnsp and "202x-xx-xx" in effective_from, and its
 "name" is whatever the plan list showed (e.g. "Refresh tariff catalogue"). Those come from the form instead.
 
-    python3 scripts/submit_plan.py --submission answers.json --result result.json [--eta-repo ../energy-tariff-assistant]
+    python3 scripts/submit_plan.py --submission answers.json --result result.json [--eta-repo ../Utility-Tariff-Assistant]
 
 Writes tariffs/<file> and tariffs/index.json only when every check passes; result.json says what happened:
 {"ok": bool, "file", "label", "action": "added" | "updated", "errors": [...], "warnings": [...]}.

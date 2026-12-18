@@ -16,12 +16,13 @@ With --convert it also converts every residential, no-controlled-load ETA plan (
 
 and lists them in the browser too. Nothing is written to the repo's own tariffs/.
 
-    python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build             # catalogue only
-    python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --convert --out _build   # + converted
+    python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --out _build             # catalogue only
+    python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted
 """
 from __future__ import annotations
 
 import argparse
+import html
 import json
 import re
 import shutil
@@ -32,7 +33,6 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent      # scripts/ (eta_to_em.py lives here too)
 SITE_SRC = HERE.parent / "site"             # the plan browser's static page
-ETA_REPO_URL = "https://github.com/Roving-Ronin/energy-tariff-assistant/blob/main/"
 # EM loads its plan list and files from here (hard-coded in its Node-RED flow, EnergyManager-Custom tab)
 EM_UPSTREAM_URL = "https://github.com/ha-energymanager/energy-manager-tariffs/blob/main/tariffs/"
 MINUTES = 1440
@@ -122,6 +122,11 @@ def hand_made(em_tariffs: Path) -> list[dict]:
     return plans
 
 
+def library_url(conv) -> str:
+    """Base address of a plan file in the plan library (source_library.json)."""
+    return f"https://github.com/{conv.SOURCE['repository']}/blob/{conv.SOURCE['branch']}/"
+
+
 def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: list | None, skipped: Counter) -> None:
     """Fill in catalogue plans that import_eta.py brought in from ETA (index "source": "eta", "plan_id"), and list
     (in `unsupported`, unless None) ETA's current residential plans that couldn't be converted."""
@@ -163,7 +168,7 @@ def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: lis
             "plan_id": raw.get("plan_id"),
             "excluded_postcodes": raw.get("excluded_postcodes") or [],
             "eta_file": rel,
-            "eta_url": ETA_REPO_URL + rel,
+            "eta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),
         })
 
@@ -218,7 +223,7 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
             # Energy Made Easy: not sold at these postcodes, though their network is (the Postcode box hides it)
             "excluded_postcodes": raw.get("excluded_postcodes") or [],
             "eta_file": rel,
-            "eta_url": ETA_REPO_URL + rel,
+            "eta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),
             "doc": doc,
         })
@@ -242,7 +247,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--em-tariffs", default=str(HERE.parent / "tariffs"),
                     help="EM's catalogue folder (index.json + plan files); default this repo's tariffs/")
-    ap.add_argument("--eta-repo", help="Energy Tariff Assistant checkout: its postcode table for the Postcode box, "
+    ap.add_argument("--eta-repo", help="Utility Tariff Assistant checkout: its postcode table for the Postcode box, "
                                        "and its plans with --convert")
     ap.add_argument("--convert", action="store_true",
                     help="also convert ETA's plans (into <out>/tariffs/ and the browser); needs --eta-repo")
@@ -253,10 +258,10 @@ def main():
         ap.error("--convert needs --eta-repo")
 
     eta = Path(a.eta_repo).resolve() if a.eta_repo else None
-    if eta:
-        sys.path.insert(0, str(eta / "custom_components" / "energy_tariff_assistant"))
     sys.path.insert(0, str(HERE))
     import eta_to_em as conv  # the ETA engine is only imported when converting
+    if eta:
+        sys.path.insert(0, conv.engine_root(eta))
 
     out = Path(a.out)
     for sub in ("tariffs", "site"):
@@ -297,6 +302,11 @@ def main():
     built = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     site = out / "site"
     shutil.copytree(SITE_SRC, site)
+    # The plan library's name and link (source_library.json), so a rename is one edit
+    page = (site / "index.html").read_text(encoding="utf-8")
+    page = page.replace("{{SOURCE_NAME}}", html.escape(conv.SOURCE["name"]))
+    page = page.replace("{{SOURCE_URL}}", html.escape(f"https://github.com/{conv.SOURCE['repository']}"))
+    (site / "index.html").write_text(page, encoding="utf-8")
     for state, plans in by_state.items():
         plans.sort(key=lambda p: p["label"])
         dump(site / "data" / f"{state}.json", {"state": state, "plans": plans})
@@ -324,6 +334,8 @@ def main():
         # Converted plans listed (from ETA in the catalogue, or --convert); "extra": converted plans not in EM
         "converted": a.convert or any(p["source"] == "converted" for p in em_plans),
         "extra": a.convert,
+        "source": {"name": conv.SOURCE["name"], "url": f"https://github.com/{conv.SOURCE['repository']}",
+                   "files": library_url(conv)},
         "postcodes": bool(table_path and table_path.exists()),
         "states": {s: len(p) for s, p in sorted(by_state.items())},
         "networks": {n: sorted(s) for n, s in sorted(networks.items())},

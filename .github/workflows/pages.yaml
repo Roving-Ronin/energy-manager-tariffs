@@ -1,7 +1,7 @@
 name: Plan browser
 
 # Builds the plan browser for Energy Manager's catalogue (tariffs/index.json and its plan files) with
-# scripts/build_em_catalogue.py and publishes it to GitHub Pages. The Energy Tariff Assistant library is checked
+# scripts/build_em_catalogue.py and publishes it to GitHub Pages. The Utility Tariff Assistant library is checked
 # out for its postcode table only (converting its plans, --convert, isn't switched on yet).
 # Runs when the plans, the page or the scripts change on main, daily (the postcode table changes), and by hand.
 # On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions (Settings -> Pages).
@@ -31,11 +31,16 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Check out the Energy Tariff Assistant library (postcode table)
+      - name: Which plan library (scripts/source_library.json)
+        id: library
+        run: |
+          echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+          echo "branch=$(jq -r .branch scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out the Utility Tariff Assistant library (postcode table)
         uses: actions/checkout@v7
         with:
-          repository: Roving-Ronin/energy-tariff-assistant
-          ref: main
+          repository: ${{ steps.library.outputs.repository }}
+          ref: ${{ steps.library.outputs.branch }}
           path: eta
           persist-credentials: false
       - uses: actions/setup-python@v7

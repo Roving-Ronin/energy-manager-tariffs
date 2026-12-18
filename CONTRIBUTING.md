@@ -1,7 +1,7 @@
 # Contribution guidelines — tariff format v2
 This repository is strictly used to populate Energy Manager with a list of easily imported Electricity Plans from the Australian market.  It is important that the correct format is followed if you wish to contribute.
 
-Most plans in this catalogue are converted each week from the Energy Tariff Assistant library (Energy Made Easy
+Most plans in this catalogue are converted each week from the Utility Tariff Assistant library (Energy Made Easy
 data), so search the [plan browser](https://ha-energymanager.github.io/energy-manager-tariffs/) first. Submit a plan
 when it isn't there, or when you've tuned its battery settings in a way others would want.
 
@@ -36,7 +36,7 @@ Every pull request and push that touches `tariffs/` runs `scripts/check_catalogu
 - The file name follows `{Retailer}-{Plan}-{State}-{Network}-{YYYYMMDD}.json` (letters and digits only in each part),
   and labels and file names are unique.
 
-Run the same checks yourself with `python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant`.
+Run the same checks yourself with `python3 scripts/check_catalogue.py --eta-repo ../Utility-Tariff-Assistant`.
 Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pull request too.
 
 ## The manual way

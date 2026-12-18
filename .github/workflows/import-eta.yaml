@@ -1,6 +1,6 @@
 name: Import ETA plans
 
-# Brings the Energy Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
+# Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
 # scripts/import_eta.py, and opens (or updates) the pull request "import/eta" with its report: plans added,
 # updated and removed, hand-made plans replaced, plans per network. Nothing is written unless the whole catalogue
 # passes scripts/check_catalogue.py. Weekly, after ETA's own state imports (Saturday and Sunday nights), and by hand.
@@ -32,11 +32,16 @@ jobs:
         with:
           ref: main-v2  # the v2 catalogue (Energy Manager 2.2+); main stays v1 for 2.1.x
 
-      - name: Check out the Energy Tariff Assistant library
+      - name: Which plan library (scripts/source_library.json)
+        id: library
+        run: |
+          echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+          echo "branch=$(jq -r .branch scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out the Utility Tariff Assistant library
         uses: actions/checkout@v7
         with:
-          repository: Roving-Ronin/energy-tariff-assistant
-          ref: main
+          repository: ${{ steps.library.outputs.repository }}
+          ref: ${{ steps.library.outputs.branch }}
           path: eta
           persist-credentials: false
 
@@ -69,11 +74,11 @@ jobs:
           git add -A -- tariffs
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -q -m "Plans: import from the Energy Tariff Assistant library"
+              commit -q -m "Plans: import from the Utility Tariff Assistant library"
           git push -q --force origin "$branch"
           cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/pr.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
-          title="Plans: import from the Energy Tariff Assistant library"
+          title="Plans: import from the Utility Tariff Assistant library"
           existing="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number')"
           if [ -n "$existing" ]; then
             gh pr edit "$existing" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/pr.md"

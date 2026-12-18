@@ -28,7 +28,7 @@ plan's label in *Available Electricity Plan*, then press *Import Selected Electr
 
 ## Where the plans come from
 
-Most plans are converted each week from the [Energy Tariff Assistant](https://github.com/Roving-Ronin/energy-tariff-assistant)
+Most plans are converted each week from the [Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant)
 library, which imports retailers' published plans from Energy Made Easy (the AER's CDR data):
 `.github/workflows/import-eta.yaml` runs `scripts/import_eta.py` and opens a pull request with what changed. Residential
 plans without a controlled load are included, with battery settings worked out from each plan's rates; plans that
@@ -49,12 +49,12 @@ match, Energy Manager's network names and the AER's retailer names. See [CONTRIB
 
 The page is built by `scripts/build_em_catalogue.py` and published by `.github/workflows/pages.yaml` whenever
 `tariffs/` changes. The postcode lookup comes from the
-[Energy Tariff Assistant](https://github.com/Roving-Ronin/energy-tariff-assistant) library.
+[Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant) library.
 
 ```bash
-python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build
+python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --out _build
 python3 -m http.server -d _build/site 8000
 ```
 
-`scripts/eta_to_em.py` can also convert the Energy Tariff Assistant's residential plans to Energy Manager's format
+`scripts/eta_to_em.py` can also convert the Utility Tariff Assistant's residential plans to Energy Manager's format
 (`--convert`); that isn't switched on yet. The rules are in [CLAUDE.md](CLAUDE.md).
