@@ -31,7 +31,7 @@ jobs:
       contents: write        # push the submission branch
       pull-requests: write   # open or update its PR
       issues: write          # comment on the issue, label it
-      actions: write         # start the Plan checks for the PR
+      actions: write         # start the checks (Plan checks, Tests, Security, Plan browser) on the PR branch
     steps:
       - name: Read the form
         id: read
@@ -162,5 +162,9 @@ jobs:
             gh pr edit "$pr" --repo "$REPO" --title "Plan: $label" --body-file "$RUNNER_TEMP/pr.md"
             gh issue comment "$NUMBER" --repo "$REPO" --body "Updated #$pr with your changes; it passed the checks."
           fi
-          # A PR opened with the workflow's token doesn't start pull_request workflows: start the checks by name
+          # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
+          # start all four on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run tests.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run security.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run pages.yaml --repo "$REPO" --ref "$branch"   # builds only: it publishes main-v2 alone

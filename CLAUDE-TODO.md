@@ -28,6 +28,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   browser and import report) and `engine_root()` (any `custom_components/*/engine`), so ETA's planned rename to
   Roving-Ronin/Utility-Tariff-Assistant needs one edit. Checked against a copy with the integration folder renamed.
   Removed committed `__pycache__`, added `.gitignore`. 40 tests.
+- 2026-12-18: branch `uta-pr-checks`: the import and submission workflows start all four checks (Plan checks,
+  Tests, Security, Plan browser) on their PR branch, so nothing waits for approval; Plan browser publishes only from
+  `main-v2`; import branch and workflow renamed `import/uta`, **Import UTA plans**.
 - 2026-12-18: ETA renamed Utility Tariff Assistant (Roving-Ronin/Utility-Tariff-Assistant, folder
   `utility_tariff_assistant`); `source_library.json`, README and CONTRIBUTING updated on `uta-ready`. Plans and the
   brand list didn't move.
