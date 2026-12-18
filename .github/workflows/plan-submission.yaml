@@ -83,12 +83,11 @@ jobs:
         id: library
         run: |
           echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
-          echo "branch=$(jq -r .branch scripts/source_library.json)" >> "$GITHUB_OUTPUT"
       - name: Check out the Utility Tariff Assistant library (AER retailer names)
         uses: actions/checkout@v7
         with:
           repository: ${{ steps.library.outputs.repository }}
-          ref: ${{ steps.library.outputs.branch }}
+          ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
           path: eta
           persist-credentials: false
 
