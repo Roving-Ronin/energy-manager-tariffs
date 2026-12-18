@@ -1,7 +1,7 @@
-name: Import ETA plans
+name: Import UTA plans
 
 # Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
-# scripts/import_eta.py, and opens (or updates) the pull request "import/eta" with its report: plans added,
+# scripts/import_eta.py, and opens (or updates) the pull request "import/uta" with its report: plans added,
 # updated and removed, hand-made plans replaced, plans per network. Nothing is written unless the whole catalogue
 # passes scripts/check_catalogue.py. Weekly, after ETA's own state imports (Saturday and Sunday nights), and by hand.
 #
@@ -68,7 +68,7 @@ jobs:
             echo "Only the index's timestamp would change." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          branch="import/eta"
+          branch="import/uta"
           git switch -c "$branch"
           git add -A -- tariffs
           git -c user.name="github-actions[bot]" \
@@ -84,6 +84,9 @@ jobs:
           else
             gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
           fi
-          # Pull requests opened with GITHUB_TOKEN don't start workflows: run the checks on the branch
+          # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
+          # start all four on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
           gh workflow run tests.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run security.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run pages.yaml --repo "$REPO" --ref "$branch"   # builds only: it publishes main-v2 alone

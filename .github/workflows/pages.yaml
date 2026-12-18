@@ -50,14 +50,15 @@ jobs:
       - name: Build the plan browser
         run: python scripts/build_em_catalogue.py --eta-repo eta --out _build
       - uses: actions/configure-pages@v6
-        if: github.event_name != 'pull_request'
+        if: github.ref_name == 'main-v2'  # publish only the catalogue branch
       - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+        if: github.ref_name == 'main-v2'  # publish only the catalogue branch
         with:
           path: _build/site
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # Publish only the catalogue branch: a PR, or a run started on an import or submission branch, only builds
+    if: github.ref_name == 'main-v2'
     needs: build
     runs-on: ubuntu-latest
     permissions:
