@@ -1,10 +1,10 @@
-"""eta_to_em.tidy_plan: the plan part of a label without what the rest of the label already says."""
+"""uta_to_em.tidy_plan: the plan part of a label without what the rest of the label already says."""
 import pytest
 
-from eta_to_em import em_filename, tidy_plan
+from uta_to_em import em_filename, tidy_plan
 
 
-@pytest.mark.parametrize("plan, retailer, eta_retailer, state, network, expect", [
+@pytest.mark.parametrize("plan, retailer, uta_retailer, state, network, expect", [
     ("SolarMax NSW Essential Residential TOU", "CovaU", "CovaU", "NSW", "Essential Energy", "SolarMax TOU"),
     ("CovaU Solar Sharer Offer NSW Ausgrid Residential TOU", "CovaU", "CovaU", "NSW", "Ausgrid",
      "Solar Sharer Offer TOU"),
@@ -19,8 +19,8 @@ from eta_to_em import em_filename, tidy_plan
     ("Essentials Saver", "AGL", "AGL", "NSW", "Essential Energy", "Essentials Saver"),  # whole words only
     ("Residential", "AGL", "AGL", "NSW", "Ausgrid", "Residential"),  # never empty
 ])
-def test_tidy_plan(plan, retailer, eta_retailer, state, network, expect):
-    assert tidy_plan(plan, retailer, eta_retailer, state, network) == expect
+def test_tidy_plan(plan, retailer, uta_retailer, state, network, expect):
+    assert tidy_plan(plan, retailer, uta_retailer, state, network) == expect
 
 
 def test_file_name_carries_the_plan_id():
@@ -31,7 +31,7 @@ def test_file_name_carries_the_plan_id():
 
 
 def test_engine_found_whatever_the_integration_is_called(tmp_path):
-    from eta_to_em import engine_root
+    from uta_to_em import engine_root
     engine = tmp_path / "custom_components" / "utility_tariff_assistant" / "engine"
     engine.mkdir(parents=True)
     (engine / "__init__.py").write_text("")

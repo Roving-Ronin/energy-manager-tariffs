@@ -1,23 +1,23 @@
-# CLAUDE-TODO.md: ETA to Energy Manager plan conversion
+# CLAUDE-TODO.md: UTA to Energy Manager plan conversion
 
 Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
 
 ## Status
-- 2026-12-04: prototype `eta_to_em.py` runs over the whole library. Residential plans without a controlled load:
+- 2026-12-04: prototype `uta_to_em.py` runs over the whole library. Residential plans without a controlled load:
   **1,586** (2,889 controlled-load plans skipped). Faithful **673**, converted with a real loss **760**, unsupported
   **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; CovaU Solar Max (Essential) matches
   the hand-made file.
 - Losses: weekends differ 319, seasonal windows 254, stepped feed-in without a cap 181, import block tiers ~135,
   rate after a free-period cap 85.
 - 2026-12-04: `build_em_catalogue.py` writes EM's `index.json` and the plan browser (`site/`); preview checked
-  with no console errors. Plan browser has the postcode lookup (ETA's postcode table and `excluded_postcodes`).
+  with no console errors. Plan browser has the postcode lookup (UTA's postcode table and `excluded_postcodes`).
 - 2026-12-04: built in the fork Roving-Ronin/energy-manager-tariffs (`scripts/`, `site/`), branch
   `plan-library-browser` (fork PR #2, merged 2026-12-04; the fork's Pages site is on), with
   `.github/workflows/pages.yaml` to publish the browser. `tariffs/` unchanged. Stage 1 follows on branch
   `plan-library-catalogue-only` (fork PR #3). **Goal: a PR to ha-energymanager/energy-manager-tariffs.**
 - 2026-12-04 (Justin): **stage 1** = the browser over the existing `tariffs/` only (17 plans: NSW 8, QLD 8,
   TAS 1; all pass EM's 24-hour check), to confirm it works. Conversion is behind `--convert` and not used by the
-  workflow. **Stage 2** = the automation that converts ETA's plans into `tariffs/` and `index.json`.
+  workflow. **Stage 2** = the automation that converts UTA's plans into `tariffs/` and `index.json`.
 - 2026-12-04: branch `plan-checks-and-submissions` (after PR #7, CovaU): `check_catalogue.py` + `check-plans.yaml`,
   the **Plan submission** issue form + `plan-submission.yaml`, AER retailer names for new and converted plans,
   existing plan details aligned to their labels (Solstice Circle date and name fixed). Catalogue: 17 plans, all
@@ -25,9 +25,12 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   unsupported: >3 export windows 75, Horizon Power 74, Ezi Power not on the AER list 5, cap over 100 kWh/day 5,
   Western Power 3.
 - 2026-12-15: branch `uta-ready`: `source_library.json` (library name, repository, branch, read by the workflows,
-  browser and import report) and `engine_root()` (any `custom_components/*/engine`), so ETA's planned rename to
+  browser and import report) and `engine_root()` (any `custom_components/*/engine`), so UTA's planned rename to
   Roving-Ronin/Utility-Tariff-Assistant needs one edit. Checked against a copy with the integration folder renamed.
   Removed committed `__pycache__`, added `.gitignore`. 40 tests.
+- 2026-12-18: branch `uta-names` (after `uta-pr-checks`): this repo's ETA names are UTA (`uta_to_em.py`,
+  `import_uta.py`, `import-uta.yaml`, `--uta-repo` with `--eta-repo` kept, site fields `uta_*`); index marker
+  `"source": "uta"` (2,366 entries migrated; `"eta"` still recognised). Removed a committed `_build/site`.
 - 2026-12-18: branch `uta-pr-checks`: the import and submission workflows start all four checks (Plan checks,
   Tests, Security, Plan browser) on their PR branch, so nothing waits for approval; Plan browser publishes only from
   `main-v2`; import branch and workflow renamed `import/uta`, **Import UTA plans**.
@@ -35,23 +38,23 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   `utility_tariff_assistant`); `source_library.json`, README and CONTRIBUTING updated on `uta-ready`. Plans and the
   brand list didn't move.
 - 2026-12-15: branch `v2` from upstream `main-v2` (#11 closed by Justin; #10 superseded): v2 converter, checks, submissions,
-  browser and import; ETA's new `plans/AU/Electricity/` paths; import refuses a drop of over 20%;
-  `em_rules.json`. Catalogue: **2,373** plans (2,366 from ETA, 7 hand-made), 0 errors, 33 warnings. Feed-in
+  browser and import; UTA's new `plans/AU/Electricity/` paths; import refuses a drop of over 20%;
+  `em_rules.json`. Catalogue: **2,373** plans (2,366 from UTA, 7 hand-made), 0 errors, 33 warnings. Feed-in
   slots: 2,338 none, 189 tiered, 12 fixed; no battery export ($0.30 rule). 39 tests.
-- **Default branch:** scheduled (`import-eta.yaml`) and issue-triggered (`plan-submission.yaml`) workflows only run
+- **Default branch:** scheduled (`import-uta.yaml`) and issue-triggered (`plan-submission.yaml`) workflows only run
   from the repo's default branch. Upstream's default is `main` (v1), so they won't fire for `main-v2` until the
   default changes, or the workflow files are also on `main` (they target `main-v2` explicitly).
 - **Ask the EM developer:** does EM keep exporting from the battery in a `tiered` slot once the allowance is used?
   (Moot while no converted plan has battery export.)
-- 2026-12-05: branch `eta-to-tariffs` (after `eta-import`, PR #10): `import_eta.py` + `import-eta.yaml`, ETA plans
-  in `tariffs/`: **2,342** plans (2,335 from ETA, 7 hand-made), 0 errors, 31 warnings. 10 hand-made plans replaced,
-  2 held, 5 not in ETA. Left out: 78 ended, 232 unsupported (135 four feed-in windows, 77 WA, 15 yearly caps,
-  5 Ezi Power). Browser reads ETA details back by plan ID.
-- 2026-12-05: branch `eta-import`: labels without repeats (`tidy_plan`), file names with the plan ID. ETA after
-  the GloBird feed-in fix (ETA #150) and this week's imports: **2,414** converted (all pass the checks, 31
-  warnings), **234** unsupported. The count includes ended ETA plans: leaving those out is the next step.
+- 2026-12-05: branch `uta-to-tariffs` (after `uta-import`, PR #10): `import_uta.py` + `import-uta.yaml`, UTA plans
+  in `tariffs/`: **2,342** plans (2,335 from UTA, 7 hand-made), 0 errors, 31 warnings. 10 hand-made plans replaced,
+  2 held, 5 not in UTA. Left out: 78 ended, 232 unsupported (135 four feed-in windows, 77 WA, 15 yearly caps,
+  5 Ezi Power). Browser reads UTA details back by plan ID.
+- 2026-12-05: branch `uta-import`: labels without repeats (`tidy_plan`), file names with the plan ID. UTA after
+  the GloBird feed-in fix (UTA #150) and this week's imports: **2,414** converted (all pass the checks, 31
+  warnings), **234** unsupported. The count includes ended UTA plans: leaving those out is the next step.
 - 2026-12-04: branch `repo-workflows` (on `plan-checks-and-submissions`): Tests (Ruff + 22 pytest tests),
-  Security (zizmor, actionlint, CodeQL), issue-form `config.yml`, PR template. Lint fixes in `eta_to_em.py` only
+  Security (zizmor, actionlint, CodeQL), issue-form `config.yml`, PR template. Lint fixes in `uta_to_em.py` only
   reflowed code: the converted catalogue is byte-identical.
 - Unsupported (before the AER names and cap guard): more than 3 export windows 76, WA networks (Horizon Power 74, Western Power 3) 77.
 
@@ -60,7 +63,7 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   it costs little either way because those windows are evenings. If it stops solar too, midday capped windows
   that still pay after the cap must stay uncapped (current rule already does that).
 - **Free-period cap (`other_free_kwh` + `other_free_import_limit`):** after the cap, which rate does EM assume, and
-  does it stop force-importing? ETA plans give the after-cap rate (e.g. GloBird FOUR4FREE $0.22); EM has no field.
+  does it stop force-importing? UTA plans give the after-cap rate (e.g. GloBird FOUR4FREE $0.22); EM has no field.
 - **Is `export_N_kwh` ignored when `export_N_limit` is off?** The converter writes 0 there to be safe.
 - **Weekend and seasonal plans:** would EM take more than one file per plan (e.g. "…- Summer", "…- Winter"), or a
   weekday/weekend split in a future format version?
@@ -81,12 +84,12 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Tests:** pytest with a few fixture plans: flat, TOU, TOU + free capped, stepped feed-in, premium evening
   window, weekend-different, seasonal, 4-window export (unsupported). Check the 24-hour rule in every test.
 - **Check the 2 held hand-made plans against CovaU's fact sheets** (`handmade_plans.json` `keep` with `hide`):
-  CovaU Basics TOU (Essential) feed-in $0 vs ETA 5.5c; CovaU Basics (Energex) rates match AGL Smart Saver to the
-  cent (copied?). If ETA is right, move them to `replace`.
+  CovaU Basics TOU (Essential) feed-in $0 vs UTA 5.5c; CovaU Basics (Energex) rates match AGL Smart Saver to the
+  cent (copied?). If UTA is right, move them to `replace`.
 - **Ask the EM developer: is a dropdown of 300+ plans per network workable?** (Essential 340, Endeavour 306,
-  Ausgrid 270.) If not, narrow `import_eta.py` (e.g. free window, premium feed-in window, grid-charging value).
-- **ETA data: daily feed-in caps that are yearly figures** (15 plans unsupported: 5 VIC CovaU SolarMax at 10,950 =
-  30 × 365, 10 at 3,650 = 10 × 365). Fix in ETA's importer (CDR `P1Y` volumes); they convert once ≤100.
+  Ausgrid 270.) If not, narrow `import_uta.py` (e.g. free window, premium feed-in window, grid-charging value).
+- **UTA data: daily feed-in caps that are yearly figures** (15 plans unsupported: 5 VIC CovaU SolarMax at 10,950 =
+  30 × 365, 10 at 3,650 = 10 × 365). Fix in UTA's importer (CDR `P1Y` volumes); they convert once ≤100.
 - **Plan page: show the Energy Manager choices kept from a hand-made plan** (`em_overrides.json` `why`).
 - **Ezi Power** isn't on the AER's CDR brand list (5 plans unsupported): find its AER name, or add an alias.
 - **Repo setting** (fork and upstream): *Allow GitHub Actions to create and approve pull requests*, for the
@@ -99,9 +102,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   match the browser's.
 - **Plan browser: download** works on GitHub Pages; the claude.ai preview blocks downloads, so it can't be tested
   there.
-- **Catalogue workflow:** when the generated `tariffs/` is wanted, regenerate on plan changes in ETA (or weekly)
+- **Catalogue workflow:** when the generated `tariffs/` is wanted, regenerate on plan changes in UTA (or weekly)
   and open a PR with the changed files and a summary of the report. PR, not a push to main. (The browser already
-  rebuilds daily from ETA's `main`.)
+  rebuilds daily from UTA's `main`.)
 - **Hand-made plans:** keep the 17 hand-made files when the generated catalogue lands (prefer hand-made where both
   exist?), or replace them. Justin to decide.
 - **Report the loss in EM:** EM files have no notes field. Consider a `notes` key in the index (EM's `Validate`

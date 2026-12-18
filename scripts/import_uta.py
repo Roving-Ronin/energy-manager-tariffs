@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """Bring Utility Tariff Assistant's plans into Energy Manager's catalogue (tariffs/ and tariffs/index.json).
 
-Converts ETA's residential, no-controlled-load plans with eta_to_em.py and rewrites the converted part of the
+Converts UTA's residential, no-controlled-load plans with uta_to_em.py and rewrites the converted part of the
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
 
-- Plans ETA has ended (effective_to before today) are left out.
+- Plans UTA has ended (effective_to before today) are left out.
 - scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
 - handmade_plans.json "replace": the hand-made plan goes once a converted plan with its retailer, plan, state and
   network is in; "keep": it stays, and the converted plans it lists in "hide" stay out.
-- Converted plans are marked in the index with "source": "eta" and their "plan_id" (Energy Manager ignores extra
+- Converted plans are marked in the index with "source": "uta" and their "plan_id" (Energy Manager ignores extra
   index keys), so the next run knows which entries are its own.
 
 Nothing is written unless the whole result passes check_catalogue.py.
 
-    python3 scripts/import_eta.py --eta-repo ../Utility-Tariff-Assistant --report report.md
-    python3 scripts/import_eta.py --eta-repo ../Utility-Tariff-Assistant --dry-run
+    python3 scripts/import_uta.py --uta-repo ../Utility-Tariff-Assistant --report report.md
+    python3 scripts/import_uta.py --uta-repo ../Utility-Tariff-Assistant --dry-run
 """
 
 from __future__ import annotations
@@ -29,7 +29,8 @@ from datetime import date, datetime, UTC
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MAX_DROP = 0.2  # most of the ETA plans in the catalogue may not disappear in one run
+OWN = {"uta", "eta"}  # index "source" of the import's own entries; "eta" is the marker before the rename
+MAX_DROP = 0.2  # most of the UTA plans in the catalogue may not disappear in one run
 REPO = HERE.parent
 
 
@@ -64,10 +65,10 @@ def apply_overrides(doc, overrides) -> list[str]:
     return used
 
 
-def convert_all(eta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
+def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
     """Converted docs (not ended, not hidden) and counts of what was left out."""
     docs, left_out, unsupported = [], Counter(), Counter()
-    for path in sorted((eta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
+    for path in sorted((uta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
         raw = load(path)
         if raw.get("customer_type") != "residential":
             left_out["not residential"] += 1
@@ -93,36 +94,36 @@ def convert_all(eta: Path, month: int, conv, brands, today: date, hidden: set[st
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--eta-repo", required=True, help="Utility Tariff Assistant checkout")
+    ap.add_argument("--uta-repo", "--eta-repo", required=True, help="Utility Tariff Assistant checkout")
     ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
     ap.add_argument("--month", type=int, default=12, help="season to convert (default December)")
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in Sydney)")
     ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
     ap.add_argument("--report", help="write a Markdown report (for the pull request)")
     ap.add_argument("--allow-drop", action="store_true",
-                    help="write even if ETA gives far fewer plans than the catalogue holds (see MAX_DROP)")
+                    help="write even if UTA gives far fewer plans than the catalogue holds (see MAX_DROP)")
     a = ap.parse_args()
 
-    eta = Path(a.eta_repo).resolve()
+    uta = Path(a.uta_repo).resolve()
     sys.path.insert(0, str(HERE))
-    import eta_to_em as conv
-    sys.path.insert(0, conv.engine_root(eta))
+    import uta_to_em as conv
+    sys.path.insert(0, conv.engine_root(uta))
     from check_catalogue import SYDNEY, check_catalogue, load_brands
 
     today = date.fromisoformat(a.today) if a.today else datetime.now(SYDNEY).date()
     tariffs = Path(a.tariffs)
-    brands = load_brands(str(eta))
+    brands = load_brands(str(uta))
     if not brands:
-        sys.exit("needs the AER brand list from the ETA checkout (scripts/eme_brands.json)")
+        sys.exit("needs the AER brand list from the UTA checkout (scripts/eme_brands.json)")
     overrides = load(HERE / "em_overrides.json")["overrides"]
     handmade = load(HERE / "handmade_plans.json")
     hidden = {pid for k in handmade["keep"].values() for pid in k.get("hide", [])}
 
     index = load(tariffs / "index.json")
-    own = [e for e in index["plans"] if e.get("source") == "eta"]
-    others = [e for e in index["plans"] if e.get("source") != "eta"]
+    own = [e for e in index["plans"] if e.get("source") in OWN]
+    others = [e for e in index["plans"] if e.get("source") not in OWN]
 
-    docs, left_out, unsupported = convert_all(eta, a.month, conv, brands, today, hidden, overrides)
+    docs, left_out, unsupported = convert_all(uta, a.month, conv, brands, today, hidden, overrides)
     converted_keys = {key(d["provider"], d["plan"], d["state"], d["dnsp"]) for d in docs}
 
     kept, replaced = [], []
@@ -147,14 +148,14 @@ def main() -> int:
         files[file] = d
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
-                            "source_checked": d["source_checked"], "source": "eta", "plan_id": plan_id_of(d)})
+                            "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)})
 
     old_files = {e["file"] for e in own}
-    # A sudden drop means something upstream changed (ETA's folders moved once, which made every plan vanish),
+    # A sudden drop means something upstream changed (UTA's folders moved once, which made every plan vanish),
     # not that most plans ended: refuse rather than empty the catalogue.
     if own and len(new_entries) < len(own) * (1 - MAX_DROP) and not a.allow_drop:
-        print(f"ETA gave {len(new_entries)} plans; the catalogue has {len(own)} from ETA. Over {MAX_DROP:.0%} fewer, "
-              "so nothing was written: check the ETA checkout (or pass --allow-drop).")
+        print(f"UTA gave {len(new_entries)} plans; the catalogue has {len(own)} from UTA. Over {MAX_DROP:.0%} fewer, "
+              "so nothing was written: check the UTA checkout (or pass --allow-drop).")
         return 1
     added = sorted(set(files) - old_files)
     removed = sorted(old_files - set(files))
@@ -180,9 +181,9 @@ def main() -> int:
     lines = [
         f"## {conv.SOURCE['name']} → Energy Manager catalogue",
         "",
-        f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from ETA, {len(kept)} hand-made",
-        f"- From ETA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",
-        f"- Hand-made plans replaced by their ETA version: **{len(replaced)}**",
+        f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from UTA, {len(kept)} hand-made",
+        f"- From UTA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",
+        f"- Hand-made plans replaced by their UTA version: **{len(replaced)}**",
         f"- Checks: **{len(rep.errors)}** errors, {len(rep.warnings)} warnings",
         "",
         "### Plans per network", "", "| State | Network | Plans |", "|---|---|---|",

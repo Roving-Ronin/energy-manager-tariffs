@@ -36,7 +36,7 @@ Every pull request and push that touches `tariffs/` runs `scripts/check_catalogu
 - The file name follows `{Retailer}-{Plan}-{State}-{Network}-{YYYYMMDD}.json` (letters and digits only in each part),
   and labels and file names are unique.
 
-Run the same checks yourself with `python3 scripts/check_catalogue.py --eta-repo ../Utility-Tariff-Assistant`.
+Run the same checks yourself with `python3 scripts/check_catalogue.py --uta-repo ../Utility-Tariff-Assistant`.
 Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pull request too.
 
 ## The manual way

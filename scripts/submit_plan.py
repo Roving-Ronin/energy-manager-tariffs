@@ -9,7 +9,7 @@ The submission is a JSON file of the form's answers:
 Energy Manager's export leaves "x" in provider / plan / state / dnsp and "202x-xx-xx" in effective_from, and its
 "name" is whatever the plan list showed (e.g. "Refresh tariff catalogue"). Those come from the form instead.
 
-    python3 scripts/submit_plan.py --submission answers.json --result result.json [--eta-repo ../Utility-Tariff-Assistant]
+    python3 scripts/submit_plan.py --submission answers.json --result result.json [--uta-repo ../Utility-Tariff-Assistant]
 
 Writes tariffs/<file> and tariffs/index.json only when every check passes; result.json says what happened:
 {"ok": bool, "file", "label", "action": "added" | "updated", "errors": [...], "warnings": [...]}.
@@ -75,7 +75,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--submission", required=True)
     ap.add_argument("--result", required=True)
-    ap.add_argument("--eta-repo")
+    ap.add_argument("--uta-repo", "--eta-repo")
     ap.add_argument("--tariffs", default=str(TARIFFS))
     a = ap.parse_args()
     tariffs = Path(a.tariffs)
@@ -113,7 +113,7 @@ def main():
 
     # Check the plan on its own first (clear messages), then the whole catalogue with it in place
     rep = cc.Report()
-    brands = cc.load_brands(a.eta_repo)
+    brands = cc.load_brands(a.uta_repo)
     cc.check_plan(file, plan, rep, brands, datetime.now(cc.SYDNEY).date(), new=True)
     if brands is None:
         rep.warn(file, "retailer name wasn't checked against the AER brand list")

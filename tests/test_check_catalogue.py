@@ -20,8 +20,8 @@ def edit_plan(tariffs, file, change):
     write(tariffs / file, doc)
 
 
-def test_catalogue_passes(tariffs, eta):
-    assert errors(tariffs, cc.load_brands(str(eta))) == []
+def test_catalogue_passes(tariffs, uta):
+    assert errors(tariffs, cc.load_brands(str(uta))) == []
 
 
 @pytest.mark.parametrize("change, expect", [
@@ -77,8 +77,8 @@ def test_duplicate_label_and_orphan_file(tariffs):
     assert any("isn't in index.json" in e for e in found)
 
 
-def test_retailer_names(tariffs, eta):
-    brands = cc.load_brands(str(eta))
+def test_retailer_names(tariffs, uta):
+    brands = cc.load_brands(str(uta))
     # A legacy file keeps its older spelling
     assert "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json" in cc.RULES["legacy_retailer_names"]["files"]
     assert errors(tariffs, brands) == []

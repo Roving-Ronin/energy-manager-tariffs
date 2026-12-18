@@ -1,5 +1,5 @@
 {
-  "_comment": "What import_eta.py does with each hand-made (or submitted) plan in tariffs/ when ETA has the same plan. 'replace': removed once a converted plan with the same retailer, plan, state and network is in the catalogue (its Energy Manager choices are in em_overrides.json). 'keep': stays, and the converted plans listed in 'hide' (ETA plan IDs) stay out while the two disagree. Plans not listed here are kept. From the comparison of the 17 hand-made plans with ETA, 2026-12-05.",
+  "_comment": "What import_uta.py does with each hand-made (or submitted) plan in tariffs/ when UTA has the same plan. 'replace': removed once a converted plan with the same retailer, plan, state and network is in the catalogue (its Energy Manager choices are in em_overrides.json). 'keep': stays, and the converted plans listed in 'hide' (UTA plan IDs) stay out while the two disagree. Plans not listed here are kept. From the comparison of the 17 hand-made plans with UTA, 2026-12-05.",
   "replace": {
     "AGL-SolarSavers-QLD-Energex-20260701.json": {"retailer": "AGL", "plan": "Solar Savers", "why": "Same rates and times; its battery choices are an override."},
     "AGL-SmartSaver-QLD-Energex-20260701.json": {"retailer": "AGL", "plan": "Smart Saver", "why": "Superseded by the 2026-11-10 version (feed-in 3c)."},
@@ -13,12 +13,12 @@
     "GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json": {"retailer": "GloBird Energy", "plan": "SOLARPLUS (Flexible Energy)", "why": "Superseded by the 2026-11 versions; its choices are an override."}
   },
   "keep": {
-    "CovaU-BasicsTOU-NSW-EssentialEnergy-20260701.json": {"why": "Same date as ETA but the feed-in differs ($0 here, 5.5c in ETA): check the fact sheet.", "hide": ["COV1118747SRE1", "COV940735SRE2"]},
-    "CovaU-Basics-QLD-Energex-20260701.json": {"why": "Same date as ETA but every rate differs (these match AGL Smart Saver): check the fact sheet.", "hide": ["COV961465SRE2"]},
-    "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json": {"why": "Not in ETA (ETA's OVO 'The EV Plan' is a different plan)."},
-    "AGL-NightSaverEV-QLD-Energex-20260701.json": {"why": "Not in ETA."},
-    "AGL-BatteryRewards-QLD-Energex-20260701.json": {"why": "Not in ETA."},
-    "AGL-BatteryRewards-NSW-Endeavour-20260701.json": {"why": "Not in ETA."},
-    "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json": {"why": "Not in ETA (ETA has only Solstice's business plans)."}
+    "CovaU-BasicsTOU-NSW-EssentialEnergy-20260701.json": {"why": "Same date as UTA but the feed-in differs ($0 here, 5.5c in UTA): check the fact sheet.", "hide": ["COV1118747SRE1", "COV940735SRE2"]},
+    "CovaU-Basics-QLD-Energex-20260701.json": {"why": "Same date as UTA but every rate differs (these match AGL Smart Saver): check the fact sheet.", "hide": ["COV961465SRE2"]},
+    "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json": {"why": "Not in UTA (UTA's OVO 'The EV Plan' is a different plan)."},
+    "AGL-NightSaverEV-QLD-Energex-20260701.json": {"why": "Not in UTA."},
+    "AGL-BatteryRewards-QLD-Energex-20260701.json": {"why": "Not in UTA."},
+    "AGL-BatteryRewards-NSW-Endeavour-20260701.json": {"why": "Not in UTA."},
+    "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json": {"why": "Not in UTA (UTA has only Solstice's business plans)."}
   }
 }
