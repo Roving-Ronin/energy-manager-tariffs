@@ -40,7 +40,7 @@ jobs:
         with:
           repository: ${{ steps.library.outputs.repository }}
           ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
-          path: eta
+          path: uta
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -48,7 +48,7 @@ jobs:
       - name: Check the page script  # Node is on the runner image
         run: node --check site/app.js
       - name: Build the plan browser
-        run: python scripts/build_em_catalogue.py --eta-repo eta --out _build
+        run: python scripts/build_em_catalogue.py --uta-repo uta --out _build
       - uses: actions/configure-pages@v6
         if: github.ref_name == 'main-v2'  # publish only the catalogue branch
       - uses: actions/upload-pages-artifact@v5

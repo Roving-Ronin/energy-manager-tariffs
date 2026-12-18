@@ -88,7 +88,7 @@ jobs:
         with:
           repository: ${{ steps.library.outputs.repository }}
           ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
-          path: eta
+          path: uta
           persist-credentials: false
 
       - uses: actions/setup-python@v7
@@ -98,7 +98,7 @@ jobs:
       - name: Build and check the plan
         run: |
           python scripts/submit_plan.py --submission "$RUNNER_TEMP/submission.json" \
-            --result "$RUNNER_TEMP/result.json" --eta-repo eta
+            --result "$RUNNER_TEMP/result.json" --uta-repo uta
 
       - name: Open or update the pull request, or say what to fix
         env:

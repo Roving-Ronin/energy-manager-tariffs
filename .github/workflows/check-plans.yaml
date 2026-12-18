@@ -35,10 +35,10 @@ jobs:
         with:
           repository: ${{ steps.library.outputs.repository }}
           ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
-          path: eta
+          path: uta
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
       - name: Check the plans
-        run: python scripts/check_catalogue.py --eta-repo eta --github --summary "$GITHUB_STEP_SUMMARY"
+        run: python scripts/check_catalogue.py --uta-repo uta --github --summary "$GITHUB_STEP_SUMMARY"

@@ -3,8 +3,8 @@
 Energy Manager custom tariff files (energy_manager_custom_tariff v1).
 
 Usage:
-  eta_to_em.py --eta-repo PATH [--month 12] [--out DIR] [--report report.csv] PLAN.json ...
-  eta_to_em.py --eta-repo PATH --library [--state NSW] ...
+  uta_to_em.py --uta-repo PATH [--month 12] [--out DIR] [--report report.csv] PLAN.json ...
+  uta_to_em.py --uta-repo PATH --library [--state NSW] ...
 
 EM's model (from em_helpers.yaml and the Node-RED "Check" validator):
   * one rate each for peak / shoulder / offpeak (up to 3 windows each),
@@ -43,7 +43,7 @@ EM_DNSP = {
     "TasNetworks": "TasNetworks", "United Energy": "United Energy",
 }
 
-# Words a plan name repeats from the rest of the label (state, network), by ETA network name. Short forms as
+# Words a plan name repeats from the rest of the label (state, network), by UTA network name. Short forms as
 # retailers write them in Energy Made Easy plan names.
 STATE_WORDS = {
     "NSW": ["New South Wales", "NSW"], "ACT": ["Australian Capital Territory", "ACT"], "VIC": ["Victoria", "VIC"],
@@ -201,7 +201,7 @@ def daily_cap(period) -> float:
         raise Unsupported(f"{period.name}'s kWh cap resets per {period.tier_reset}; EM's caps are per day")
     if cap > MAX_DAILY_KWH:
         hint = f" (looks like {cap / 365:g} kWh/day stored per year)" if cap % 365 == 0 else ""
-        raise Unsupported(f"{period.name}'s cap of {cap:g} kWh/day is over EM's {MAX_DAILY_KWH}{hint}: fix it in ETA")
+        raise Unsupported(f"{period.name}'s cap of {cap:g} kWh/day is over EM's {MAX_DAILY_KWH}{hint}: fix it in UTA")
     return cap
 
 
@@ -376,11 +376,11 @@ def convert(raw, month, brands=None):
     return doc, issues
 
 
-def tidy_plan(name: str, retailer: str, eta_retailer: str, state: str, network: str) -> str:
+def tidy_plan(name: str, retailer: str, uta_retailer: str, state: str, network: str) -> str:
     """The plan part of a label without what the label already says: the retailer, the state, the network and
     "Residential" (every EM plan is residential; Justin, 2026-12-05). "SolarMax NSW Essential Residential TOU"
     → "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)"."""
-    words = {retailer, eta_retailer, retailer.split()[0], eta_retailer.split()[0], "Residential",
+    words = {retailer, uta_retailer, retailer.split()[0], uta_retailer.split()[0], "Residential",
              *STATE_WORDS.get(state, []), *NETWORK_WORDS.get(network, [])}
     out = name
     for w in sorted(words, key=len, reverse=True):  # longest first: "Essential Energy" before "Essential"
@@ -406,7 +406,7 @@ def em_filename(doc) -> str:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--eta-repo", required=True)
+    ap.add_argument("--uta-repo", "--eta-repo", required=True)
     ap.add_argument("--month", type=int, default=12)
     ap.add_argument("--library", action="store_true")
     ap.add_argument("--state")
@@ -414,13 +414,13 @@ def main():
     ap.add_argument("--report")
     ap.add_argument("plans", nargs="*")
     a = ap.parse_args()
-    sys.path.insert(0, engine_root(a.eta_repo))
+    sys.path.insert(0, engine_root(a.uta_repo))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from check_catalogue import load_brands
-    brands = load_brands(a.eta_repo)  # AER brand names, so converted plans use them
+    brands = load_brands(a.uta_repo)  # AER brand names, so converted plans use them
     files = a.plans
     if a.library:
-        files = sorted(glob.glob(os.path.join(a.eta_repo, "plans", "AU", "Electricity", a.state or "*", "*", "*.json")))
+        files = sorted(glob.glob(os.path.join(a.uta_repo, "plans", "AU", "Electricity", a.state or "*", "*", "*.json")))
     rows = []
     for f in files:
         raw = json.load(open(f))

@@ -1,21 +1,21 @@
 name: Import UTA plans
 
 # Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
-# scripts/import_eta.py, and opens (or updates) the pull request "import/uta" with its report: plans added,
+# scripts/import_uta.py, and opens (or updates) the pull request "import/uta" with its report: plans added,
 # updated and removed, hand-made plans replaced, plans per network. Nothing is written unless the whole catalogue
-# passes scripts/check_catalogue.py. Weekly, after ETA's own state imports (Saturday and Sunday nights), and by hand.
+# passes scripts/check_catalogue.py. Weekly, after UTA's own state imports (Saturday and Sunday nights), and by hand.
 #
 # Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests".
 
 on:
   schedule:
-    - cron: "17 21 * * 0"  # Sundays 21:17 UTC (Monday morning in Sydney), after ETA's ACT and TAS imports
+    - cron: "17 21 * * 0"  # Sundays 21:17 UTC (Monday morning in Sydney), after UTA's ACT and TAS imports
   workflow_dispatch:
 
 permissions: {}
 
 concurrency:
-  group: import-eta
+  group: import-uta
   cancel-in-progress: false
 
 jobs:
@@ -41,7 +41,7 @@ jobs:
         with:
           repository: ${{ steps.library.outputs.repository }}
           ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
-          path: eta
+          path: uta
           persist-credentials: false
 
       - uses: actions/setup-python@v7
@@ -49,7 +49,7 @@ jobs:
           python-version: "3.14"
 
       - name: Import
-        run: python scripts/import_eta.py --eta-repo eta --report "$RUNNER_TEMP/report.md"
+        run: python scripts/import_uta.py --uta-repo uta --report "$RUNNER_TEMP/report.md"
 
       - name: Open or update the pull request
         env:

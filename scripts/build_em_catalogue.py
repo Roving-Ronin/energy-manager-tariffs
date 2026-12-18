@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
-"""Build the plan browser for Energy Manager's catalogue, and optionally convert the ETA library.
+"""Build the plan browser for Energy Manager's catalogue, and optionally convert the UTA library.
 
 Always reads the catalogue EM loads (tariffs/index.json and its plan files) and writes:
 
   <out>/site/                    plan browser: the static page in site/, plus
     data/library.json            states, networks, counts, build time
     data/<STATE>.json            each plan: EM file + notes
-    data/postcodes.json          postcode -> EM networks (from ETA's postcode table; with --eta-repo)
-    data/unsupported.json        ETA plans that could not be converted, and why (with --convert)
+    data/postcodes.json          postcode -> EM networks (from UTA's postcode table; with --uta-repo)
+    data/unsupported.json        UTA plans that could not be converted, and why (with --convert)
 
-With --convert it also converts every residential, no-controlled-load ETA plan (eta_to_em.convert) into
+With --convert it also converts every residential, no-controlled-load UTA plan (uta_to_em.convert) into
 
   <out>/tariffs/<file>.json      EM plan files (energy_manager_custom_tariff v1)
   <out>/tariffs/index.json       EM catalogue (energy_manager_tariff_index v1)
 
 and lists them in the browser too. Nothing is written to the repo's own tariffs/.
 
-    python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --out _build             # catalogue only
-    python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted
+    python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --out _build             # catalogue only
+    python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent      # scripts/ (eta_to_em.py lives here too)
+HERE = Path(__file__).resolve().parent      # scripts/ (uta_to_em.py lives here too)
 SITE_SRC = HERE.parent / "site"             # the plan browser's static page
 # EM loads its plan list and files from here (hard-coded in its Node-RED flow, EnergyManager-Custom tab)
 EM_UPSTREAM_URL = "https://github.com/ha-energymanager/energy-manager-tariffs/blob/main/tariffs/"
@@ -106,7 +106,7 @@ def hand_made(em_tariffs: Path) -> list[dict]:
         plans.append({
             "file": entry["file"],
             "label": entry["label"],
-            "eta_plan_id": entry.get("plan_id") if entry.get("source") == "eta" else None,
+            "uta_plan_id": entry.get("plan_id") if entry.get("source") in ("uta", "eta") else None,
             "source": "hand",
             "status": "hand",
             "in_em": True,
@@ -127,16 +127,16 @@ def library_url(conv) -> str:
     return f"https://github.com/{conv.SOURCE['repository']}/blob/{conv.SOURCE['branch']}/"
 
 
-def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: list | None, skipped: Counter) -> None:
-    """Fill in catalogue plans that import_eta.py brought in from ETA (index "source": "eta", "plan_id"), and list
-    (in `unsupported`, unless None) ETA's current residential plans that couldn't be converted."""
-    wanted = {p["eta_plan_id"]: p for p in em_plans if p.get("eta_plan_id")}
+def from_uta(em_plans: list[dict], uta: Path, month: int, conv, unsupported: list | None, skipped: Counter) -> None:
+    """Fill in catalogue plans that import_uta.py brought in from UTA (index "source": "uta", "plan_id"), and list
+    (in `unsupported`, unless None) UTA's current residential plans that couldn't be converted."""
+    wanted = {p["uta_plan_id"]: p for p in em_plans if p.get("uta_plan_id")}
     if not wanted:
         return
     from check_catalogue import load_brands
-    brands = load_brands(str(eta))
+    brands = load_brands(str(uta))
     today = datetime.now(UTC).date().isoformat()
-    for path in sorted((eta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
+    for path in sorted((uta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
         raw = json.loads(path.read_text(encoding="utf-8"))
         if raw.get("customer_type") != "residential":
             skipped["not residential"] += 1
@@ -149,13 +149,13 @@ def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: lis
             p = None
         if not p and (unsupported is None or (raw.get("effective_to") or "9") < today):
             continue
-        rel = path.relative_to(eta).as_posix()
+        rel = path.relative_to(uta).as_posix()
         try:
             _, issues = conv.convert(raw, month, brands)
         except conv.Unsupported as ex:
             if unsupported is not None:
                 unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"), "state": raw.get("region"),
-                                    "dnsp": raw.get("dnsp"), "eta_file": rel, "reason": str(ex)})
+                                    "dnsp": raw.get("dnsp"), "uta_file": rel, "reason": str(ex)})
             continue
         if not p:
             continue
@@ -167,8 +167,8 @@ def from_eta(em_plans: list[dict], eta: Path, month: int, conv, unsupported: lis
             "notes": [friendly(i) for i in issues if i.startswith(MINOR)],
             "plan_id": raw.get("plan_id"),
             "excluded_postcodes": raw.get("excluded_postcodes") or [],
-            "eta_file": rel,
-            "eta_url": library_url(conv) + rel,
+            "uta_file": rel,
+            "uta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),
         })
 
@@ -181,14 +181,14 @@ def dump(path: Path, data, pretty=False):
         fh.write("\n")
 
 
-def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsupported: list, skipped: Counter):
-    """Convert ETA's residential, no-controlled-load plans; write them to <out>/tariffs/ and the browser's list."""
+def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsupported: list, skipped: Counter):
+    """Convert UTA's residential, no-controlled-load plans; write them to <out>/tariffs/ and the browser's list."""
     index_plans = []
     from check_catalogue import load_brands
-    brands = load_brands(str(eta))  # converted plans use AER retailer names (CLAUDE.md, Decisions)
+    brands = load_brands(str(uta))  # converted plans use AER retailer names (CLAUDE.md, Decisions)
     if not brands:
-        sys.exit("--convert needs the AER brand list from the ETA checkout (scripts/eme_brands.json)")
-    for path in sorted((eta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
+        sys.exit("--convert needs the AER brand list from the UTA checkout (scripts/eme_brands.json)")
+    for path in sorted((uta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
         raw = json.loads(path.read_text(encoding="utf-8"))
         if raw.get("customer_type") != "residential":
             skipped["not residential"] += 1
@@ -196,13 +196,13 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
         if raw.get("controlled_load"):
             skipped["controlled load"] += 1
             continue
-        rel = path.relative_to(eta).as_posix()
+        rel = path.relative_to(uta).as_posix()
         try:
             doc, issues = conv.convert(raw, month, brands)
         except conv.Unsupported as ex:
             unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"),
                                 "state": raw.get("region"), "dnsp": raw.get("dnsp"),
-                                "eta_file": rel, "reason": str(ex)})
+                                "uta_file": rel, "reason": str(ex)})
             continue
         losses = [i for i in issues if not i.startswith(MINOR)]
         notes = [i for i in issues if i.startswith(MINOR)]
@@ -222,8 +222,8 @@ def convert_library(eta: Path, month: int, conv, out: Path, by_state: dict, unsu
             "plan_id": raw.get("plan_id"),
             # Energy Made Easy: not sold at these postcodes, though their network is (the Postcode box hides it)
             "excluded_postcodes": raw.get("excluded_postcodes") or [],
-            "eta_file": rel,
-            "eta_url": library_url(conv) + rel,
+            "uta_file": rel,
+            "uta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),
             "doc": doc,
         })
@@ -247,21 +247,21 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--em-tariffs", default=str(HERE.parent / "tariffs"),
                     help="EM's catalogue folder (index.json + plan files); default this repo's tariffs/")
-    ap.add_argument("--eta-repo", help="Utility Tariff Assistant checkout: its postcode table for the Postcode box, "
+    ap.add_argument("--uta-repo", "--eta-repo", help="Utility Tariff Assistant checkout: its postcode table for the Postcode box, "
                                        "and its plans with --convert")
     ap.add_argument("--convert", action="store_true",
-                    help="also convert ETA's plans (into <out>/tariffs/ and the browser); needs --eta-repo")
+                    help="also convert UTA's plans (into <out>/tariffs/ and the browser); needs --uta-repo")
     ap.add_argument("--out", default="_build")
     ap.add_argument("--month", type=int, default=datetime.now().month)
     a = ap.parse_args()
-    if a.convert and not a.eta_repo:
-        ap.error("--convert needs --eta-repo")
+    if a.convert and not a.uta_repo:
+        ap.error("--convert needs --uta-repo")
 
-    eta = Path(a.eta_repo).resolve() if a.eta_repo else None
+    uta = Path(a.uta_repo).resolve() if a.uta_repo else None
     sys.path.insert(0, str(HERE))
-    import eta_to_em as conv  # the ETA engine is only imported when converting
-    if eta:
-        sys.path.insert(0, conv.engine_root(eta))
+    import uta_to_em as conv  # the UTA engine is only imported when converting
+    if uta:
+        sys.path.insert(0, conv.engine_root(uta))
 
     out = Path(a.out)
     for sub in ("tariffs", "site"):
@@ -273,18 +273,18 @@ def main():
     for p in em_plans:
         by_state.setdefault(p["doc"]["state"], []).append(p)
 
-    # Catalogue plans imported from ETA (import_eta.py): their ETA plan, Energy Made Easy link, postcodes and
-    # what was simplified, from ETA's library
+    # Catalogue plans imported from UTA (import_uta.py): their UTA plan, Energy Made Easy link, postcodes and
+    # what was simplified, from UTA's library
     unsupported, index_plans, skipped = [], [], Counter()
-    if eta:
-        from_eta(em_plans, eta, a.month, conv, None if a.convert else unsupported, skipped)
+    if uta:
+        from_uta(em_plans, uta, a.month, conv, None if a.convert else unsupported, skipped)
         if a.convert:
             skipped.clear()
 
-    # Converted ETA plans, only with --convert; marked In Energy Manager when the catalogue has the same label
+    # Converted UTA plans, only with --convert; marked In Energy Manager when the catalogue has the same label
     if a.convert:
         converted: dict[str, list] = {}
-        index_plans = convert_library(eta, a.month, conv, out, converted, unsupported, skipped)
+        index_plans = convert_library(uta, a.month, conv, out, converted, unsupported, skipped)
         em_labels = {p["label"] for p in em_plans}
         for state, plans in converted.items():
             state_plans = by_state.setdefault(state, [])
@@ -312,9 +312,9 @@ def main():
         dump(site / "data" / f"{state}.json", {"state": state, "plans": plans})
     dump(site / "data" / "unsupported.json", {"plans": unsupported})
 
-    # Postcode -> EM network names (and Energy Made Easy plan counts), from ETA's postcode table
+    # Postcode -> EM network names (and Energy Made Easy plan counts), from UTA's postcode table
     # (facts from the AER's CDR data; distributors EM doesn't have, i.e. WA, are dropped)
-    table_path = eta / "plans" / "AU" / "postcodes.json" if eta else None
+    table_path = uta / "plans" / "AU" / "postcodes.json" if uta else None
     if table_path and table_path.exists():
         table = json.loads(table_path.read_text(encoding="utf-8"))
         postcodes = {}
@@ -331,7 +331,7 @@ def main():
 
     dump(site / "data" / "library.json", {
         "format": "em_tariff_site", "version": 1, "built_at": built, "month": a.month,
-        # Converted plans listed (from ETA in the catalogue, or --convert); "extra": converted plans not in EM
+        # Converted plans listed (from UTA in the catalogue, or --convert); "extra": converted plans not in EM
         "converted": a.convert or any(p["source"] == "converted" for p in em_plans),
         "extra": a.convert,
         "source": {"name": conv.SOURCE["name"], "url": f"https://github.com/{conv.SOURCE['repository']}",

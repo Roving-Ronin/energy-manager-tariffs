@@ -1,6 +1,6 @@
-# CLAUDE.md: ETA to Energy Manager plan conversion
+# CLAUDE.md: UTA to Energy Manager plan conversion
 
-Guidance for Claude Code when working on `scripts/eta_to_em.py` and the plan browser in
+Guidance for Claude Code when working on `scripts/uta_to_em.py` and the plan browser in
 ha-energymanager/energy-manager-tariffs. Work is done in the fork Roving-Ronin/energy-manager-tariffs and sent
 upstream as a PR, so nothing may depend on being in the fork: the same files must work in both repos. This file
 holds the conversion rules and the facts they rest on. Planned and open work is in `CLAUDE-TODO.md`. Read both at
@@ -8,7 +8,7 @@ the start of a session.
 
 ## What it does
 
-`eta_to_em.py` converts Utility Tariff Assistant (UTA, formerly Energy Tariff Assistant, "ETA" in this repo's names) library plans (`"format": "ha_tariff_plan"`, v1) into
+`uta_to_em.py` converts Utility Tariff Assistant (UTA, formerly Energy Tariff Assistant "ETA") library plans (`"format": "ha_tariff_plan"`, v1) into
 Energy Manager (EM) custom tariff files (`"format": "energy_manager_custom_tariff"`, **v2**) for the
 energy-manager-tariffs catalogue (`tariffs/*.json` + `tariffs/index.json`, v2).
 
@@ -17,49 +17,50 @@ plans) and `main-v2` (v2, EM 2.2+). All of this work targets `main-v2`; the fork
 upstream's `main-v2`. v2 adds three settings per feed-in slot N: `input_select.other_export_N_limit_type`
 (`none` / `fixed` / `tiered`), `input_number.other_export_N_excess_tariff` and
 `input_select.other_export_N_limit_reset` (`local_day` / `billing_period_daily_average`). Source: upstream
-`CONTRIBUTING.md` on `main-v2` (EM developer, 2026-12-15). ETA's plans are under `plans/AU/Electricity/<state>/`
+`CONTRIBUTING.md` on `main-v2` (EM developer, 2026-12-15). UTA's plans are under `plans/AU/Electricity/<state>/`
 since 2026-12 (Gas and Water beside it).
 
 ```bash
-python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --library --out out --report report.csv
-python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --library --state NSW --out out
-python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --month 6 PLAN.json ...   # pick the season by month
+python3 scripts/uta_to_em.py --uta-repo ../Utility-Tariff-Assistant --library --out out --report report.csv
+python3 scripts/uta_to_em.py --uta-repo ../Utility-Tariff-Assistant --library --state NSW --out out
+python3 scripts/uta_to_em.py --uta-repo ../Utility-Tariff-Assistant --month 6 PLAN.json ...   # pick the season by month
 ```
 
-It imports the ETA engine (`custom_components/<integration>/engine`, pure Python, no Home Assistant; found by
-`engine_root()` whatever the integration folder is called) from `--eta-repo`, so period matching is identical to
+It imports the UTA engine (`custom_components/<integration>/engine`, pure Python, no Home Assistant; found by
+`engine_root()` whatever the integration folder is called) from `--uta-repo`, so period matching is identical to
 the integration's. Renamed to Utility Tariff Assistant on 2026-12-18 (repo Roving-Ronin/Utility-Tariff-Assistant, folder
-`custom_components/utility_tariff_assistant`, sensors `.uta`): only `source_library.json` changed; internal
-names (`eta_to_em.py`, `import_eta.py`, `--eta-repo`, index `"source": "eta"`) stay, since the import identifies
-its own plans by `"source": "eta"`. The report CSV lists each plan as
+`custom_components/utility_tariff_assistant`, sensors `.uta`). This repo's own names followed on 2026-12-18
+(`uta_to_em.py`, `import_uta.py`, `import-uta.yaml`, `--uta-repo`; `--eta-repo` still works). The import finds
+its own index entries by `"source": "uta"`; it also accepts the old `"eta"` marker, so a catalogue imported before
+the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 `clean`, `lossy` (with what was lost) or `unsupported` (with why).
 
 ## Files
 
 | File | Role |
 |---|---|
-| `scripts/eta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
-| `scripts/build_em_catalogue.py` | Builds the plan browser (`<out>/site/`) from EM's catalogue (`tariffs/index.json` and its files; `--em-tariffs`). With `--eta-repo` it adds ETA's postcode table. With `--convert` it also converts the whole ETA library into `<out>/tariffs/*.json` + `<out>/tariffs/index.json` and lists those plans too; fails on a duplicate label or file name. Never writes the repo's own `tariffs/`. |
+| `scripts/uta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
+| `scripts/build_em_catalogue.py` | Builds the plan browser (`<out>/site/`) from EM's catalogue (`tariffs/index.json` and its files; `--em-tariffs`). With `--uta-repo` it adds UTA's postcode table. With `--convert` it also converts the whole UTA library into `<out>/tariffs/*.json` + `<out>/tariffs/index.json` and lists those plans too; fails on a duplicate label or file name. Never writes the repo's own `tariffs/`. |
 | `scripts/check_catalogue.py` | Checks a catalogue (`--tariffs`, default `tariffs/`) the way EM's `Validate` and `Check` do, plus our own rules (see Catalogue checks). `--github` writes annotations, `--summary` a Markdown summary; exits 1 on errors. Run by `check-plans.yaml`. |
 | `scripts/catalogue_rules.json` | Data for the checks: EM's states, distributors (with their states), the 87 allowed settings, number ranges, and the legacy retailer-name list. |
 | `scripts/submit_plan.py` | Turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
 | `.github/ISSUE_TEMPLATE/plan_submission.yml`, `.github/workflows/plan-submission.yaml` | The submission form and its workflow: on an issue opened or edited, run `submit_plan.py`, then comment the errors, or push branch `plan-submission/issue-N`, open (or update) a PR that closes the issue, and start Plan checks, Tests, Security and Plan browser on its branch (GitHub holds a bot-opened PR's own workflows until a maintainer approves them). Needs *Allow GitHub Actions to create and approve pull requests* on. |
 | `.github/workflows/check-plans.yaml` | Runs `check_catalogue.py` on pushes to `main` and PRs touching `tariffs/` or `scripts/`, and by hand. |
-| `.github/workflows/tests.yaml`, `tests/`, `ruff.toml`, `requirements_test.txt` | Ruff (pinned 0.16.9, rules as ETA's) over `scripts/` and `tests/`, and pytest: the real catalogue passes `check_catalogue.py`, each kind of mistake fails it, and `submit_plan.py` adds a good export and refuses bad ones without touching `index.json`. A stand-in brand list replaces ETA, so the tests don't need it. |
-| `.github/workflows/security.yaml` | As ETA's: zizmor (config `.github/zizmor.yml`), actionlint and CodeQL (actions, python), on PRs, pushes to `main` and weekly. |
+| `.github/workflows/tests.yaml`, `tests/`, `ruff.toml`, `requirements_test.txt` | Ruff (pinned 0.16.9, rules as UTA's) over `scripts/` and `tests/`, and pytest: the real catalogue passes `check_catalogue.py`, each kind of mistake fails it, and `submit_plan.py` adds a good export and refuses bad ones without touching `index.json`. A stand-in brand list replaces UTA, so the tests don't need it. |
+| `.github/workflows/security.yaml` | As UTA's: zizmor (config `.github/zizmor.yml`), actionlint and CodeQL (actions, python), on PRs, pushes to `main` and weekly. |
 | `.github/ISSUE_TEMPLATE/config.yml`, `.github/PULL_REQUEST_TEMPLATE.md` | No blank issues; links to Energy Manager's repo (questions, bugs), the plan browser and CONTRIBUTING. The PR template is a checklist for plans added by hand. |
-| `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
+| `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of UTA's `site/style.css`. |
 | `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with UTA's `main` checked out for the postcode table and plan details) and publishes it to GitHub Pages, only from `main-v2` (push touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request, or when started on an import or submission branch, it only builds, as a check. Pages must be set to Source: GitHub Actions. |
-| `scripts/import_eta.py` | Brings ETA's plans into `tariffs/` and `index.json` (see ETA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
+| `scripts/import_uta.py` | Brings UTA's plans into `tariffs/` and `index.json` (see UTA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
 | `scripts/source_library.json` | The plan library's name, repository and branch. The workflows check it out from here, and the browser and import report name and link it. Change it if the library is renamed or moves again. |
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
-| `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan ETA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
-| `.github/workflows/import-eta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_eta.py` and opens or updates the PR `import/uta` with its report, then starts Plan checks, Tests, Security and Plan browser on that branch. Never pushes to `main-v2`. |
-| `tariffs/` | EM's catalogue: plans imported from ETA (index `"source": "eta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
+| `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan UTA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
+| `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` and opens or updates the PR `import/uta` with its report, then starts Plan checks, Tests, Security and Plan browser on that branch. Never pushes to `main-v2`. |
+| `tariffs/` | EM's catalogue: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
-python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --out _build             # tariffs/ only (as published)
-python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted ETA plans
+python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --out _build             # tariffs/ only (as published)
+python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted UTA plans
 python3 -m http.server -d _build/site 8000                                                            # browse it locally
 ```
 
@@ -69,26 +70,26 @@ Both read their own `tariffs/`, so the fork's site shows the fork's catalogue, a
 its own build. EM itself always reads upstream's.
 
 **Stages (Justin, 2026-12-04):** first publish the browser over the existing `tariffs/` to confirm it works; later
-add the automation that converts ETA's plans into `tariffs/` and `index.json`. Stage 2 is `import_eta.py` and
-`import-eta.yaml` (2026-12-05); `--convert` stays for previewing conversion changes before they're imported.
+add the automation that converts UTA's plans into `tariffs/` and `index.json`. Stage 2 is `import_uta.py` and
+`import-uta.yaml` (2026-12-05); `--convert` stays for previewing conversion changes before they're imported.
 
-## ETA import (`import_eta.py`)
-1. Convert every ETA plan under the conversion rules below. Left out: business, controlled load, unsupported, and
-   plans ETA has ended (`effective_to` before today). A newer version of a plan is a separate ETA plan; the old one
-   goes when ETA ends it.
+## UTA import (`import_uta.py`)
+1. Convert every UTA plan under the conversion rules below. Left out: business, controlled load, unsupported, and
+   plans UTA has ended (`effective_to` before today). A newer version of a plan is a separate UTA plan; the old one
+   goes when UTA ends it.
 2. Apply `em_overrides.json` to every converted plan with the same retailer, plan (tidied), state and network.
-3. Hand-made and submitted plans (no `"source": "eta"` in the index) stay, except those `handmade_plans.json` lists
+3. Hand-made and submitted plans (no `"source": "uta"` in the index) stay, except those `handmade_plans.json` lists
    under `replace`: they go once a converted plan with their retailer, plan, state and network is in. Plans under
-   `keep` stay, and the ETA plan IDs in their `hide` stay out while the two disagree.
+   `keep` stay, and the UTA plan IDs in their `hide` stay out while the two disagree.
 4. A converted plan whose label or file name is already taken by a hand-made plan is left out.
 5. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
    written, the workflow fails). A run with nothing new changes only the index's `updated_at`, which the workflow
    ignores.
-- The browser reads the import's entries back from ETA by plan ID (`from_eta` in `build_em_catalogue.py`): ETA
+- The browser reads the import's entries back from UTA by plan ID (`from_uta` in `build_em_catalogue.py`): UTA
   and Energy Made Easy links, `excluded_postcodes` for the Postcode box, and what was simplified.
 
 ## Plan browser
-- Same idea as ETA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
+- Same idea as UTA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
   columns (state, network, peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
 - Header: Energy Manager's logo (the ha-energymanager GitHub organisation's avatar, loaded from
@@ -114,7 +115,7 @@ add the automation that converts ETA's plans into `tariffs/` and `index.json`. S
   simplified.
 - Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy, only when it's in EM), import and feed-in
   timelines over 24 hours, slot tables, the battery settings in words, what was simplified, a download of the EM
-  file, links to Energy Made Easy and the source ETA plan.
+  file, links to Energy Made Easy and the source UTA plan.
 - **Catalogue plans and "In Energy Manager".** EM loads its *Available Electricity Plan* list and the plan files
   only from `ha-energymanager/energy-manager-tariffs` `main` (URL fixed in the Node-RED flow, functions `Resolve`
   and the catalogue fetch); it can't import a file from disk (it only exports to `/config/www/energy-manager/tariffs/export`).
@@ -125,7 +126,7 @@ add the automation that converts ETA's plans into `tariffs/` and `index.json`. S
   file are added (converted file names carry the plan ID, so since 2026-12-05 a converted plan no longer clashes
   with its hand-made twin: both are listed until the import replaces hand-made plans, see `CLAUDE-TODO.md`) as **Not in Energy Manager yet**, with the Status filter, the *Not available* page and the conversion About page; without it those are
   hidden (`library.json` `converted`) and About describes the catalogue and EM's Refresh / Import buttons.
-- **Postcode box** (as ETA's): `data/postcodes.json` is ETA's `plans/AU/postcodes.json` (postcode → distributor →
+- **Postcode box** (as UTA's): `data/postcodes.json` is UTA's `plans/AU/postcodes.json` (postcode → distributor →
   plans on Energy Made Easy, from the AER's CDR data) with distributors renamed to EM's and WA dropped. A postcode
   picks its networks and their states (`library.json` `networks`: network → states; 2620 is Essential Energy in
   NSW and Evoenergy in the ACT), and hides plans whose `excluded_postcodes` include it. The plan page says whether
@@ -141,7 +142,7 @@ add the automation that converts ETA's plans into `tariffs/` and `index.json`. S
 - The build turns the converter's notes into plain sentences (`friendly()` in `build_em_catalogue.py`). A new
   converter note needs a matching line there, or it shows as written.
 - Plan names are other people's text: the page builds the DOM from text nodes only (`h()`), never `innerHTML`,
-  as ETA's browser does.
+  as UTA's browser does.
 - Checks after a change: `node --check site/app.js`; build **both ways** (without and with `--convert`); open the
   list, a plan page, About (and Not available with `--convert`) with no console errors; postcodes 2580 (two
   networks, NSW), 2620 (two states), 3000 (no catalogue plans on CitiPower yet), 4000, 6000 (WA: no plans).
@@ -193,7 +194,7 @@ EM has one schedule for every day, so one day is converted:
 - If windows are seasonal: lossy, the season used is named.
 
 ### Import
-1. Lay out the day minute by minute with ETA's matching: the first non-default period whose window covers the
+1. Lay out the day minute by minute with UTA's matching: the first non-default period whose window covers the
    minute, else the default period.
 2. A period whose rate (or first tier's rate) is 0 becomes **free**. Its cap is the first tier's `up_to_kwh`
    (`other_free_kwh`, and `other_free_import_limit` on). EM has no field for the rate after the cap: lossy. More
@@ -225,7 +226,7 @@ EM has one schedule for every day, so one day is converted:
    - Cap with a lower rate after it → `tiered`: `export_N_kwh` = allowance, `excess_tariff` = the rate after it,
      `export_N_limit` off; exports go on. Not a loss (note "tiered feed-in"). Battery-export windows too (e.g.
      CovaU SolarMax 18:00-21:00, $0.15 for 30 kWh then $0.05: the EM developer's own tiered example).
-   - `limit_reset` is always `local_day` (ETA's caps are daily). A capped period split over 2 slots gives each
+   - `limit_reset` is always `local_day` (UTA's caps are daily). A capped period split over 2 slots gives each
      slot the full allowance: lossy.
 5. Unused slots: off, rate 0, kWh 0, `none`, excess 0, `local_day`, times `00:00:00`, battery floor 100.
 
@@ -239,20 +240,20 @@ Taken from the hand-made plans, then Justin's rules. The dollar and SoC values a
 | `other_free_import_limit`, `other_free_kwh` | on, and the cap, when the free window is capped |
 | Grid charging (`offpeak_bat_N`, `shoulder_bat_N`, `additional_bat_1`) | With a free window: off everywhere (charge free instead). Without: on for every window of the **cheapest** priced group when peak − cheapest ≥ `GRID_CHARGE_MIN_SPREAD` ($0.15). Never for a flat plan. |
 | `offpeak_N_restrict`, `shoulder_N_restrict`, their `_battery_restrict_under` | off, 0 (every hand-made plan) |
-| Battery export (`export_N_export`) | on only for a slot whose (first) rate is ≥ `battery_export.min_rate` ($0.30) and ≥ the charge cost / `round_trip_efficiency` (0.9) + `wear_cost` ($0.05) (charge cost 0 with a free window, else the cheapest import rate). Otherwise off: the slot exports solar only, at whatever it pays. No ETA plan pays $0.30 today, so no converted plan exports from the battery. |
+| Battery export (`export_N_export`) | on only for a slot whose (first) rate is ≥ `battery_export.min_rate` ($0.30) and ≥ the charge cost / `round_trip_efficiency` (0.9) + `wear_cost` ($0.05) (charge cost 0 with a free window, else the cheapest import rate). Otherwise off: the slot exports solar only, at whatever it pays. No UTA plan pays $0.30 today, so no converted plan exports from the battery. |
 | `export_N_battery_limit` (export floor) | `BATTERY_EXPORT_SOC_LIMIT` (80) when battery export is on, keeping charge for the evening; `NO_BATTERY_EXPORT_SOC_LIMIT` (100) otherwise, so the battery never exports |
 
 ### Names, labels and files
 - `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, plus ` ({plan_id})` and
   ` FiT {option}` when present. Labels must be unique across the whole index or EM rejects the catalogue.
-- `{plan}` is ETA's plan name tidied (`tidy_plan`): without the retailer, the state, the network (with its short
+- `{plan}` is UTA's plan name tidied (`tidy_plan`): without the retailer, the state, the network (with its short
   forms, `NETWORK_WORDS`) and "Residential", whole words only. "SolarMax NSW Essential Residential TOU" →
   "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)".
-- Retailer: the AER's CDR brand for the ETA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
+- Retailer: the AER's CDR brand for the UTA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
   GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported.
 - File name (`em_filename`): `{retailer}-{plan}-{plan ID}-{STATE}-{dnsp}-{YYYYMMDD}.json`, letters and digits per
   part, e.g. `CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json`.
-- `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = ETA
+- `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = UTA
   `source.checked`.
 
 ## Decisions
@@ -273,15 +274,15 @@ asking Justin.
 | 2026-12-04 | Claude | **Demand charges are dropped silently** (not counted as a loss). | EM doesn't model them; the plan's time-of-use rates still convert correctly. |
 | 2026-12-04 | Justin | **New and converted plans use the AER's retailer names** (e.g. GloBird Energy, OVO Energy); the 4 existing plans with older spellings (GloBird ×3, Ovo) are listed in `catalogue_rules.json` and kept until they expire. | Existing EM users keep their selected labels; next July's plans move to the new names. |
 | 2026-12-04 | Claude | **An existing plan's details follow its index label**, and `source_checked` is the later of the index's and the file's. | The label is what EM users pick. Fixed: Solstice Circle's `202x-10-03` and `name` "Refresh tariff catalogue", CovaU file plan/dnsp spellings. No label changed. |
-| 2026-12-04 | Claude | **A daily kWh cap over 100 (EM's limit) makes a plan unsupported** ("fix it in ETA"), not clipped. | 5 VIC CovaU SolarMax plans hold 10,950 kWh/day (30 × 365, a yearly CDR figure stored per day); guessing would hide the data error. |
-| 2026-12-05 | Justin | **Labels don't repeat themselves; plans are residential unless they say Business.** The plan part drops the retailer, state, network and "Residential"; the plan ID stays. | ETA's names copy Energy Made Easy's ("SolarMax NSW Essential Residential TOU"), which repeats what the label already says. |
-| 2026-12-05 | Justin | **ETA plans go into `tariffs/` weekly by PR** (`import-eta.yaml`); hand-made plans ETA has are replaced by the converted version (same data, or a newer version), keeping their Energy Manager choices as overrides; where the data disagrees on the same date, the hand-made plan stays and ETA's is held back until checked. Plans ETA doesn't have stay. | Justin, after the comparison of the 17 hand-made plans: 10 replaced, 2 held (CovaU Basics TOU Essential, CovaU Basics Energex), 5 not in ETA. |
+| 2026-12-04 | Claude | **A daily kWh cap over 100 (EM's limit) makes a plan unsupported** ("fix it in UTA"), not clipped. | 5 VIC CovaU SolarMax plans hold 10,950 kWh/day (30 × 365, a yearly CDR figure stored per day); guessing would hide the data error. |
+| 2026-12-05 | Justin | **Labels don't repeat themselves; plans are residential unless they say Business.** The plan part drops the retailer, state, network and "Residential"; the plan ID stays. | UTA's names copy Energy Made Easy's ("SolarMax NSW Essential Residential TOU"), which repeats what the label already says. |
+| 2026-12-05 | Justin | **UTA plans go into `tariffs/` weekly by PR** (`import-uta.yaml`); hand-made plans UTA has are replaced by the converted version (same data, or a newer version), keeping their Energy Manager choices as overrides; where the data disagrees on the same date, the hand-made plan stays and UTA's is held back until checked. Plans UTA doesn't have stay. | Justin, after the comparison of the 17 hand-made plans: 10 replaced, 2 held (CovaU Basics TOU Essential, CovaU Basics Energex), 5 not in UTA. |
 | 2026-12-05 | Claude | **Every plan that converts goes in (2,335), until the EM developer says the dropdown can't cope.** | Justin didn't choose a filter; the import can be narrowed later. |
 | 2026-12-15 | Justin | **v2 only, on `main-v2`.** Converted plans, checks, submissions and the browser are v2; upstream's `main` (v1) stays the 17 legacy plans. | EM 2.2 moves to v2; upstream asks for contributions to `main-v2`. |
 | 2026-12-15 | Justin | **A feed-in that pays less after its allowance is `tiered`, battery-export windows included** (the EM developer's example). | v2 holds the rate after the allowance, so stepped feed-ins convert exactly (189 slots). |
 | 2026-12-15 | Justin | **Battery export only where feed-in pays at least $0.30/kWh**; below that, exports are solar only. | Selling stored energy for less isn't worth the battery wear and the evening import. Replaces the $0.12 premium-window rule. |
 | 2026-12-15 | Justin | **The control values live in `scripts/em_rules.json`** so the EM developer can change them without code; the next import applies them. | |
-| 2026-12-15 | Claude | **AGL Solar Savers' hand-made override (sell 8 kWh a day from the battery at 8c) dropped**; GloBird SOLARPLUS keeps only "no grid charging" (its 8 kWh cap is now tiered from ETA's data). | Below the $0.30 battery rule; a fixed 8 kWh cap without battery export would only stop paid solar exports. |
+| 2026-12-15 | Claude | **AGL Solar Savers' hand-made override (sell 8 kWh a day from the battery at 8c) dropped**; GloBird SOLARPLUS keeps only "no grid charging" (its 8 kWh cap is now tiered from UTA's data). | Below the $0.30 battery rule; a fixed 8 kWh cap without battery export would only stop paid solar exports. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
 
 ## Catalogue checks
@@ -301,20 +302,20 @@ asking Justin.
   files.
 - **State and network:** EM's states (NSW, ACT, VIC, QLD, SA, TAS); `dnsp` exactly one of EM's distributors, and one
   that serves the state.
-- **Retailer:** the AER's CDR brand name (ETA's `scripts/eme_brands.json`, needs `--eta-repo`; with a "did you mean"),
+- **Retailer:** the AER's CDR brand name (UTA's `scripts/eme_brands.json`, needs `--uta-repo`; with a "did you mean"),
   except files in `legacy_retailer_names`.
 - **Warnings:** an enabled slot with rate 0 outside the free window; supply charge 0.
 
 ## Rules for working on this
 - energy-manager-tariffs has no licence: never copy its plan files into energy-tariff-assistant (GPL-3.0). Reading
   them to compare is fine.
-- Never push or open a PR on any repo (the fork, upstream, ETA) without Justin's approval.
+- Never push or open a PR on any repo (the fork, upstream, UTA) without Justin's approval.
 - Nothing may depend on being in the fork: no fork URLs in the page, README, scripts or workflow.
 - Change a rule here and in the script together. When a rule changes, re-run the whole library and compare the
   totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
   - `ruff check .` and `python3 -m pytest -q` pass; a new check in `check_catalogue.py` gets a test in `tests/`.
-  - `python3 scripts/check_catalogue.py --eta-repo ../Utility-Tariff-Assistant` passes on `tariffs/`, and on
+  - `python3 scripts/check_catalogue.py --uta-repo ../Utility-Tariff-Assistant` passes on `tariffs/`, and on
     `_build/tariffs/` after a `--convert` build.
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.

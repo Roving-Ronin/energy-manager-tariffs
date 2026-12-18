@@ -1,5 +1,5 @@
 {
-  "_comment": "Energy Manager settings a hand-made plan chose differently from the converter's rules. import_eta.py applies them to every converted version of the plan (matched by retailer, plan, state and network, not date or plan ID), so they carry over to next year's version. Slot numbers are the converter's (export_1 is the best-paid feed-in window). Add one only with a reason.",
+  "_comment": "Energy Manager settings a hand-made plan chose differently from the converter's rules. import_uta.py applies them to every converted version of the plan (matched by retailer, plan, state and network, not date or plan ID), so they carry over to next year's version. Slot numbers are the converter's (export_1 is the best-paid feed-in window). Add one only with a reason.",
   "overrides": [
     {
       "retailer": "GloBird Energy",

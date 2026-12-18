@@ -15,13 +15,13 @@ BRANDS = ["CovaU", "GloBird Energy", "OVO Energy", "AGL", "Solstice Energy", "Or
 @pytest.fixture
 def tariffs(tmp_path):
     """A small copy of tariffs/ in a temporary folder: every hand-made plan, and the first few plans imported from
-    ETA whose retailers are in BRANDS (the whole catalogue would need the AER's full brand list, and be slow)."""
+    UTA whose retailers are in BRANDS (the whole catalogue would need the AER's full brand list, and be slow)."""
     dest = tmp_path / "tariffs"
     dest.mkdir()
     index = json.loads((REPO / "tariffs" / "index.json").read_text(encoding="utf-8"))
-    hand = [e for e in index["plans"] if e.get("source") != "eta"]
-    eta = [e for e in index["plans"] if e.get("source") == "eta" and e["provider"] in BRANDS][:12]
-    index["plans"] = hand + eta
+    hand = [e for e in index["plans"] if e.get("source") != "uta"]
+    uta = [e for e in index["plans"] if e.get("source") == "uta" and e["provider"] in BRANDS][:12]
+    index["plans"] = hand + uta
     for e in index["plans"]:
         shutil.copy(REPO / "tariffs" / e["file"], dest / e["file"])
     (dest / "index.json").write_text(json.dumps(index, indent=2) + "\n", encoding="utf-8")
@@ -29,9 +29,9 @@ def tariffs(tmp_path):
 
 
 @pytest.fixture
-def eta(tmp_path):
+def uta(tmp_path):
     """A minimal Energy Tariff Assistant checkout holding only the AER brand list."""
-    root = tmp_path / "eta"
+    root = tmp_path / "uta"
     (root / "scripts").mkdir(parents=True)
     (root / "scripts" / "eme_brands.json").write_text(json.dumps({"brands": [{"name": b} for b in BRANDS]}))
     return root

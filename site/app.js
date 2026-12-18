@@ -83,7 +83,7 @@ async function postcodeTable() {
   return cache.postcodes;
 }
 
-// The state a postcode's first digit gives, with the ACT's ranges inside NSW's (as ETA's browser).
+// The state a postcode's first digit gives, with the ACT's ranges inside NSW's (as UTA's browser).
 function postcodeState(code) {
   if (!/^\d{4}$/.test(code) || code[0] === "1") return null;
   const n = Number(code);
@@ -570,7 +570,7 @@ async function renderPlan(state, file, params) {
         h("div", { class: "actions" },
           h("button", { class: p.in_em ? "btn" : "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
           p.source_url ? h("a", { class: "btn", href: p.source_url, rel: "noopener" }, "Energy Made Easy") : null,
-          p.eta_url ? h("a", { class: "btn", href: p.eta_url, rel: "noopener" }, "Source plan (ETA)") : null,
+          p.uta_url ? h("a", { class: "btn", href: p.uta_url, rel: "noopener" }, "Source plan (UTA)") : null,
           p.github_url ? h("a", { class: "btn", href: p.github_url, rel: "noopener" }, "Plan file on GitHub") : null)),
       p.in_em
         ? h("div", { class: "label-box" }, h("span", { class: "muted" }, "Choose in Energy Manager:"), h("code", {}, p.label), copyBtn)
@@ -639,7 +639,7 @@ async function renderUnsupported(params) {
     h("div", { class: "table-wrap" }, h("table", {},
       h("thead", {}, h("tr", {}, ["Retailer", "Plan", "State", "Network", "Why"].map((t) => h("th", {}, t)))),
       h("tbody", {}, rows.map((p) => h("tr", {},
-        h("td", {}, p.retailer), h("td", {}, h("a", { href: `${src.files}${p.eta_file}`, rel: "noopener" }, p.plan)),
+        h("td", {}, p.retailer), h("td", {}, h("a", { href: `${src.files}${p.uta_file}`, rel: "noopener" }, p.plan)),
         h("td", {}, p.state), h("td", {}, p.dnsp), h("td", {}, p.reason)))))));
 }
 
