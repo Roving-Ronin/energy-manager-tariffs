@@ -79,11 +79,15 @@ jobs:
         with:
           ref: main-v2  # the v2 catalogue (Energy Manager 2.2+); main stays v1 for 2.1.x
 
-      - name: Check out the Energy Tariff Assistant library (AER retailer names)
+      - name: Which plan library (scripts/source_library.json)
+        id: library
+        run: |
+          echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out the Utility Tariff Assistant library (AER retailer names)
         uses: actions/checkout@v7
         with:
-          repository: Roving-Ronin/energy-tariff-assistant
-          ref: main
+          repository: ${{ steps.library.outputs.repository }}
+          ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
           path: eta
           persist-credentials: false
 

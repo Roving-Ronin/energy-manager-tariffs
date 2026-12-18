@@ -1,7 +1,7 @@
 name: Tests
 
 # Ruff lints the scripts and tests (settings in ruff.toml); pytest checks that the plan checks and the plan
-# submission script catch what they should (tests/). Neither needs Energy Tariff Assistant: the tests bring a
+# submission script catch what they should (tests/). Neither needs Utility Tariff Assistant: the tests bring a
 # small stand-in for its AER brand list.
 on:
   push:

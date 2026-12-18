@@ -8,7 +8,7 @@ the start of a session.
 
 ## What it does
 
-`eta_to_em.py` converts Energy Tariff Assistant (ETA) library plans (`"format": "ha_tariff_plan"`, v1) into
+`eta_to_em.py` converts Utility Tariff Assistant (UTA, formerly Energy Tariff Assistant, "ETA" in this repo's names) library plans (`"format": "ha_tariff_plan"`, v1) into
 Energy Manager (EM) custom tariff files (`"format": "energy_manager_custom_tariff"`, **v2**) for the
 energy-manager-tariffs catalogue (`tariffs/*.json` + `tariffs/index.json`, v2).
 
@@ -21,13 +21,17 @@ upstream's `main-v2`. v2 adds three settings per feed-in slot N: `input_select.o
 since 2026-12 (Gas and Water beside it).
 
 ```bash
-python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --library --out out --report report.csv
-python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --library --state NSW --out out
-python3 scripts/eta_to_em.py --eta-repo ../energy-tariff-assistant --month 6 PLAN.json ...   # pick the season by month
+python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --library --out out --report report.csv
+python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --library --state NSW --out out
+python3 scripts/eta_to_em.py --eta-repo ../Utility-Tariff-Assistant --month 6 PLAN.json ...   # pick the season by month
 ```
 
-It imports the ETA engine (`custom_components/energy_tariff_assistant/engine`, pure Python, no Home Assistant)
-from `--eta-repo`, so period matching is identical to the integration's. The report CSV lists each plan as
+It imports the ETA engine (`custom_components/<integration>/engine`, pure Python, no Home Assistant; found by
+`engine_root()` whatever the integration folder is called) from `--eta-repo`, so period matching is identical to
+the integration's. Renamed to Utility Tariff Assistant on 2026-12-18 (repo Roving-Ronin/Utility-Tariff-Assistant, folder
+`custom_components/utility_tariff_assistant`, sensors `.uta`): only `source_library.json` changed; internal
+names (`eta_to_em.py`, `import_eta.py`, `--eta-repo`, index `"source": "eta"`) stay, since the import identifies
+its own plans by `"source": "eta"`. The report CSV lists each plan as
 `clean`, `lossy` (with what was lost) or `unsupported` (with why).
 
 ## Files
@@ -47,14 +51,15 @@ from `--eta-repo`, so period matching is identical to the integration's. The rep
 | `site/` | Plan browser: `index.html`, `app.js`, `style.css`. Static, no build step. `style.css` started as a copy of ETA's `site/style.css`. |
 | `.github/workflows/pages.yaml` | Builds the browser from this repo's `tariffs/` (with ETA's `main` checked out for the postcode table only; no `--convert` yet) and publishes it to GitHub Pages (push to `main` touching `tariffs/`, `site/`, `scripts/` or the workflow, daily, by hand). On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions. |
 | `scripts/import_eta.py` | Brings ETA's plans into `tariffs/` and `index.json` (see ETA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
+| `scripts/source_library.json` | The plan library's name, repository and branch. The workflows check it out from here, and the browser and import report name and link it. Change it if the library is renamed or moves again. |
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
 | `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan ETA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
 | `.github/workflows/import-eta.yaml` | Weekly (Sunday 21:17 UTC, after ETA's state imports) and by hand: runs `import_eta.py` and opens or updates the PR `import/eta` with its report, then runs Check Plans and Tests on it. Never pushes to `main`. |
 | `tariffs/` | EM's catalogue: plans imported from ETA (index `"source": "eta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
-python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --out _build             # tariffs/ only (as published)
-python3 scripts/build_em_catalogue.py --eta-repo ../energy-tariff-assistant --convert --out _build   # + converted ETA plans
+python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --out _build             # tariffs/ only (as published)
+python3 scripts/build_em_catalogue.py --eta-repo ../Utility-Tariff-Assistant --convert --out _build   # + converted ETA plans
 python3 -m http.server -d _build/site 8000                                                            # browse it locally
 ```
 
@@ -309,7 +314,7 @@ asking Justin.
   totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
   - `ruff check .` and `python3 -m pytest -q` pass; a new check in `check_catalogue.py` gets a test in `tests/`.
-  - `python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant` passes on `tariffs/`, and on
+  - `python3 scripts/check_catalogue.py --eta-repo ../Utility-Tariff-Assistant` passes on `tariffs/`, and on
     `_build/tariffs/` after a `--convert` build.
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.

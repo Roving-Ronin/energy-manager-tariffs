@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bring Energy Tariff Assistant's plans into Energy Manager's catalogue (tariffs/ and tariffs/index.json).
+"""Bring Utility Tariff Assistant's plans into Energy Manager's catalogue (tariffs/ and tariffs/index.json).
 
 Converts ETA's residential, no-controlled-load plans with eta_to_em.py and rewrites the converted part of the
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
@@ -13,8 +13,8 @@ catalogue; hand-made and submitted plans are left as they are, except as scripts
 
 Nothing is written unless the whole result passes check_catalogue.py.
 
-    python3 scripts/import_eta.py --eta-repo ../energy-tariff-assistant --report report.md
-    python3 scripts/import_eta.py --eta-repo ../energy-tariff-assistant --dry-run
+    python3 scripts/import_eta.py --eta-repo ../Utility-Tariff-Assistant --report report.md
+    python3 scripts/import_eta.py --eta-repo ../Utility-Tariff-Assistant --dry-run
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def convert_all(eta: Path, month: int, conv, brands, today: date, hidden: set[st
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--eta-repo", required=True, help="Energy Tariff Assistant checkout")
+    ap.add_argument("--eta-repo", required=True, help="Utility Tariff Assistant checkout")
     ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
     ap.add_argument("--month", type=int, default=12, help="season to convert (default December)")
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in Sydney)")
@@ -104,9 +104,9 @@ def main() -> int:
     a = ap.parse_args()
 
     eta = Path(a.eta_repo).resolve()
-    sys.path.insert(0, str(eta / "custom_components" / "energy_tariff_assistant"))
     sys.path.insert(0, str(HERE))
     import eta_to_em as conv
+    sys.path.insert(0, conv.engine_root(eta))
     from check_catalogue import SYDNEY, check_catalogue, load_brands
 
     today = date.fromisoformat(a.today) if a.today else datetime.now(SYDNEY).date()
@@ -178,7 +178,7 @@ def main() -> int:
 
     per_network = Counter((e["state"], e["dnsp"]) for e in new_index["plans"])
     lines = [
-        "## Energy Tariff Assistant → Energy Manager catalogue",
+        f"## {conv.SOURCE['name']} → Energy Manager catalogue",
         "",
         f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from ETA, {len(kept)} hand-made",
         f"- From ETA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",

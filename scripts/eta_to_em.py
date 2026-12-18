@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prototype: convert Energy Tariff Assistant plans (ha_tariff_plan v1) to
+"""Prototype: convert Utility Tariff Assistant plans (ha_tariff_plan v1) to
 Energy Manager custom tariff files (energy_manager_custom_tariff v1).
 
 Usage:
@@ -60,6 +60,17 @@ NETWORK_WORDS = {
 
 
 # ---------------- CONTROL RULES: from em_rules.json, so they can be changed without editing code ----
+def engine_root(repo) -> str:
+    """The folder holding the library's `engine` package: custom_components/<integration>/, whatever the
+    integration is called (energy_tariff_assistant, or utility_tariff_assistant after the rename)."""
+    found = sorted(Path(repo).glob("custom_components/*/engine/__init__.py"))
+    if not found:
+        raise SystemExit(f"no custom_components/*/engine in {repo}: is it a checkout of the plan library?")
+    return str(found[0].parent.parent)
+
+
+SOURCE = json.loads((Path(__file__).resolve().parent / "source_library.json").read_text(encoding="utf-8"))
+
 _RULES = json.loads((Path(__file__).resolve().parent / "em_rules.json").read_text(encoding="utf-8"))
 GRID_CHARGE_MIN_SPREAD = _RULES["grid_charging"]["min_spread"]          # peak minus cheapest rate before grid charging
 BATTERY_EXPORT_MIN_RATE = _RULES["battery_export"]["min_rate"]          # feed-in rate before battery export (Justin, 0.30)
@@ -403,7 +414,7 @@ def main():
     ap.add_argument("--report")
     ap.add_argument("plans", nargs="*")
     a = ap.parse_args()
-    sys.path.insert(0, os.path.join(a.eta_repo, "custom_components", "energy_tariff_assistant"))
+    sys.path.insert(0, engine_root(a.eta_repo))
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from check_catalogue import load_brands
     brands = load_brands(a.eta_repo)  # AER brand names, so converted plans use them

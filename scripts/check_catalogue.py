@@ -4,7 +4,7 @@
 Errors are things Energy Manager would reject or get wrong; they fail the check. Warnings are worth a look.
 
     python3 scripts/check_catalogue.py                                   # the whole catalogue
-    python3 scripts/check_catalogue.py --eta-repo ../energy-tariff-assistant   # + retailer names (AER brands)
+    python3 scripts/check_catalogue.py --eta-repo ../Utility-Tariff-Assistant   # + retailer names (AER brands)
     python3 scripts/check_catalogue.py --github --summary "$GITHUB_STEP_SUMMARY"   # in a workflow
 
 The rules (and where they come from) are in scripts/catalogue_rules.json and CLAUDE.md, "Checks for plan files".
@@ -85,7 +85,7 @@ def parse_date(value) -> date | None:
 
 
 def load_brands(eta_repo: str | None) -> set[str] | None:
-    """AER CDR brand names, as kept in Energy Tariff Assistant (scripts/eme_brands.json, plans/AU/retailers.json)."""
+    """AER CDR brand names, as kept in Utility Tariff Assistant (scripts/eme_brands.json, plans/AU/retailers.json)."""
     if not eta_repo:
         return None
     eta = Path(eta_repo)
@@ -328,7 +328,7 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
-    ap.add_argument("--eta-repo", help="Energy Tariff Assistant checkout, for the AER brand names")
+    ap.add_argument("--eta-repo", help="Utility Tariff Assistant checkout, for the AER brand names")
     ap.add_argument("--github", action="store_true", help="also print GitHub Actions annotations")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args()

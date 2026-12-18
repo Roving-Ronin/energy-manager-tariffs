@@ -622,13 +622,14 @@ async function renderUnsupported(params) {
   setNav("unsupported");
   if (!cache.unsupported) cache.unsupported = (await getJSON("data/unsupported.json")).plans;
   const lib = await library();
+  const src = lib.source;
   const all = cache.unsupported;
   const state = params.get("state") || "";
   const rows = all.filter((p) => !state || p.state === state);
   const app = document.getElementById("app");
   app.replaceChildren(
     h("h1", {}, "Plans not available in Energy Manager"),
-    h("p", { class: "prose" }, `These ${all.length} residential plans are in the Energy Tariff Assistant library but don't fit ` +
+    h("p", { class: "prose" }, `These ${all.length} residential plans are in the ${src.name} library but don't fit ` +
       `Energy Manager's plan format. Plans with a controlled load (${lib.counts.skipped_controlled_load}) aren't listed here or converted: ` +
       "see How plans are converted."),
     h("div", { class: "filters" }, h("label", {}, "State", h("select", {
@@ -638,7 +639,7 @@ async function renderUnsupported(params) {
     h("div", { class: "table-wrap" }, h("table", {},
       h("thead", {}, h("tr", {}, ["Retailer", "Plan", "State", "Network", "Why"].map((t) => h("th", {}, t)))),
       h("tbody", {}, rows.map((p) => h("tr", {},
-        h("td", {}, p.retailer), h("td", {}, h("a", { href: `https://github.com/Roving-Ronin/energy-tariff-assistant/blob/main/${p.eta_file}`, rel: "noopener" }, p.plan)),
+        h("td", {}, p.retailer), h("td", {}, h("a", { href: `${src.files}${p.eta_file}`, rel: "noopener" }, p.plan)),
         h("td", {}, p.state), h("td", {}, p.dnsp), h("td", {}, p.reason)))))));
 }
 
@@ -646,6 +647,7 @@ async function renderUnsupported(params) {
 async function renderAbout() {
   setNav("about");
   const lib = await library();
+  const src = lib.source;
   const c = lib.counts;
   const li = (...t) => h("li", {}, ...t);
   const month = new Date(2000, lib.month - 1, 1).toLocaleString("en-AU", { month: "long" });
@@ -680,7 +682,7 @@ async function renderAbout() {
   document.getElementById("app").replaceChildren(h("div", { class: "prose" },
     h("h1", {}, "How plans are converted"),
     h("p", {}, `The library holds ${c.hand} hand-made plans and plans converted automatically from the `,
-      h("a", { href: "https://github.com/Roving-Ronin/energy-tariff-assistant", rel: "noopener" }, "Energy Tariff Assistant"),
+      h("a", { href: src.url, rel: "noopener" }, src.name),
       ` library: ${c.faithful} faithfully, ${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
     h("h2", {}, "Which plans are in Energy Manager"),
     lib.extra
@@ -690,7 +692,7 @@ async function renderAbout() {
         "a downloaded file, so set one up by hand from its plan page until it's added.")
       : h("p", {}, "All of them: Energy Manager loads its Available Electricity Plan list from ",
         h("a", { href: repo, rel: "noopener" }, "ha-energymanager/energy-manager-tariffs"),
-        ", and the converted plans are brought into it each week from the Energy Tariff Assistant library. Set your ",
+        `, and the converted plans are brought into it each week from the ${src.name} library. Set your `,
         h("b", {}, "Electricity Distributor"), ", press ", h("b", {}, "Refresh Electricity Plans"), ", choose the plan's label in ",
         h("b", {}, "Available Electricity Plan"), " and press ", h("b", {}, "Import Selected Electricity Plan"), "."),
     h("h2", {}, "Which plans"),
