@@ -142,7 +142,7 @@ Note, follow the format of existing plan details if you are unsure what to add.
 
 ### Free import allowances
 
-When `input_boolean.other_free_import_limit` is `true`, set `input_number.other_free_kwh` to the daily free import allowance and `input_number.other_free_excess_tariff` to the published import rate for usage beyond that allowance during the free import window. The excess rate must be a JSON number in AUD/kWh from 0 to 1 inclusive. Zero is valid only when excess usage is genuinely free. Do not use the normal off-peak rate unless the retailer specifies it as the excess rate. If the allowance is disabled, the excess rate is ignored and may be omitted or set to zero.
+When `input_boolean.other_free_import_limit` is `true`, set `input_number.other_free_kwh` to the daily free import allowance and `input_number.other_free_excess_tariff` to the published import rate for usage beyond that allowance during the free import window. Every v2 tariff file must include `input_number.other_free_excess_tariff` as a JSON number in AUD/kWh from 0 to 1 inclusive. For capped plans, zero is valid only when excess usage is genuinely free. Do not use the normal off-peak rate unless the retailer specifies it as the excess rate. If the allowance is disabled, set the excess rate to 0; it is ignored.
 
 ### Export restrictions (new in v2)
 
