@@ -59,6 +59,7 @@ Note, follow the format of existing plan details if you are unsure what to add.
     "input_number.other_export_2_battery_limit": x,
     "input_number.other_export_3_battery_limit": x,
     "input_number.other_free_kwh": x,
+    "input_number.other_free_excess_tariff": 0,
     "input_number.other_free_1_battery_restrict_under": x,
     "input_number.electricity_provider_daily_charge": x,
     "input_datetime.other_peak_1_start": "xx:xx:xx",
@@ -138,6 +139,10 @@ Note, follow the format of existing plan details if you are unsure what to add.
   }
 }
 ```
+
+### Free import allowances
+
+When `input_boolean.other_free_import_limit` is `true`, set `input_number.other_free_kwh` to the daily free import allowance and `input_number.other_free_excess_tariff` to the published import rate for usage beyond that allowance during the free import window. The excess rate must be a JSON number in AUD/kWh from 0 to 1 inclusive. Zero is valid only when excess usage is genuinely free. Do not use the normal off-peak rate unless the retailer specifies it as the excess rate. If the allowance is disabled, the excess rate is ignored and may be omitted or set to zero.
 
 ### Export restrictions (new in v2)
 
