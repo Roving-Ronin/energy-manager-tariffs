@@ -29,6 +29,7 @@
     "input_number.other_export_2_battery_limit": 0,
     "input_number.other_export_3_battery_limit": 0,
     "input_number.other_free_kwh": 50,
+    "input_number.other_free_excess_tariff": 0.27478,
     "input_number.other_free_1_battery_restrict_under": 100,
     "input_number.electricity_provider_daily_charge": 2.29999,
     "input_datetime.other_peak_1_start": "15:00:00",
