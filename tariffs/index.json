@@ -1,11 +1,11 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-08-09T00:00:00Z",
+  "updated_at": "2026-12-22T12:51:34Z",
   "plans": [
     {
       "label": "AGL - Solar Savers - QLD - Energex - 2026-07-01",
-      "file": "AGL-SolarSavers-QLD-Energex-20260701.json",
+      "file": "QLD/AGL-SolarSavers-QLD-Energex-20260701.json",
       "provider": "AGL",
       "plan": "Solar Savers",
       "state": "QLD",
@@ -15,7 +15,7 @@
     },
     {
       "label": "AGL - Night Saver EV - QLD - Energex - 2026-07-01",
-      "file": "AGL-NightSaverEV-QLD-Energex-20260701.json",
+      "file": "QLD/AGL-NightSaverEV-QLD-Energex-20260701.json",
       "provider": "AGL",
       "plan": "Night Saver EV",
       "state": "QLD",
@@ -25,7 +25,7 @@
     },
     {
       "label": "AGL - Smart Saver - QLD - Energex - 2026-07-01",
-      "file": "AGL-SmartSaver-QLD-Energex-20260701.json",
+      "file": "QLD/AGL-SmartSaver-QLD-Energex-20260701.json",
       "provider": "AGL",
       "plan": "Smart Saver",
       "state": "QLD",
@@ -35,7 +35,7 @@
     },
     {
       "label": "AGL - Battery Rewards - QLD - Energex - 2026-07-01",
-      "file": "AGL-BatteryRewards-QLD-Energex-20260701.json",
+      "file": "QLD/AGL-BatteryRewards-QLD-Energex-20260701.json",
       "provider": "AGL",
       "plan": "Battery Rewards",
       "state": "QLD",
@@ -45,7 +45,7 @@
     },
     {
       "label": "AGL - Battery Rewards - NSW - Endeavour - 2026-07-01",
-      "file": "AGL-BatteryRewards-NSW-Endeavour-20260701.json",
+      "file": "NSW/AGL-BatteryRewards-NSW-Endeavour-20260701.json",
       "provider": "AGL",
       "plan": "Battery Rewards",
       "state": "NSW",
@@ -55,7 +55,7 @@
     },
     {
       "label": "Covau - Basics TOU - NSW - Essential Energy - 2026-07-01",
-      "file": "Covau-BasicsTOU-NSW-EssentialEnergy-20260701.json",
+      "file": "NSW/Covau-BasicsTOU-NSW-EssentialEnergy-20260701.json",
       "provider": "Covau",
       "plan": "Basics Residential TOU",
       "state": "NSW",
@@ -65,7 +65,7 @@
     },
     {
       "label": "Covau - SolarMax TOU - NSW - Essential Energy - 2026-07-01",
-      "file": "Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json",
+      "file": "NSW/Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json",
       "provider": "Covau",
       "plan": "SolarMax Residential TOU",
       "state": "NSW",
@@ -75,7 +75,7 @@
     },
     {
       "label": "Covau - SolarMax TOU - NSW - Endeavour - 2026-07-01",
-      "file": "Covau-SolarMaxTOU-NSW-Endeavour-20260701.json",
+      "file": "NSW/Covau-SolarMaxTOU-NSW-Endeavour-20260701.json",
       "provider": "Covau",
       "plan": "SolarMax Residential TOU",
       "state": "NSW",
@@ -85,7 +85,7 @@
     },
     {
       "label": "Covau - Solar Sharer TOU - NSW - Ausgrid - 2026-09-01",
-      "file": "Covau-SolarSharerTOU-NSW-Ausgrid-20260901.json",
+      "file": "NSW/Covau-SolarSharerTOU-NSW-Ausgrid-20260901.json",
       "provider": "Covau",
       "plan": "Solar Sharer TOU",
       "state": "NSW",
@@ -95,7 +95,7 @@
     },
     {
       "label": "Covau - Solar Sharer TOU - NSW - Essential Energy - 2026-07-01",
-      "file": "Covau-SolarSharerTOU-NSW-EssentialEnergy-20260701.json",
+      "file": "NSW/Covau-SolarSharerTOU-NSW-EssentialEnergy-20260701.json",
       "provider": "Covau",
       "plan": "Solar Sharer Residential TOU",
       "state": "NSW",
@@ -105,7 +105,7 @@
     },
     {
       "label": "Covau - Basics - QLD - Energex - 2026-07-01",
-      "file": "Covau-Basics-QLD-Energex-20260701.json",
+      "file": "QLD/Covau-Basics-QLD-Energex-20260701.json",
       "provider": "Covau",
       "plan": "Basics",
       "state": "QLD",
@@ -115,7 +115,7 @@
     },
     {
       "label": "Covau - Solar Sharer TOU - QLD - Energex - 2026-07-01",
-      "file": "Covau-SolarSharerTOU-QLD-Energex-20260701.json",
+      "file": "QLD/Covau-SolarSharerTOU-QLD-Energex-20260701.json",
       "provider": "Covau",
       "plan": "Solar Sharer TOU",
       "state": "QLD",
@@ -125,7 +125,7 @@
     },
     {
       "label": "GloBird - FOUR4FREE - QLD - Energex - 2026-07-23",
-      "file": "GloBird-FOUR4FREE-QLD-Energex-20260723.json",
+      "file": "QLD/GloBird-FOUR4FREE-QLD-Energex-20260723.json",
       "provider": "GloBird",
       "plan": "FOUR4FREE",
       "state": "QLD",
@@ -135,7 +135,7 @@
     },
     {
       "label": "GloBird - FOUR4FREE - NSW - Essential Energy - 2026-07-01",
-      "file": "GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
+      "file": "NSW/GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
       "provider": "GloBird",
       "plan": "FOUR4FREE",
       "state": "NSW",
@@ -145,7 +145,7 @@
     },
     {
       "label": "GloBird - SOLARPLUS Flexible - QLD - Energex - 2026-07-23",
-      "file": "GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
+      "file": "QLD/GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
       "provider": "GloBird",
       "plan": "SOLARPLUS Flexible",
       "state": "QLD",
@@ -155,7 +155,7 @@
     },
     {
       "label": "Ovo - Basic EV Plan - NSW - Endeavour - 2026-07-01",
-      "file": "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json",
+      "file": "NSW/Ovo-BasicEVPlan-NSW-Endeavour-20260701.json",
       "provider": "Ovo",
       "plan": "Basic EV Plan",
       "state": "NSW",
@@ -165,7 +165,7 @@
     },
     {
       "label": "Solstice Energy - Solstice Circle - TAS - TasNetworks - 2026-10-03",
-      "file": "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json",
+      "file": "TAS/SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json",
       "provider": "Solstice Energy",
       "plan": "Solstice Circl",
       "state": "TAS",
