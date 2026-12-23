@@ -6,7 +6,7 @@ Always reads the catalogue EM loads (tariffs/index.json and its plan files) and 
   <out>/site/                    plan browser: the static page in site/, plus
     data/library.json            states, networks, counts, build time
     data/<STATE>.json            each plan: EM file + notes
-    data/postcodes.json          postcode -> EM networks (from UTA's postcode table; with --uta-repo)
+    data/postcodes.json          postcode -> EM networks (this repo's postcodes.json, else UTA's table)
     data/unsupported.json        UTA plans that could not be converted, and why (with --convert)
 
 With --convert it also converts every residential, no-controlled-load UTA plan (uta_to_em.convert) into
@@ -250,8 +250,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--em-tariffs", default=str(HERE.parent / "tariffs"),
                     help="EM's catalogue folder (index.json + plan files); default this repo's tariffs/")
-    ap.add_argument("--uta-repo", "--eta-repo", help="Utility Tariff Assistant checkout: its postcode table for the Postcode box, "
-                                       "and its plans with --convert")
+    ap.add_argument("--postcodes", default=str(HERE.parent / "postcodes.json"),
+                    help="the postcode table for the Postcode box; default this repo's postcodes.json")
+    ap.add_argument("--uta-repo", "--eta-repo", help="Utility Tariff Assistant checkout: plan details for imported plans, "
+                                       "its plans with --convert, and its postcode table if postcodes.json is missing")
     ap.add_argument("--convert", action="store_true",
                     help="also convert UTA's plans (into <out>/tariffs/ and the browser); needs --uta-repo")
     ap.add_argument("--out", default="_build")
@@ -315,18 +317,19 @@ def main():
         dump(site / "data" / f"{state}.json", {"state": state, "plans": plans})
     dump(site / "data" / "unsupported.json", {"plans": unsupported})
 
-    # Postcode -> EM network names (and Energy Made Easy plan counts), from UTA's postcode table
-    # (facts from the AER's CDR data; distributors EM doesn't have, i.e. WA, are dropped)
+    # Postcode -> EM network names (and Energy Made Easy plan counts): this repo's postcodes.json (the import copies
+    # it from the plan library), else the library checkout's own table. Facts from the AER's CDR data.
+    own = Path(a.postcodes)
     table_path = uta / "plans" / "AU" / "postcodes.json" if uta else None
-    if table_path and table_path.exists():
-        table = json.loads(table_path.read_text(encoding="utf-8"))
-        postcodes = {}
-        for code, found in (table.get("postcodes") or {}).items():
-            mapped = {conv.EM_DNSP[d]: n for d, n in found.items() if d in conv.EM_DNSP}
-            if mapped:
-                postcodes[code] = mapped
+    if own.exists():
+        table = json.loads(own.read_text(encoding="utf-8"))
+    elif table_path and table_path.exists():
+        table = conv.em_postcodes(json.loads(table_path.read_text(encoding="utf-8")))
+    else:
+        table = None
+    if table:
         dump(site / "data" / "postcodes.json", {"updated_at": table.get("updated_at"),
-                                                "source": table.get("source"), "postcodes": postcodes})
+                                                "source": table.get("source"), "postcodes": table["postcodes"]})
     networks: dict[str, set] = {}
     for state, plans in by_state.items():
         for p in plans:
@@ -339,7 +342,7 @@ def main():
         "extra": a.convert,
         "source": {"name": conv.SOURCE["name"], "url": f"https://github.com/{conv.SOURCE['repository']}",
                    "files": library_url(conv)},
-        "postcodes": bool(table_path and table_path.exists()),
+        "postcodes": bool(table),
         "states": {s: len(p) for s, p in sorted(by_state.items())},
         "networks": {n: sorted(s) for n, s in sorted(networks.items())},
         "counts": {

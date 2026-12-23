@@ -339,23 +339,66 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
     return rep
 
 
+POSTCODE = re.compile(r"^\d{4}$")
+
+
+def check_postcodes(path: Path, rep: Report) -> Report:
+    """postcodes.json (the import copies it from the plan library): postcode -> {Energy Manager network: plans
+    Energy Made Easy lists there}. A missing file isn't an error: the catalogue works without it."""
+    name = path.name
+    if not path.exists():
+        return rep
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except ValueError as ex:
+        rep.error(name, f"isn't valid JSON: {ex}")
+        return rep
+    if not isinstance(doc, dict) or doc.get("format") != "energy_manager_postcodes" or doc.get("version") != 1:
+        rep.error(name, 'must have "format": "energy_manager_postcodes" and "version": 1')
+        return rep
+    if not (isinstance(doc.get("updated_at"), str) and doc["updated_at"]):
+        rep.error(name, '"updated_at" is missing')
+    if not (isinstance(doc.get("source"), str) and doc["source"]):
+        rep.error(name, '"source" is missing (the data is the AER\'s: it must be credited)')
+    table = doc.get("postcodes")
+    if not isinstance(table, dict) or not table:
+        rep.error(name, '"postcodes" must be a non-empty object')
+        return rep
+    networks = RULES["distributors"]
+    for code, found in table.items():
+        if not POSTCODE.match(code):
+            rep.error(name, f"{code!r} isn't a 4-digit postcode")
+        if not isinstance(found, dict) or not found:
+            rep.error(name, f"{code}: needs at least one network")
+            continue
+        for network, plans in found.items():
+            if network not in networks or network.startswith("_"):
+                rep.error(name, f"{code}: {network!r} isn't an Energy Manager distributor")
+            if isinstance(plans, bool) or not isinstance(plans, int) or plans < 1:
+                rep.error(name, f"{code}: {network}'s plan count must be a whole number above 0 (is {plans!r})")
+    return rep
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
     ap.add_argument("--uta-repo", "--eta-repo", help="Utility Tariff Assistant checkout, for the AER brand names")
+    ap.add_argument("--postcodes", default=str(REPO / "postcodes.json"), help="the postcode table (checked if present)")
     ap.add_argument("--github", action="store_true", help="also print GitHub Actions annotations")
     ap.add_argument("--summary", help="append a Markdown summary to this file (e.g. $GITHUB_STEP_SUMMARY)")
     a = ap.parse_args()
 
     brands = load_brands(a.uta_repo)
     rep = check_catalogue(Path(a.tariffs), brands)
+    check_postcodes(Path(a.postcodes), rep)
     if brands is None:
         rep.warn("(retailers)", "retailer names weren't checked: pass --uta-repo for the AER brand list")
     for kind, items in (("error", rep.errors), ("warning", rep.warnings)):
         for file, msg in items:
             print(f"{kind.upper():7} {file}: {msg}")
             if a.github:
-                path = f"tariffs/{file}" if file.endswith(".json") and " " not in file else "tariffs/index.json"
+                path = ("postcodes.json" if file == "postcodes.json" else
+                        f"tariffs/{file}" if file.endswith(".json") and " " not in file else "tariffs/index.json")
                 safe = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
                 print(f"::{kind} file={path},title=Plan check::{safe}")
     plans = len(list(Path(a.tariffs).rglob("*.json"))) - 1

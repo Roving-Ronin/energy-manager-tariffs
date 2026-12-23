@@ -60,12 +60,13 @@ jobs:
           DEFAULT_BRANCH: main-v2
           REPO: ${{ github.repository }}
         run: |
-          if [ -z "$(git status --porcelain -- tariffs)" ]; then
+          if [ -z "$(git status --porcelain -- tariffs postcodes.json)" ]; then
             echo "The catalogue is already up to date." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # Only updated_at changed: nothing to send
-          if [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
+          # Only updated_at changed (and not the postcode table): nothing to send
+          if [ -z "$(git status --porcelain -- postcodes.json)" ] && \
+             [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
              ! git status --porcelain -- tariffs | grep -qv ' tariffs/index.json$' && \
              [ "$(git diff -U0 -- tariffs/index.json | grep -c '^[-+] ')" = "2" ]; then
             echo "Only the index's timestamp would change." >> "$GITHUB_STEP_SUMMARY"
@@ -73,7 +74,7 @@ jobs:
           fi
           branch="import/uta"
           git switch -c "$branch"
-          git add -A -- tariffs
+          git add -A -- tariffs postcodes.json
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Plans: import from the Utility Tariff Assistant library"
