@@ -45,6 +45,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.14"
+      - name: Install UTA's pricing engine  # utility-tariff-engine, pinned by the UTA checkout
+        run: if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
       - name: Check the page script  # Node is on the runner image
         run: node --check site/app.js
       - name: Build the plan browser

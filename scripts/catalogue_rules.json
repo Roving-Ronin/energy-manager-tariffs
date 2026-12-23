@@ -1,5 +1,5 @@
 {
-  "_about": "Rules for scripts/check_catalogue.py. allowed_entities and number_ranges mirror Energy Manager (Node-RED flow EnergyManager-Custom 'Validate', and config/integrations/em_helpers.yaml), checked 2026-12-04.",
+  "_about": "Rules for scripts/check_catalogue.py. allowed_entities and number_ranges mirror Energy Manager (Node-RED flow EnergyManager-Custom 'Validate', and config/integrations/em_helpers.yaml), checked 2026-12-04. other_free_excess_tariff added and state-folder paths (upstream, 2026-12-23).",
   "states": [
     "NSW",
     "ACT",
@@ -54,14 +54,14 @@
   "legacy_retailer_names": {
     "_about": "Plans added before retailer names were checked keep their names until they expire (Justin, 2026-12-04). Every other plan must use the AER CDR brand name (e.g. 'GloBird Energy', 'OVO Energy'). Don't add to this list.",
     "files": [
-      "GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
-      "GloBird-FOUR4FREE-QLD-Energex-20260723.json",
-      "GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
-      "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json"
+      "NSW/GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
+      "QLD/GloBird-FOUR4FREE-QLD-Energex-20260723.json",
+      "QLD/GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
+      "NSW/Ovo-BasicEVPlan-NSW-Endeavour-20260701.json"
     ]
   },
   "number_ranges": {
-    "_about": "min, max from em_helpers.yaml",
+    "_about": "min, max from em_helpers.yaml; excess_feed_in is other_export_N_excess_tariff (negative allowed, as upstream validate_tariffs.py)",
     "tariff": [
       0,
       1
@@ -77,6 +77,10 @@
     "daily_charge": [
       0,
       10
+    ],
+    "excess_feed_in": [
+      -1,
+      1
     ]
   },
   "allowed_entities": [
@@ -100,6 +104,7 @@
     "input_number.other_export_2_battery_limit",
     "input_number.other_export_3_battery_limit",
     "input_number.other_free_kwh",
+    "input_number.other_free_excess_tariff",
     "input_number.other_free_1_battery_restrict_under",
     "input_number.electricity_provider_daily_charge",
     "input_datetime.other_peak_1_start",

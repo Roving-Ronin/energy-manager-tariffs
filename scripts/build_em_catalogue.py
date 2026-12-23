@@ -34,7 +34,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent      # scripts/ (uta_to_em.py lives here too)
 SITE_SRC = HERE.parent / "site"             # the plan browser's static page
 # EM loads its plan list and files from here (hard-coded in its Node-RED flow, EnergyManager-Custom tab)
-EM_UPSTREAM_URL = "https://github.com/ha-energymanager/energy-manager-tariffs/blob/main/tariffs/"
+EM_UPSTREAM_URL = "https://github.com/ha-energymanager/energy-manager-tariffs/blob/main-v2/tariffs/"
 MINUTES = 1440
 
 # Issues that don't change what EM does with the plan (see CLAUDE.md, Decisions)
@@ -53,9 +53,8 @@ def friendly(issue: str) -> str:
         return "Weekend times differ; Energy Manager uses the weekday times every day."
     if m := re.match(r"import block tiers on (.*): first-tier rate used", issue):
         return f"{m[1]} has block rates; the first block's rate is used."
-    if m := re.match(r"free window capped at ([\d.]+) kWh; .*\(([\d.]+|None)\)", issue):
-        after = f", then {c(m[2])}" if m[2] != "None" else ""
-        return f"Free import is capped at {m[1]} kWh a day{after}; Energy Manager can't hold the rate after the cap."
+    if m := re.match(r"free window capped at ([\d.]+) kWh with no rate after the cap", issue):
+        return f"Free import is capped at {m[1]} kWh a day; the plan gives no rate after the cap, so 0 is used."
     if m := re.match(r"tiered feed-in: ([\d.]+) for ([\d.]+) kWh a day, then ([\d.]+)", issue):
         return f"Feed-in pays {c(m[1])} for the first {m[2]} kWh a day, then {c(m[3])} (tiered)."
     if issue.startswith("one capped feed-in period split"):
@@ -184,7 +183,8 @@ def dump(path: Path, data, pretty=False):
 def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsupported: list, skipped: Counter):
     """Convert UTA's residential, no-controlled-load plans; write them to <out>/tariffs/ and the browser's list."""
     index_plans = []
-    from check_catalogue import load_brands
+    from check_catalogue import SYDNEY, load_brands
+    today = datetime.now(SYDNEY).date().isoformat()
     brands = load_brands(str(uta))  # converted plans use AER retailer names (CLAUDE.md, Decisions)
     if not brands:
         sys.exit("--convert needs the AER brand list from the UTA checkout (scripts/eme_brands.json)")
@@ -196,6 +196,9 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
         if raw.get("controlled_load"):
             skipped["controlled load"] += 1
             continue
+        if raw.get("effective_to") and raw["effective_to"] < today:  # as import_uta.py: ended plans stay out
+            skipped["ended"] += 1
+            continue
         rel = path.relative_to(uta).as_posix()
         try:
             doc, issues = conv.convert(raw, month, brands)
@@ -206,7 +209,7 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
             continue
         losses = [i for i in issues if not i.startswith(MINOR)]
         notes = [i for i in issues if i.startswith(MINOR)]
-        file = conv.em_filename(doc)
+        file = conv.em_path(doc)
         dump(out / "tariffs" / file, doc, pretty=True)
         index_plans.append({k: doc[k] for k in ("provider", "plan", "state", "dnsp",
                                                 "effective_from", "source_checked")}

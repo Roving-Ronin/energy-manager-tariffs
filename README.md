@@ -6,9 +6,15 @@ Catalogue and tariff file versions are 2. All existing entity keys remain requir
 
 - `input_select.other_export_N_limit_type`: `none`, `fixed`, or `tiered`.
 - `input_number.other_export_N_excess_tariff`: AUD/kWh, including zero.
-- `input_select.other_export_N_limit_reset`: `local_day` or `billing_period_daily_average` (reserved; not supported by the first daily-only implementation).
+- `input_select.other_export_N_limit_reset`: `local_day` or `billing_period_daily_average`.
 
-`input_boolean.other_export_N_limit` is true only for fixed caps. `input_number.other_export_N_kwh` is the fixed cap or primary tier allowance. Tiered allowances count all grid exports during the configured window and reset at local midnight; exhaustion changes the rate, not the physical export limit. Do not publish billing-period definitions until supported end to end. Existing plans migrated without changing rates or limits.
+`input_boolean.other_export_N_limit` is true only for fixed caps. `input_number.other_export_N_kwh` is the fixed cap or primary tier allowance. Tiered allowances count all grid exports during the configured window. `local_day` resets at local midnight; `billing_period_daily_average` allocates the daily allowance multiplied by the number of days in the billing period. Exhaustion changes the rate, not the physical export limit. Existing plans migrated without changing rates or limits.
+
+## Catalogue layout
+
+`tariffs/index.json` is the single catalogue index. Individual plan files are stored in state subfolders, e.g. `tariffs/QLD/AGL-BatteryRewards-QLD-Energex-20260701.json`. The corresponding `file` value is `QLD/AGL-BatteryRewards-QLD-Energex-20260701.json`. Use the plan's uppercase state code (`ACT`, `NSW`, `QLD`, `SA`, `TAS`, `VIC`); do not add flat plan definitions to this branch.
+
+See [Tariff notes](TARIFF_NOTES.md) for plan-specific sources, assumptions and limitations.
 
 ## Plan library
 
@@ -43,7 +49,8 @@ Most plans arrive from the library each week, so check the plan browser first.
 
 Export the plan from Energy Manager 2.2 or later, then open a new issue with the **Plan submission** form and paste the export.
 A workflow builds the plan file and its `index.json` entry, checks it, and opens a pull request (or comments on the
-issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/check-plans.yaml`: Energy
+issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/validate-tariffs.yml`
+(see [scripts/VALIDATION.md](scripts/VALIDATION.md)) and by `.github/workflows/check-plans.yaml`: Energy
 Manager's format and ranges, 24-hour coverage, no leftover template values (`x`, `202x-…`), names and labels that
 match, Energy Manager's network names and the AER's retailer names. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -56,5 +63,6 @@ python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --o
 python3 -m http.server -d _build/site 8000
 ```
 
-`scripts/uta_to_em.py` can also convert the Utility Tariff Assistant's residential plans to Energy Manager's format
-(`--convert`); that isn't switched on yet. The rules are in [CLAUDE.md](CLAUDE.md).
+`--convert` adds a preview of the next import (every plan the library would convert) to the build. Building needs
+the library's pricing engine: `pip install -r ../Utility-Tariff-Assistant/requirements_engine.txt`. The conversion
+rules are in [CLAUDE.md](CLAUDE.md).

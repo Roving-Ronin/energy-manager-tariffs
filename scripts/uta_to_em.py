@@ -179,8 +179,8 @@ def build_import(stream, line, issues):
         if p.tiered:
             s.cap_kwh = daily_cap(p)
             s.after_cap_rate = after_rate(p, stream)
-            issues.append(f"free window capped at {s.cap_kwh:g} kWh; EM has no field for the "
-                          f"after-cap rate ({s.after_cap_rate})")
+            if s.after_cap_rate is None:
+                issues.append(f"free window capped at {s.cap_kwh:g} kWh with no rate after the cap")
         slots.append(s)
     # 'additional' must be a single window: if the lowest rate has more, swap with offpeak
     for s in slots:
@@ -283,6 +283,8 @@ def em_entities(plan, imp, exp):
     b("free_force_import", bool(free))
     b("free_import_limit", bool(free and free.cap_kwh))
     n("free_kwh", free.cap_kwh if free else 0)
+    # v2: the import rate once the free allowance is used (0 when uncapped, as CONTRIBUTING says)
+    n("free_excess_tariff", (free.after_cap_rate or 0) if free and free.cap_kwh else 0)
     n("free_1_battery_restrict_under", FREE_RESTRICT_UNDER if free else 0)
 
     charge_cost = 0.0 if free else cheapest.rate
@@ -365,8 +367,10 @@ def convert(raw, month, brands=None):
     variant = raw.get("plan_id") or ""
     if raw.get("feed_in_option"):
         variant += f" FiT {raw['feed_in_option']}"
-    plan_name = tidy_plan(plan.plan, retailer, plan.retailer, plan.region, plan.dnsp)
-    name = f"{retailer} - {plan_name} - {plan.region} - {dnsp} - {eff}" + (f" ({variant})" if variant else "")
+    # The plan ID goes in the plan part, so retailers' same-name offers stay distinct plans
+    # (upstream's validator: one entry per retailer, plan, state, network and start date; Justin, 2026-12-23)
+    plan_name = tidy_plan(plan.plan, retailer, plan.retailer, plan.region, plan.dnsp) + (f" ({variant})" if variant else "")
+    name = f"{retailer} - {plan_name} - {plan.region} - {dnsp} - {eff}"
     doc = {
         "format": "energy_manager_custom_tariff", "version": 2, "name": name,
         "provider": retailer, "plan": plan_name, "state": plan.region, "dnsp": dnsp,
@@ -394,14 +398,29 @@ def tidy_plan(name: str, retailer: str, uta_retailer: str, state: str, network: 
     return out or name
 
 
+PLAN_ID = re.compile(r" \(([A-Z0-9]*\d[A-Z0-9]*(?: FiT \w+)?)\)$")  # "SolarMax TOU (COV1117612MRE3)"
+
+
+def split_plan(plan: str) -> tuple[str, str]:
+    """A converted plan's name and its plan ID (with feed-in option): ("SolarMax TOU", "COV1117612MRE3").
+    Only a trailing group of capitals and digits counts, so "FOUR4FREE (Flexible Rate)" keeps its brackets."""
+    m = PLAN_ID.search(plan)
+    return (plan[:m.start()], m[1]) if m else (plan, "")
+
+
 def em_filename(doc) -> str:
     """{AER retailer}-{plan}-{plan ID}-{state}-{EM distributor}-{YYYYMMDD}.json (letters and digits per part),
-    as check_catalogue.py expects; the plan ID (and feed-in option) from the label keeps names unique."""
+    as check_catalogue.py expects; the plan ID (and feed-in option) keeps names unique."""
     def clean(s):
         return "".join(ch for ch in s if ch.isalnum())
-    variant = re.search(r"\(([^()]*)\)$", doc["name"])
-    parts = [clean(doc["provider"]), clean(doc["plan"])] + ([clean(variant.group(1))] if variant else [])
+    base, variant = split_plan(doc["plan"])
+    parts = [clean(doc["provider"]), clean(base)] + ([clean(variant)] if variant else [])
     return "-".join([*parts, doc["state"], clean(doc["dnsp"]), doc["effective_from"].replace("-", "")]) + ".json"
+
+
+def em_path(doc) -> str:
+    """The catalogue's relative path: the plan's state folder and em_filename (upstream's layout since 2026-12-23)."""
+    return f"{doc['state']}/{em_filename(doc)}"
 
 
 def main():
@@ -435,8 +454,8 @@ def main():
             doc, issues, status = None, [str(ex)], "unsupported"
         rows.append({"file": os.path.basename(f), "status": status, "issues": " | ".join(issues)})
         if doc and a.out:
-            os.makedirs(a.out, exist_ok=True)
-            json.dump(doc, open(os.path.join(a.out, em_filename(doc)), "w"), indent=2)
+            os.makedirs(os.path.join(a.out, doc["state"]), exist_ok=True)
+            json.dump(doc, open(os.path.join(a.out, em_path(doc)), "w"), indent=2)
     if a.report:
         with open(a.report, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["file", "status", "issues"])

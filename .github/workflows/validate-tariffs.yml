@@ -1,0 +1,21 @@
+name: Validate tariff catalogue
+on:
+  pull_request:
+    branches: [main-v2]
+  push:
+    branches: [main-v2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test validator
+        run: python3 -m unittest discover -s scripts -p 'test_validate_tariffs.py'
+      - name: Check tariff catalogue
+        run: python3 scripts/validate_tariffs.py

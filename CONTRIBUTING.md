@@ -52,7 +52,7 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
 ```json
     {
       "label": "{provider} - {plan} - {state} - {dnsp} - {start_date}",
-      "file": "{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json",
+      "file": "{state}/{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json",
       "provider": "{provider}",
       "plan": "{plan}",
       "state": "{state}",
@@ -65,7 +65,7 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
 Note, follow the format of existing plan details if you are unsure what to add.
 
 ### Step 3: Create a new json file specifically for the electricity plan
-1) Create a new file in `tariffs/` named according to the following pattern:  {provider}-{plan}-{state}-{dnsp}-{start_date_short}.json
+1) Create a new file in `tariffs/{state}/` named according to the following pattern: `{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json`. Use one uppercase state folder (`ACT`, `NSW`, `QLD`, `SA`, `TAS`, or `VIC`) matching the plan\u0027s `state` field. The index `file` value is the relative path from `tariffs/`, including the state folder, with no leading slash. Do not add flat plan files.
 2) Paste the content from Step 1 above, making sure that it matches the below format exactly: (replace all placeholders with real values; remove any export-only metadata).
 ```json
 {
@@ -99,6 +99,7 @@ Note, follow the format of existing plan details if you are unsure what to add.
     "input_number.other_export_2_battery_limit": x,
     "input_number.other_export_3_battery_limit": x,
     "input_number.other_free_kwh": x,
+    "input_number.other_free_excess_tariff": 0,
     "input_number.other_free_1_battery_restrict_under": x,
     "input_number.electricity_provider_daily_charge": x,
     "input_datetime.other_peak_1_start": "xx:xx:xx",
@@ -179,6 +180,10 @@ Note, follow the format of existing plan details if you are unsure what to add.
 }
 ```
 
+### Free import allowances
+
+When `input_boolean.other_free_import_limit` is `true`, set `input_number.other_free_kwh` to the daily free import allowance and `input_number.other_free_excess_tariff` to the published import rate for usage beyond that allowance during the free import window. Every v2 tariff file must include `input_number.other_free_excess_tariff` as a JSON number in AUD/kWh from 0 to 1 inclusive. For capped plans, zero is valid only when excess usage is genuinely free. Do not use the normal off-peak rate unless the retailer specifies it as the excess rate. If the allowance is disabled, set the excess rate to 0; it is ignored.
+
 ### Export restrictions (new in v2)
 
 All three export periods require the following fields, even when a period is disabled. Replace `N` with 1, 2 or 3.
@@ -220,7 +225,7 @@ Daily allowances reset at local midnight. For the monthly-average method, the co
 - Use numbers for numeric entities (AUD/kWh for energy rates, AUD/day for supply charge, kWh for allowances), JSON booleans for switches, and strings for selectors and times (`HH:MM:SS`).
 - Retain every required entity key, including disabled periods. Do not add unrecognised entity keys.
 - Ensure enabled import and export periods each cover the full day without overlaps. Run Energy Manager's tariff validator before exporting.
-- Ensure the catalogue entry's filename, label and metadata agree with the plan file. Use unique filenames and labels.
+- Ensure the catalogue entry's filename, label and metadata agree with the plan file. Use unique relative file paths and labels.
 - Validate both files as JSON and submit a pull request targeting `main-v2`.
 
 The plan will be reviewed before acceptance.

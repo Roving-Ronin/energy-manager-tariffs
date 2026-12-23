@@ -1,7 +1,7 @@
 """uta_to_em.tidy_plan: the plan part of a label without what the rest of the label already says."""
 import pytest
 
-from uta_to_em import em_filename, tidy_plan
+from uta_to_em import em_filename, em_path, split_plan, tidy_plan
 
 
 @pytest.mark.parametrize("plan, retailer, uta_retailer, state, network, expect", [
@@ -24,10 +24,21 @@ def test_tidy_plan(plan, retailer, uta_retailer, state, network, expect):
 
 
 def test_file_name_carries_the_plan_id():
-    doc = {"provider": "CovaU", "plan": "SolarMax TOU", "state": "NSW", "dnsp": "Essential Energy",
+    doc = {"provider": "CovaU", "plan": "SolarMax TOU (COV1117612MRE3)", "state": "NSW", "dnsp": "Essential Energy",
            "effective_from": "2026-07-01",
-           "name": "CovaU - SolarMax TOU - NSW - Essential Energy - 2026-07-01 (COV1117612MRE3)"}
+           "name": "CovaU - SolarMax TOU (COV1117612MRE3) - NSW - Essential Energy - 2026-07-01"}
     assert em_filename(doc) == "CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json"
+    assert em_path(doc) == "NSW/" + em_filename(doc)  # the state folder (upstream's layout)
+
+
+@pytest.mark.parametrize(("plan", "expect"), [
+    ("SolarMax TOU (COV1117612MRE3)", ("SolarMax TOU", "COV1117612MRE3")),
+    ("FOUR4FREE (Flexible Rate) (GLO1221662MRE1)", ("FOUR4FREE (Flexible Rate)", "GLO1221662MRE1")),
+    ("Flexi (LU2745626MS FiT B)", ("Flexi", "LU2745626MS FiT B")),
+    ("FOUR4FREE (Flexible Rate)", ("FOUR4FREE (Flexible Rate)", "")),   # a name's own brackets aren't a plan ID
+])
+def test_split_plan(plan, expect):
+    assert split_plan(plan) == expect
 
 
 def test_engine_found_whatever_the_integration_is_called(tmp_path):

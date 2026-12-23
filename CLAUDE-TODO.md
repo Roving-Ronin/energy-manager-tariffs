@@ -28,6 +28,11 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   browser and import report) and `engine_root()` (any `custom_components/*/engine`), so UTA's planned rename to
   Roving-Ronin/Utility-Tariff-Assistant needs one edit. Checked against a copy with the integration folder renamed.
   Removed committed `__pycache__`, added `.gitignore`. 40 tests.
+- 2026-12-23: branch `sync-upstream`: upstream's `main-v2` merged in (state folders, `other_free_excess_tariff`,
+  his `validate_tariffs.py`, 13 Energex plans). Tooling writes and checks `tariffs/<STATE>/`; the free window's
+  after-cap rate is converted; plan ID moved into the plan name (605 same-name offers). Catalogue **2,376**: 2,356
+  from UTA + 20 hand-made (ACT 105, NSW 866, QLD 244, SA 204, TAS 21, VIC 936 files). Both validators: 0 errors.
+  CovaU Solar Max matches. 71 tests.
 - 2026-12-18: branch `uta-names` (after `uta-pr-checks`): this repo's ETA names are UTA (`uta_to_em.py`,
   `import_uta.py`, `import-uta.yaml`, `--uta-repo` with `--eta-repo` kept, site fields `uta_*`); index marker
   `"source": "uta"` (2,366 entries migrated; `"eta"` still recognised). Removed a committed `_build/site`.
@@ -62,8 +67,8 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Does the export cap stop solar exports too, or only battery exports?** The battery-export-window rule assumes
   it costs little either way because those windows are evenings. If it stops solar too, midday capped windows
   that still pay after the cap must stay uncapped (current rule already does that).
-- **Free-period cap (`other_free_kwh` + `other_free_import_limit`):** after the cap, which rate does EM assume, and
-  does it stop force-importing? UTA plans give the after-cap rate (e.g. GloBird FOUR4FREE $0.22); EM has no field.
+- **Free-period cap:** does EM stop force-importing once `other_free_kwh` is used? (The rate after it is
+  `other_free_excess_tariff` since 2026-12-23.)
 - **Is `export_N_kwh` ignored when `export_N_limit` is off?** The converter writes 0 there to be safe.
 - **Weekend and seasonal plans:** would EM take more than one file per plan (e.g. "…- Summer", "…- Winter"), or a
   weekday/weekend split in a future format version?
@@ -73,6 +78,12 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   apply its own thresholds so these should be set more permissively?
 
 ## Planned
+- **Compare the developer's 13 Energex plans (2026-12-23) with UTA's**: 9 have a UTA version (Alinta HomeDeal
+  Choice ×2, EnergyAustralia Solar Max ×2, OVO The One Plan, The Free 4 Plan ×2 "estimated overage", Nectr Battery
+  Evening Export, Powershop Solar Sharer), so both are listed. Add the matches to `handmade_plans.json` (replace or
+  keep) as was done for the 17; UTA may have the real overage rates he estimated.
+- **UTA data: a few plans are in the library twice** (an older file name without the plan ID and a newer one with
+  it, e.g. Red Energy Living Energy Saver RED552169MRE20). Both ended, so nothing is imported twice; clean up in UTA.
 - **Upstream PR** to ha-energymanager/energy-manager-tariffs (Justin to approve when): from the fork's `main` once
   stage 1 is merged and checked on https://roving-ronin.github.io/energy-manager-tariffs/. The PR adds `scripts/`,
   `site/`, the workflow, `CLAUDE*.md` and a README section; `tariffs/` unchanged. The description should say what
