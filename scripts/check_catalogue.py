@@ -316,6 +316,13 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
                 rep.error(where, '"excluded_postcodes" must be a non-empty list of 4-digit postcodes ("2580")')
             elif codes != sorted(set(codes)):
                 rep.error(where, '"excluded_postcodes" must be sorted, each postcode once')
+        # Optional: what Energy Manager can't hold exactly in this plan (it's converted, simplified, and flagged)
+        if "limitations" in entry:
+            limits, known = entry["limitations"], RULES["limitations"]["values"]
+            if not (isinstance(limits, list) and limits and all(isinstance(x, str) and x in known for x in limits)):
+                rep.error(where, f'"limitations" must be a non-empty list of {", ".join(known)}')
+            elif limits != sorted(set(limits), key=known.index):
+                rep.error(where, f'"limitations" must list each once, in the order {", ".join(known)}')
         # Optional: the plan library's plan types (Single Rate or Time of Use, Demand, EV Plan), for the Plan Type filter
         if "plan_types" in entry:
             types, known = entry["plan_types"], RULES["plan_types"]["values"]

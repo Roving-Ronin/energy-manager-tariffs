@@ -537,7 +537,7 @@ function controlSettings(e, imp, exp) {
   for (const s of exp) {
     const per = s.monthly ? "a day on average over the billing period" : "a day";
     if (s.limit === "tiered") items.push(`${s.label} (${windowText(s.windows[0])}): ${cents(s.rate)} for the first ${s.allowance} kWh ${per}, ` +
-      `then ${cents(s.excess)}; exports go on after the allowance.`);
+      (s.excess ? `then ${cents(s.excess)}; exports go on after the allowance.` : "then nothing; exports go on after the allowance, unpaid."));
     if (s.battery) items.push(`${s.label} (${windowText(s.windows[0])}, ${cents(s.rate)}): export from the battery down to ${s.floor}%` +
       (s.limit === "fixed" && s.cap ? `, stopping after ${s.cap} kWh` : "") + ".");
     else if (s.limit === "fixed" && s.cap) items.push(`${s.label} (${windowText(s.windows[0])}): exports stop after ${s.cap} kWh ${per} (nothing is paid after that).`);
@@ -600,7 +600,7 @@ async function renderPlan(state, file, params) {
     h("td", {}, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
     h("td", { class: "num" }, cents(s.rate)),
     h("td", {}, windowText(s.windows[0])),
-    h("td", {}, s.limit === "tiered" ? `${s.allowance} kWh, then ${cents(s.excess)}`
+    h("td", {}, s.limit === "tiered" ? `${s.allowance} kWh, then ${s.excess ? cents(s.excess) : "unpaid"}`
       : s.limit === "fixed" && s.cap ? `${s.cap} kWh, then stops` : "–"),
     h("td", {}, s.battery ? `Yes, down to ${s.floor}%` : "No")));
 

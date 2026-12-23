@@ -38,7 +38,7 @@ EM_UPSTREAM_URL = "https://github.com/ha-energymanager/energy-manager-tariffs/bl
 MINUTES = 1440
 
 # Issues that don't change what EM does with the plan (see CLAUDE.md, Decisions)
-MINOR = ("flat import", "demand charges dropped", "feed-in capped at", "tiered feed-in")
+MINOR = ("flat import", "demand charges dropped", "tiered feed-in")
 
 
 def c(rate) -> str:
@@ -55,16 +55,15 @@ def friendly(issue: str) -> str:
         return f"{m[1]} has block rates; the first block's rate is used."
     if m := re.match(r"free window capped at ([\d.]+) kWh with no rate after the cap", issue):
         return f"Free import is capped at {m[1]} kWh a day; the plan gives no rate after the cap, so 0 is used."
-    if m := re.match(r"tiered feed-in: ([\d.]+) for ([\d.]+) kWh a day, then ([\d.]+)", issue):
-        return f"Feed-in pays {c(m[1])} for the first {m[2]} kWh a day, then {c(m[3])} (tiered)."
+    if m := re.match(r"tiered feed-in: ([\d.]+) for ([\d.]+) kWh a day, then (-?[\d.]+)", issue):
+        after = "nothing (exports go on, unpaid)" if float(m[3]) == 0 else c(m[3])
+        return f"Feed-in pays {c(m[1])} for the first {m[2]} kWh a day, then {after} (tiered)."
     if issue.startswith("one capped feed-in period split"):
         return "The feed-in cap applies to each of the two feed-in windows separately."
     if issue.startswith("flat import"):
         return "Single rate: entered as all-day shoulder"
     if issue.startswith("demand charges"):
         return "demand charges aren't included"
-    if m := re.match(r"feed-in capped at ([\d.]+) kWh/day", issue):
-        return f"feed-in isn't paid after {m[1]} kWh a day, so Energy Manager stops exporting there"
     return issue
 
 

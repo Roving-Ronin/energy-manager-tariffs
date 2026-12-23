@@ -207,5 +207,16 @@
       "Single Rate",
       "Time of Use"
     ]
+  },
+  "limitations": {
+    "_about": "Index limitations: what Energy Manager can't hold exactly (uta_to_em.LIMITATIONS), in this order (Justin, 2026-12-23).",
+    "values": [
+      "weekend_rates",
+      "seasonal_rates",
+      "block_tiers",
+      "demand_charge",
+      "shared_feed_in_cap",
+      "free_cap_rate_unknown"
+    ]
   }
 }

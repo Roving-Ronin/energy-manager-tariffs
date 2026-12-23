@@ -50,3 +50,11 @@ def test_engine_found_whatever_the_integration_is_called(tmp_path):
     engine.mkdir(parents=True)
     (engine / "__init__.py").write_text("")
     assert engine_root(tmp_path) == str(engine.parent)
+
+
+def test_limitations_from_the_converter_notes():
+    from uta_to_em import limitations
+    issues = ["weekends differ: weekday schedule used", "import block tiers on Peak: first-tier rate used",
+              "tiered feed-in: 0.05 for 10 kWh a day, then 0"]
+    assert limitations({"demand": [{"rate": 0.1}]}, issues) == ["weekend_rates", "block_tiers", "demand_charge"]
+    assert limitations({}, ["flat import: mapped to an all-day shoulder period"]) == []

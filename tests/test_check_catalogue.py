@@ -203,3 +203,19 @@ def test_plan_types_in_the_index(tariffs, value, expect):
     write(tariffs / "index.json", index)
     found = [e for e in errors(tariffs) if "plan_types" in e]
     assert (expect in found[0]) if expect else not found, found
+
+
+@pytest.mark.parametrize("value, expect", [
+    (["weekend_rates", "demand_charge"], None),
+    ([], "non-empty list"),
+    (["weekends"], "non-empty list"),
+    (["demand_charge", "weekend_rates"], "in the order"),
+    (["demand_charge", "demand_charge"], "in the order"),
+])
+def test_limitations_in_the_index(tariffs, value, expect):
+    """Optional index field: what Energy Manager can't hold exactly (weekend or seasonal rates, block tiers...)."""
+    index = read(tariffs / "index.json")
+    index["plans"][0]["limitations"] = value
+    write(tariffs / "index.json", index)
+    found = [e for e in errors(tariffs) if "limitations" in e]
+    assert (expect in found[0]) if expect else not found, found

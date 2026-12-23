@@ -5,7 +5,8 @@ Converts UTA's residential, no-controlled-load plans with uta_to_em.py and rewri
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
 
 - Plans UTA has ended (effective_to before today) are left out.
-- Index entries of converted plans carry "plan_types" (the library's: Single Rate or Time of Use, Demand, EV Plan) and
+- Index entries of converted plans carry "limitations" (what Energy Manager can't hold exactly: uta_to_em.LIMITATIONS),
+  "plan_types" (the library's: Single Rate or Time of Use, Demand, EV Plan) and
   "excluded_postcodes" (postcodes on the plan's network where Energy Made
   Easy says it isn't sold), when there are any: for Energy Manager's postcode filter and the browser's Postcode box.
 - postcodes.json (repo root): the library's postcode table with Energy Manager's network names, rewritten when its
@@ -105,7 +106,7 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
             left_out["ended"] += 1
             continue
         try:
-            doc, _ = conv.convert(raw, month, brands)
+            doc, issues = conv.convert(raw, month, brands)
         except conv.Unsupported as ex:
             unsupported[str(ex).split(":")[0][:60]] += 1
             continue
@@ -116,6 +117,7 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
         # Postcodes on its network where Energy Made Easy says it isn't sold (index field, not in the plan file)
         doc["_excluded"] = excluded_postcodes(raw)
         doc["_types"] = types_of(raw)
+        doc["_limits"] = conv.limitations(raw, issues)
         docs.append(doc)
     return docs, left_out, unsupported
 
@@ -179,11 +181,13 @@ def main() -> int:
         d.pop("_overrides")
         excluded = d.pop("_excluded")
         types = d.pop("_types")
+        limits = d.pop("_limits")
         files[file] = d
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
                             "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)}
                            | ({"plan_types": types} if types else {})
+                           | ({"limitations": limits} if limits else {})
                            | ({"excluded_postcodes": excluded} if excluded else {}))
 
     old_files = {e["file"] for e in own}

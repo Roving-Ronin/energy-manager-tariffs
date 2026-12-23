@@ -245,14 +245,9 @@ def build_export(stream, line, issues):
     for s in slots:
         if not s.cap_kwh:
             continue
-        if s.after_cap_rate is not None and s.after_cap_rate > 0:
-            note = f"tiered feed-in: {s.rate} for {s.cap_kwh:g} kWh a day, then {s.after_cap_rate}"
-            if note not in issues:
-                issues.append(note)
-        else:
-            issues_note = f"feed-in capped at {s.cap_kwh:g} kWh/day, nothing paid after: EM cap on"
-            if issues_note not in issues:
-                issues.append(issues_note)
+        note = f"tiered feed-in: {s.rate} for {s.cap_kwh:g} kWh a day, then {s.after_cap_rate or 0}"
+        if note not in issues:
+            issues.append(note)
     # highest-paying first, so export_1 is the premium window (matches hand-made plans)
     slots.sort(key=lambda s: -s.rate)
     return slots
@@ -314,10 +309,11 @@ def em_entities(plan, imp, exp):
             # Battery export only where the slot pays at least BATTERY_EXPORT_MIN_RATE and more than charging
             # costs after round-trip losses and wear (em_rules.json); otherwise the slot exports solar only.
             batt = s.rate >= max(BATTERY_EXPORT_MIN_RATE, charge_cost / ROUND_TRIP + WEAR_COST)
-            # v2 limit types: fixed = EM stops exporting at export_N_kwh (nothing paid after the cap);
-            # tiered = the rate changes to export_N_excess_tariff after export_N_kwh and exports go on.
+            # v2: every capped slot is tiered: the rate changes to export_N_excess_tariff after export_N_kwh and
+            # exports go on, 0 when nothing is paid after it (a retailer stops paying, it doesn't stop exports;
+            # Justin, 2026-12-23, as the EM developer suggested). fixed (EM stops exporting) isn't used.
             after = s.after_cap_rate or 0
-            kind = "none" if not s.cap_kwh else ("tiered" if after > 0 else "fixed")
+            kind = "tiered" if s.cap_kwh else "none"
             n(f"export_{i}_tariff", round(s.rate, 5))
             n(f"export_{i}_kwh", s.cap_kwh if kind != "none" else 0)
             b(f"export_{i}_limit", kind == "fixed")
@@ -418,6 +414,24 @@ def tidy_plan(name: str, retailer: str, uta_retailer: str, state: str, network: 
     out = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", out))   # "(Two Rate )"
     out = re.sub(r"\s+", " ", out).strip(" -–")
     return out or name
+
+
+# What Energy Manager can't hold exactly, as index.json's "limitations" (Justin, 2026-12-23, as the EM developer
+# suggested): the plan is still converted, simplified, and flagged so EM can warn or filter. In this order.
+LIMITATIONS = {
+    "weekend_rates": "weekends differ",                  # EM has one schedule for every day: the weekday's is used
+    "seasonal_rates": "seasonal windows",                # one season's times are used all year
+    "block_tiers": "import block tiers",                 # the first block's rate is used
+    "demand_charge": None,                               # from the plan itself: EM has no demand charge
+    "shared_feed_in_cap": "one capped feed-in period split",  # each EM slot gets the whole allowance
+    "free_cap_rate_unknown": "free window capped at",    # the plan gives no rate after the free allowance
+}
+
+
+def limitations(raw: dict, issues: list[str]) -> list[str]:
+    """The LIMITATIONS keys that apply to a converted plan, from convert()'s notes and the plan's demand charges."""
+    return [key for key, note in LIMITATIONS.items()
+            if (bool(raw.get("demand")) if note is None else any(i.startswith(note) for i in issues))]
 
 
 PLAN_ID = re.compile(r" \(([A-Z0-9]*\d[A-Z0-9]*(?: FiT \w+)?)\)$")  # "SolarMax TOU (COV1117612MRE3)"

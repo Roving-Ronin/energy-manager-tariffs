@@ -33,6 +33,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   after-cap rate is converted; plan ID moved into the plan name (605 same-name offers). Catalogue **2,376**: 2,356
   from UTA + 20 hand-made (ACT 105, NSW 866, QLD 244, SA 204, TAS 21, VIC 936 files). Both validators: 0 errors.
   CovaU Solar Max matches. 71 tests.
+- 2026-12-23: branch `limitations` (the EM developer's suggestions): unpaid-after-allowance feed-ins are `tiered`
+  with excess 0 (12 plans; 1 hand-made `fixed` left), and 943 plans carry `limitations` in the index. 84 tests.
+  Still open from his list: allowances shared across periods (none in today's catalogue; EM has no field for one).
 - 2026-12-23: branch `import-direct`: the import publishes to `main-v2` when the import's checks, `validate_tariffs.py`
   and the tests pass; a failed check goes to the `import/uta` review PR and fails the run. Rehearsed locally: nothing
   new, a week's changes, a failing validator, an import check error. `pytest.ini` keeps pytest out of `uta/`.
