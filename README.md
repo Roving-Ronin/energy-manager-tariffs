@@ -60,7 +60,7 @@ Energy Manager's names) and how many plans Energy Made Easy lists there, from th
 The weekly import copies it from the [Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant)
 library, so anything that needs postcodes, Energy Manager included, can read it from this repository. A converted plan's
 `index.json` entry also lists the postcodes on its network where it isn't sold (`excluded_postcodes`), which the
-Postcode box and Energy Manager's postcode setting use to hide it.
+Postcode box and Energy Manager's postcode setting (`input_text.postcode`) use to hide it.
 
 ```bash
 python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --out _build

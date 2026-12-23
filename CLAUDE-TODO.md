@@ -112,7 +112,7 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Hand-made CovaU SolarMax: `export_2_battery_limit` is 0**, the converter writes 100 (export 2 has battery export
   off, so the floor has no effect). Matches the rule; noted so the comparison isn't surprising.
 - **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
-- **EM's postcode input (developer, 2026-12-23):** he's adding an input to type a postcode. The index's
+- **EM's postcode input (developer, 2026-12-23):** he's adding `input_text.postcode` (4 digits, `^\d{4}$`). The index's
   `excluded_postcodes` is ready (557 plans). Still his call: suggesting the postcode from `zone.home` (ABS
   boundaries, CC BY 4.0) and the distributor from `postcodes.json`.
 - **Plan browser: download** works on GitHub Pages; the claude.ai preview blocks downloads, so it can't be tested

@@ -97,7 +97,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 4. A converted plan whose label or file name is already taken by a hand-made plan is left out.
 5. Each converted plan's index entry gets `excluded_postcodes` (sorted, unique 4-digit strings, from the UTA plan's
    own list; left out when empty): postcodes on its network where Energy Made Easy says it isn't sold. Not in the
-   plan file. Energy Manager's postcode input (developer, 2026-12-23) hides the plan there.
+   plan file. Energy Manager's postcode input `input_text.postcode` (developer, 2026-12-23) hides the plan there.
 6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
    workflow sends it with the plans.
 7. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
@@ -151,7 +151,8 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   NSW and Evoenergy in the ACT), and hides plans whose `excluded_postcodes` include it. The plan page says whether
   the plan is sold at the postcode. The last postcode typed is kept in the viewer's `localStorage`.
 - **Postcodes in EM.** EM's list filters by `input_select.electricity_distributor`; the developer is adding a
-  postcode input (2026-12-23) that hides plans whose index entry's `excluded_postcodes` include it (557 converted
+  postcode input, `input_text.postcode` (4 digits, pattern `^\d{4}$`; 2026-12-23), that hides plans whose index
+  entry's `excluded_postcodes` include it (557 converted
   plans have one; at 2580, 124 aren't sold there). Hand-made plans have none, so they show everywhere on their
   network. EM's `Validate` and upstream's validator ignore the extra key. The browser reads the same index lists
   (UTA's only as a fallback), so both hide the same plans. `postcodes.json` is there too if EM wants to suggest the
