@@ -37,7 +37,9 @@ plan's label in *Available Electricity Plan*, then press *Import Selected Electr
 
 Most plans are converted each week from the [Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant)
 library, which imports retailers' published plans from Energy Made Easy (the AER's CDR data):
-`.github/workflows/import-uta.yaml` runs `scripts/import_uta.py` and opens a pull request with what changed. Residential
+`.github/workflows/import-uta.yaml` runs `scripts/import_uta.py`, checks the result (Energy Manager's rules, the
+catalogue validator and the tests) and, when every check passes, publishes it straight to the catalogue. If a check
+fails, nothing is published: the changes go to a pull request for review instead. Residential
 plans without a controlled load are included, with battery settings worked out from each plan's rates; plans that
 have ended drop out. The settings the conversion uses (the feed-in rate needed before the battery exports, the
 margin for grid charging, battery floors) are in [`scripts/em_rules.json`](scripts/em_rules.json): change a value

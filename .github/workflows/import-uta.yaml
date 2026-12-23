@@ -1,11 +1,19 @@
 name: Import UTA plans
 
-# Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/ and tariffs/index.json) with
-# scripts/import_uta.py, and opens (or updates) the pull request "import/uta" with its report: plans added,
-# updated and removed, hand-made plans replaced, plans per network. Nothing is written unless the whole catalogue
-# passes scripts/check_catalogue.py. Weekly, after UTA's own state imports (Saturday and Sunday nights), and by hand.
+# Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/, tariffs/index.json and
+# postcodes.json) with scripts/import_uta.py, weekly after UTA's own state imports, and by hand. No one has to
+# approve anything (Justin, 2026-12-23):
+#   - every check passes (check_catalogue.py inside the import, upstream's validate_tariffs.py, the tests): the
+#     result is committed straight to main-v2, and the Plan browser (which publishes it), Plan checks and Validate
+#     tariff catalogue are started there (a push by a workflow starts no workflows by itself);
+#   - a check fails: nothing goes to main-v2; the result goes to the pull request "import/uta" for review, with
+#     the failing check named, and the run fails (GitHub emails the repository's owner).
+# A run that would remove over 20% of the catalogue's plans is refused outright (import_uta.py MAX_DROP).
+# A repository variable IMPORT_MODE = "pr" keeps the review pull request every week (for a repository whose
+# maintainer wants to review each import).
 #
-# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests".
+# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests" (for the
+# review pull request).
 
 on:
   schedule:
@@ -22,12 +30,12 @@ jobs:
   import:
     runs-on: ubuntu-latest
     permissions:
-      contents: write        # push the import branch
-      pull-requests: write   # open or update its PR
-      actions: write         # start the Plan checks and Tests for the PR
+      contents: write        # push to main-v2, or the review branch
+      pull-requests: write   # open, update or close the review PR
+      actions: write         # start the Plan browser and checks after a push
     steps:
       - name: Check out the default branch
-        # zizmor: ignore[artipacked] this job pushes the import branch, so it keeps the token
+        # zizmor: ignore[artipacked] this job pushes to main-v2 or the review branch, so it keeps the token
         uses: actions/checkout@v7
         with:
           ref: main-v2  # the v2 catalogue (Energy Manager 2.2+); main stays v1 for 2.1.x
@@ -48,30 +56,78 @@ jobs:
         with:
           python-version: "3.14"
 
-      - name: Install UTA's pricing engine  # utility-tariff-engine, pinned by the UTA checkout
-        run: if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
+      - name: Install UTA's pricing engine and the test tools  # utility-tariff-engine, pinned by the UTA checkout
+        run: |
+          if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
+          pip install -r requirements_test.txt
 
-      - name: Import
-        run: python scripts/import_uta.py --uta-repo uta --report "$RUNNER_TEMP/report.md"
+      - name: Import and check
+        id: check
+        run: |
+          failed=""
+          if ! python scripts/import_uta.py --uta-repo uta --report "$RUNNER_TEMP/report.md"; then
+            if [ ! -s "$RUNNER_TEMP/report.md" ]; then
+              # Refused before writing anything (far fewer plans than the catalogue holds): nothing to review
+              echo "The import was refused: see the log." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            failed="Plan checks (check_catalogue.py)"
+            python scripts/import_uta.py --uta-repo uta --report "$RUNNER_TEMP/report.md" --write-on-error || true
+          fi
+          if [ -z "$failed" ] && ! python scripts/validate_tariffs.py > "$RUNNER_TEMP/validate.txt" 2>&1; then
+            failed="Validate tariff catalogue (validate_tariffs.py)"
+            tail -n 30 "$RUNNER_TEMP/validate.txt"
+          fi
+          if [ -z "$failed" ] && ! python -m pytest -q tests > "$RUNNER_TEMP/pytest.txt" 2>&1; then
+            failed="Tests (pytest)"
+            tail -n 30 "$RUNNER_TEMP/pytest.txt"
+          fi
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          # Anything to send? Not when only the index's updated_at changed (and not the postcode table)
+          changed=true
+          if [ -z "$(git status --porcelain -- tariffs postcodes.json)" ]; then
+            changed=false
+          elif [ -z "$(git status --porcelain -- postcodes.json)" ] && \
+               [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
+               ! git status --porcelain -- tariffs | grep -qv ' tariffs/index.json$' && \
+               [ "$(git diff -U0 -- tariffs/index.json | grep -c '^[-+] ')" = "2" ]; then
+            changed=false
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
-      - name: Open or update the pull request
+      - name: Publish to main-v2
+        if: steps.check.outputs.changed == 'true' && steps.check.outputs.failed == '' && vars.IMPORT_MODE != 'pr'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          # "Plans: import from the Utility Tariff Assistant library (240 added, 0 updated, 34 removed)" + the report
+          counts="$(grep -m1 -o 'From UTA: .*' "$RUNNER_TEMP/report.md" | sed 's/From UTA: //; s/\*//g')"
+          { echo "Plans: import from the Utility Tariff Assistant library${counts:+ ($counts)}"; echo
+            cat "$RUNNER_TEMP/report.md"; } > "$RUNNER_TEMP/message.txt"
+          git add -A -- tariffs postcodes.json
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -q -F "$RUNNER_TEMP/message.txt"
+          git push -q origin HEAD:main-v2
+          { echo "Published to main-v2."; echo; cat "$RUNNER_TEMP/report.md"; } >> "$GITHUB_STEP_SUMMARY"
+          # A review PR left from an earlier failed run is out of date now
+          for n in $(gh pr list --repo "$REPO" --head import/uta --state open --json number --jq '.[].number'); do
+            gh pr close "$n" --repo "$REPO" --delete-branch --comment "A later import passed every check and was published to main-v2."
+          done
+          # A push by a workflow starts no workflows: publish the browser and record the checks on main-v2
+          gh workflow run pages.yaml --repo "$REPO" --ref main-v2
+          gh workflow run check-plans.yaml --repo "$REPO" --ref main-v2
+          gh workflow run validate-tariffs.yml --repo "$REPO" --ref main-v2
+
+      - name: Open or update the review pull request
+        if: steps.check.outputs.changed == 'true' && (steps.check.outputs.failed != '' || vars.IMPORT_MODE == 'pr')
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: main-v2
           REPO: ${{ github.repository }}
+          FAILED: ${{ steps.check.outputs.failed }}
         run: |
-          if [ -z "$(git status --porcelain -- tariffs postcodes.json)" ]; then
-            echo "The catalogue is already up to date." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
-          # Only updated_at changed (and not the postcode table): nothing to send
-          if [ -z "$(git status --porcelain -- postcodes.json)" ] && \
-             [ "$(git diff --numstat -- tariffs | wc -l)" = "1" ] && \
-             ! git status --porcelain -- tariffs | grep -qv ' tariffs/index.json$' && \
-             [ "$(git diff -U0 -- tariffs/index.json | grep -c '^[-+] ')" = "2" ]; then
-            echo "Only the index's timestamp would change." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
-          fi
           branch="import/uta"
           git switch -c "$branch"
           git add -A -- tariffs postcodes.json
@@ -79,8 +135,14 @@ jobs:
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -m "Plans: import from the Utility Tariff Assistant library"
           git push -q --force origin "$branch"
-          cp "$RUNNER_TEMP/report.md" "$RUNNER_TEMP/pr.md"
-          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          {
+            if [ -n "$FAILED" ]; then
+              echo "> **Not published: $FAILED failed.** Review the changes, fix the cause, then merge or close this."
+              echo
+            fi
+            cat "$RUNNER_TEMP/report.md"
+          } > "$RUNNER_TEMP/pr.md"
+          cat "$RUNNER_TEMP/pr.md" >> "$GITHUB_STEP_SUMMARY"
           title="Plans: import from the Utility Tariff Assistant library"
           existing="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number')"
           if [ -n "$existing" ]; then
@@ -89,9 +151,21 @@ jobs:
             gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
           fi
           # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
-          # start all four on the branch instead (their results show on the PR's commit)
+          # start them on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
           gh workflow run validate-tariffs.yml --repo "$REPO" --ref "$branch"   # upstream's own validator
           gh workflow run tests.yaml --repo "$REPO" --ref "$branch"
           gh workflow run security.yaml --repo "$REPO" --ref "$branch"
           gh workflow run pages.yaml --repo "$REPO" --ref "$branch"   # builds only: it publishes main-v2 alone
+
+      - name: Fail the run when a check failed
+        if: steps.check.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.check.outputs.failed }}
+        run: |
+          echo "::error title=Import not published::$FAILED failed; the result is in the import/uta pull request."
+          exit 1
+
+      - name: Nothing new
+        if: steps.check.outputs.changed != 'true' && steps.check.outputs.failed == ''
+        run: echo "The catalogue is already up to date." >> "$GITHUB_STEP_SUMMARY"
