@@ -113,7 +113,8 @@ def hand_made(em_tariffs: Path) -> list[dict]:
             "notes": [],
             "problems": problems,
             "plan_id": None,
-            "excluded_postcodes": [],
+            # The index's own list (import_uta.py writes it for Energy Manager's postcode filter)
+            "excluded_postcodes": entry.get("excluded_postcodes") or [],
             "github_url": EM_UPSTREAM_URL + entry["file"],
             # The index's state and network are what EM filters on (some files spell the network differently)
             "doc": doc | {"state": entry.get("state") or doc.get("state"), "dnsp": entry.get("dnsp") or doc.get("dnsp")},
@@ -165,7 +166,8 @@ def from_uta(em_plans: list[dict], uta: Path, month: int, conv, unsupported: lis
             "losses": [friendly(i) for i in losses],
             "notes": [friendly(i) for i in issues if i.startswith(MINOR)],
             "plan_id": raw.get("plan_id"),
-            "excluded_postcodes": raw.get("excluded_postcodes") or [],
+            # The index's list when it has one, so the browser and Energy Manager agree; else the library's
+            "excluded_postcodes": p["excluded_postcodes"] or raw.get("excluded_postcodes") or [],
             "uta_file": rel,
             "uta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),

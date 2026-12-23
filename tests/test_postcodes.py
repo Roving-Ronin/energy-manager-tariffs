@@ -58,3 +58,15 @@ def test_library_table_is_renamed_for_energy_manager():
                                 "3995": {"Ausnet": 4}}
     assert doc["source"].startswith("AER")
     json.dumps(doc)  # plain JSON
+
+
+def test_import_tidies_excluded_postcodes():
+    from import_uta import excluded_postcodes
+    assert excluded_postcodes({"excluded_postcodes": ["2581", "2580", "2581", "x", "25800"]}) == ["2580", "2581"]
+    assert excluded_postcodes({}) == []
+
+
+def test_real_index_lists_match_the_check():
+    index = read(REPO / "tariffs" / "index.json")
+    lists = [e["excluded_postcodes"] for e in index["plans"] if "excluded_postcodes" in e]
+    assert lists and all(x == sorted(set(x)) and all(len(c) == 4 for c in x) for x in lists)

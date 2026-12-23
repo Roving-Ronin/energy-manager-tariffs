@@ -167,3 +167,21 @@ def test_negative_excess_feed_in_allowed(tariffs):
                   "input_number.other_export_1_excess_tariff": -0.02})
     edit_plan(tariffs, SOLSTICE, change)
     assert not [e for e in errors(tariffs) if "excess" in e]
+
+
+@pytest.mark.parametrize("value, expect", [
+    (["2580", "2581"], None),
+    ("2580", "non-empty list"),
+    ([], "non-empty list"),
+    (["258"], "non-empty list"),
+    ([2580], "non-empty list"),
+    (["2581", "2580"], "sorted"),
+    (["2580", "2580"], "sorted"),
+])
+def test_excluded_postcodes_in_the_index(tariffs, value, expect):
+    """Optional index field for Energy Manager's postcode filter: sorted, unique 4-digit postcodes."""
+    index = read(tariffs / "index.json")
+    index["plans"][0]["excluded_postcodes"] = value
+    write(tariffs / "index.json", index)
+    found = [e for e in errors(tariffs) if "excluded_postcodes" in e]
+    assert (expect in found[0]) if expect else not found, found
