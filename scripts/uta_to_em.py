@@ -43,6 +43,25 @@ EM_DNSP = {
     "TasNetworks": "TasNetworks", "United Energy": "United Energy",
 }
 
+POSTCODES_FORMAT = "energy_manager_postcodes"
+
+
+def em_postcodes(table: dict) -> dict:
+    """The catalogue's postcode table (postcodes.json) from the plan library's (UTA plans/AU/postcodes.json):
+    postcode -> {Energy Manager network: plans Energy Made Easy lists there}. Networks Energy Manager doesn't have
+    (WA) are dropped, and so are postcodes left with none. updated_at is the library table's, so the file only
+    changes when the data does."""
+    postcodes = {}
+    for code, found in sorted((table.get("postcodes") or {}).items()):
+        mapped = {EM_DNSP[d]: n for d, n in sorted(found.items()) if d in EM_DNSP}
+        if mapped:
+            postcodes[code] = mapped
+    return {"format": POSTCODES_FORMAT, "version": 1, "updated_at": table.get("updated_at"),
+            "source": f"{table.get('source') or 'AER Energy Product Reference Data'}; "
+                      f"via the {SOURCE['name']} plan library, networks named as in Energy Manager",
+            "postcodes": postcodes}
+
+
 # Words a plan name repeats from the rest of the label (state, network), by UTA network name. Short forms as
 # retailers write them in Energy Made Easy plan names.
 STATE_WORDS = {

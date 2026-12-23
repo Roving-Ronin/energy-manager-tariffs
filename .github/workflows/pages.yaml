@@ -11,9 +11,9 @@ permissions: {}
 on:
   push:
     branches: [main-v2]
-    paths: ["tariffs/**", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
+    paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
   pull_request:
-    paths: ["tariffs/**", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
+    paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
   schedule:
     - cron: "41 18 * * *"  # 05:41 Sydney (AEDT)
   workflow_dispatch:

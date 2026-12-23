@@ -33,6 +33,8 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   after-cap rate is converted; plan ID moved into the plan name (605 same-name offers). Catalogue **2,376**: 2,356
   from UTA + 20 hand-made (ACT 105, NSW 866, QLD 244, SA 204, TAS 21, VIC 936 files). Both validators: 0 errors.
   CovaU Solar Max matches. 71 tests.
+- 2026-12-23: branch `postcode-table`: `postcodes.json` (2,221 postcodes, EM network names) written by the import
+  from UTA's table, checked by `check_catalogue.py`, read by the browser (works without a UTA checkout). 81 tests.
 - 2026-12-18: branch `uta-names` (after `uta-pr-checks`): this repo's ETA names are UTA (`uta_to_em.py`,
   `import_uta.py`, `import-uta.yaml`, `--uta-repo` with `--eta-repo` kept, site fields `uta_*`); index marker
   `"source": "uta"` (2,366 entries migrated; `"eta"` still recognised). Removed a committed `_build/site`.
@@ -108,9 +110,11 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Hand-made CovaU SolarMax: `export_2_battery_limit` is 0**, the converter writes 100 (export 2 has battery export
   off, so the floor has no effect). Matches the rule; noted so the comparison isn't surprising.
 - **Plan browser: compare plans** (pick 2-3 and see their timelines and rates side by side).
-- **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. Adding
-  `excluded_postcodes` to `index.json` (EM ignores unknown keys) and a postcode helper in EM would let its list
-  match the browser's.
+- **Ask the EM developer: postcodes in EM?** EM lists every plan on the chosen distributor. 557 converted plans
+  aren't sold at some postcodes (NSW mostly; 124 hidden at 2580). Proposal (draft issue for
+  ha-energymanager/ha-energymanager, 2026-12-23): (1) `excluded_postcodes` in `index.json` entries (here; only once
+  he says he'll use it), (2) an optional postcode setting in EM that hides those plans, (3) optional: suggest the
+  postcode from `zone.home` (ABS boundaries, CC BY 4.0) and the distributor from `postcodes.json`.
 - **Plan browser: download** works on GitHub Pages; the claude.ai preview blocks downloads, so it can't be tested
   there.
 - **Catalogue workflow:** when the generated `tariffs/` is wanted, regenerate on plan changes in UTA (or weekly)

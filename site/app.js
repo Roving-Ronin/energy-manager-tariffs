@@ -705,7 +705,8 @@ async function renderAbout() {
         "water from solar, a solar-surplus diverter, or cheap or free import times rather than a controlled-load circuit."),
       li("Networks Energy Manager supports. Western Australia isn't included."),
       li("Enter a postcode to see only its network's plans, without the plans Energy Made Easy says aren't sold there. " +
-        "Energy Manager itself still lists every plan on your network.")),
+        "Energy Manager itself still lists every plan on your network. Postcodes and their networks are from the " +
+        "AER's Energy Made Easy data, kept in this repository's postcodes.json.")),
     ...canHold,
     h("h2", {}, "When a plan is simplified"),
     h("ul", {},

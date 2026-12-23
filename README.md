@@ -55,8 +55,10 @@ Manager's format and ranges, 24-hour coverage, no leftover template values (`x`,
 match, Energy Manager's network names and the AER's retailer names. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The page is built by `scripts/build_em_catalogue.py` and published by `.github/workflows/pages.yaml` whenever
-`tariffs/` changes. The postcode lookup comes from the
-[Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant) library.
+`tariffs/` changes. The postcode lookup uses [`postcodes.json`](postcodes.json): each postcode's networks (with
+Energy Manager's names) and how many plans Energy Made Easy lists there, from the AER's Energy Product Reference Data.
+The weekly import copies it from the [Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant)
+library, so anything that needs postcodes, Energy Manager included, can read it from this repository.
 
 ```bash
 python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --out _build

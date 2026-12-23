@@ -12,9 +12,9 @@ permissions: {}
 on:
   push:
     branches: [main-v2]
-    paths: ["tariffs/**", "scripts/**", ".github/workflows/check-plans.yaml"]
+    paths: ["tariffs/**", "postcodes.json", "scripts/**", ".github/workflows/check-plans.yaml"]
   pull_request:
-    paths: ["tariffs/**", "scripts/**", ".github/workflows/check-plans.yaml"]
+    paths: ["tariffs/**", "postcodes.json", "scripts/**", ".github/workflows/check-plans.yaml"]
   workflow_dispatch:
 
 jobs:

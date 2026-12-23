@@ -5,6 +5,8 @@ Converts UTA's residential, no-controlled-load plans with uta_to_em.py and rewri
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
 
 - Plans UTA has ended (effective_to before today) are left out.
+- postcodes.json (repo root): the library's postcode table with Energy Manager's network names, rewritten when its
+  data changes, so the browser and Energy Manager can read postcodes from this repo alone.
 - scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
 - handmade_plans.json "replace": the hand-made plan goes once a converted plan with its retailer, plan, state and
   network is in; "keep": it stays, and the converted plans it lists in "hide" stay out.
@@ -103,6 +105,8 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--uta-repo", "--eta-repo", required=True, help="Utility Tariff Assistant checkout")
     ap.add_argument("--tariffs", default=str(REPO / "tariffs"))
+    ap.add_argument("--postcodes", default=str(REPO / "postcodes.json"),
+                    help="the postcode table to write (from the library's plans/AU/postcodes.json)")
     ap.add_argument("--month", type=int, default=12, help="season to convert (default December)")
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in Sydney)")
     ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
@@ -115,7 +119,7 @@ def main() -> int:
     sys.path.insert(0, str(HERE))
     import uta_to_em as conv
     sys.path.insert(0, conv.engine_root(uta))
-    from check_catalogue import SYDNEY, check_catalogue, load_brands
+    from check_catalogue import SYDNEY, check_catalogue, check_postcodes, load_brands
 
     today = date.fromisoformat(a.today) if a.today else datetime.now(SYDNEY).date()
     tariffs = Path(a.tariffs)
@@ -184,6 +188,15 @@ def main() -> int:
             dump(scratch / f, d)
         dump(scratch / "index.json", new_index)
         rep = check_catalogue(scratch, brands, today)
+        # The postcode table (postcode -> Energy Manager networks), copied so nothing has to read the library
+        postcodes_path = Path(a.postcodes)
+        library_table = uta / "plans" / "AU" / "postcodes.json"
+        postcodes = conv.em_postcodes(load(library_table)) if library_table.exists() else None
+        if postcodes is not None:
+            dump(Path(tmp) / "postcodes.json", postcodes)
+            check_postcodes(Path(tmp) / "postcodes.json", rep)
+    old_postcodes = load(postcodes_path) if postcodes_path.exists() else None
+    postcodes_changed = postcodes is not None and postcodes != old_postcodes
 
     per_network = Counter((e["state"], e["dnsp"]) for e in new_index["plans"])
     lines = [
@@ -192,6 +205,9 @@ def main() -> int:
         f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from UTA, {len(kept)} hand-made",
         f"- From UTA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",
         f"- Hand-made plans replaced by their UTA version: **{len(replaced)}**",
+        "- Postcode table: " + ("not in the library checkout, left as it was" if postcodes is None else
+                                 f"**{len(postcodes['postcodes'])}** postcodes"
+                                 + (" (updated)" if postcodes_changed else " (unchanged)")),
         f"- Checks: **{len(rep.errors)}** errors, {len(rep.warnings)} warnings",
         "",
         "### Plans per network", "", "| State | Network | Plans |", "|---|---|---|",
@@ -227,6 +243,8 @@ def main() -> int:
     for f in added + changed:
         dump(tariffs / f, files[f])
     dump(tariffs / "index.json", new_index)
+    if postcodes_changed:
+        dump(postcodes_path, postcodes)
     return 0
 
 
