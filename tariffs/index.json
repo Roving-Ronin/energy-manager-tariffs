@@ -1,7 +1,7 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-22T12:51:34Z",
+  "updated_at": "2026-12-23T02:23:12Z",
   "plans": [
     {
       "label": "AGL - Solar Savers - QLD - Energex - 2026-07-01",
@@ -172,6 +172,136 @@
       "dnsp": "TasNetworks",
       "effective_from": "2026-10-03",
       "source_checked": "2026-10-03"
+    },
+    {
+      "provider": "Alinta Energy",
+      "plan": "HomeDeal Choice - Single Rate",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "Alinta Energy - HomeDeal Choice - Single Rate - QLD - Energex - 2026-10-01",
+      "file": "QLD/AlintaEnergy-HomeDealChoiceSingleRate-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "Alinta Energy",
+      "plan": "HomeDeal Choice - Time of Use",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-11-21",
+      "label": "Alinta Energy - HomeDeal Choice - Time of Use - QLD - Energex - 2026-10-01",
+      "file": "QLD/AlintaEnergy-HomeDealChoiceTimeofUse-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "EnergyAustralia",
+      "plan": "Solar Max",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "EnergyAustralia - Solar Max - QLD - Energex - 2026-10-01",
+      "file": "QLD/EnergyAustralia-SolarMax-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "EnergyAustralia",
+      "plan": "Solar Max - 7 Day TOU",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "EnergyAustralia - Solar Max - 7 Day TOU - QLD - Energex - 2026-10-01",
+      "file": "QLD/EnergyAustralia-SolarMax7DayTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The EV Plan (Single Rate + EV)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The EV Plan (Single Rate + EV) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheEVPlanSingleRateEV-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The EV Plan (TOU)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The EV Plan (TOU) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheEVPlanTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The One Plan (TOU)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The One Plan (TOU) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheOnePlanTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "Nectr",
+      "plan": "Battery Evening Export TOU - November 2026",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-11-25",
+      "source_checked": "2026-12-02",
+      "label": "Nectr - Battery Evening Export TOU - November 2026 - QLD - Energex - 2026-11-25",
+      "file": "QLD/Nectr-BatteryEveningExportTOUNovember2026-QLD-Energex-20261125.json"
+    },
+    {
+      "provider": "Diamond Energy",
+      "plan": "Diamond Everyday - Daylight",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-08-07",
+      "source_checked": "2026-12-02",
+      "label": "Diamond Energy - Diamond Everyday - Daylight - QLD - Energex - 2026-08-07",
+      "file": "QLD/DiamondEnergy-DiamondEverydayDaylight-QLD-Energex-20260807.json"
+    },
+    {
+      "provider": "Diamond Energy",
+      "plan": "Diamond Everyday - Single Rate",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-08-07",
+      "source_checked": "2026-12-02",
+      "label": "Diamond Energy - Diamond Everyday - Single Rate - QLD - Energex - 2026-08-07",
+      "file": "QLD/DiamondEnergy-DiamondEverydaySingleRate-QLD-Energex-20260807.json"
+    },
+    {
+      "provider": "Powershop",
+      "plan": "Solar Sharer",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-10",
+      "source_checked": "2026-12-10",
+      "label": "Powershop - Solar Sharer - QLD - Energex - 2026-12-10",
+      "file": "QLD/Powershop-SolarSharer-QLD-Energex-20261210.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The Free 4 Plan (Single Rate, estimated overage)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The Free 4 Plan (Single Rate, estimated overage) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The Free 4 Plan (TOU, estimated overage)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The Free 4 Plan (TOU, estimated overage) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json"
     }
   ]
 }
