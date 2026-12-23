@@ -5,7 +5,8 @@ Converts UTA's residential, no-controlled-load plans with uta_to_em.py and rewri
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
 
 - Plans UTA has ended (effective_to before today) are left out.
-- Index entries of converted plans carry "excluded_postcodes" (postcodes on the plan's network where Energy Made
+- Index entries of converted plans carry "plan_types" (the library's: Single Rate or Time of Use, Demand, EV Plan) and
+  "excluded_postcodes" (postcodes on the plan's network where Energy Made
   Easy says it isn't sold), when there are any: for Energy Manager's postcode filter and the browser's Postcode box.
 - postcodes.json (repo root): the library's postcode table with Energy Manager's network names, rewritten when its
   data changes, so the browser and Energy Manager can read postcodes from this repo alone.
@@ -81,6 +82,14 @@ def excluded_postcodes(raw: dict) -> list[str]:
     return sorted({str(p) for p in raw.get("excluded_postcodes") or [] if str(p).isdigit() and len(str(p)) == 4})
 
 
+def types_of(raw: dict) -> list[str]:
+    """The library's plan types for the plan (its engine's plan_types: Single Rate or Time of Use, Demand, EV Plan),
+    so the browser's Plan Type filter, and Energy Manager if it wants, match the library's. Controlled Load never
+    appears: those plans aren't converted."""
+    from engine.plan_types import plan_types  # the library's engine (main() puts it on the path)
+    return plan_types(raw)
+
+
 def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
     """Converted docs (not ended, not hidden) and counts of what was left out."""
     docs, left_out, unsupported = [], Counter(), Counter()
@@ -106,6 +115,7 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
         doc["_overrides"] = apply_overrides(doc, overrides)
         # Postcodes on its network where Energy Made Easy says it isn't sold (index field, not in the plan file)
         doc["_excluded"] = excluded_postcodes(raw)
+        doc["_types"] = types_of(raw)
         docs.append(doc)
     return docs, left_out, unsupported
 
@@ -166,10 +176,12 @@ def main() -> int:
         taken_files.add(file)
         d.pop("_overrides")
         excluded = d.pop("_excluded")
+        types = d.pop("_types")
         files[file] = d
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
                             "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)}
+                           | ({"plan_types": types} if types else {})
                            | ({"excluded_postcodes": excluded} if excluded else {}))
 
     old_files = {e["file"] for e in own}

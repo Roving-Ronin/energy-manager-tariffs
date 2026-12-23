@@ -316,6 +316,15 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
                 rep.error(where, '"excluded_postcodes" must be a non-empty list of 4-digit postcodes ("2580")')
             elif codes != sorted(set(codes)):
                 rep.error(where, '"excluded_postcodes" must be sorted, each postcode once')
+        # Optional: the plan library's plan types (Single Rate or Time of Use, Demand, EV Plan), for the Plan Type filter
+        if "plan_types" in entry:
+            types, known = entry["plan_types"], RULES["plan_types"]["values"]
+            if not (isinstance(types, list) and types and all(isinstance(t, str) and t in known for t in types)):
+                rep.error(where, f'"plan_types" must be a list of {", ".join(known)}')
+            elif types != sorted(set(types), key=known.index):
+                rep.error(where, f'"plan_types" must list each type once, in the order {", ".join(known)}')
+            elif sum(t in RULES["plan_types"]["price_shapes"] for t in types) != 1:
+                rep.error(where, '"plan_types" needs exactly one of Single Rate and Time of Use')
         if not file:
             continue
         if not SAFE_FILE.match(file):

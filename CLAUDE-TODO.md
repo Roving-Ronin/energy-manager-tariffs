@@ -33,6 +33,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   after-cap rate is converted; plan ID moved into the plan name (605 same-name offers). Catalogue **2,376**: 2,356
   from UTA + 20 hand-made (ACT 105, NSW 866, QLD 244, SA 204, TAS 21, VIC 936 files). Both validators: 0 errors.
   CovaU Solar Max matches. 71 tests.
+- 2026-12-23: branch `plan-types`: the EM developer's Energex plans compared: 11 replaced by UTA's (9 identical,
+  OVO Free 4 x2 without his estimated cap), Diamond x2 kept; 2,365 plans, 9 hand-made. Plan Type filter from the
+  index's `plan_types` (UTA engine 0.6.0). 100 tests.
 - 2026-12-23: branch `excluded-postcodes`: index entries carry `excluded_postcodes` (557 plans, 16,583 postcodes;
   index 1,119 → 1,399 KB, 74 → 80 KB gzipped), written by the import, checked, read by the browser. 90 tests.
 - 2026-12-23: branch `postcode-table`: `postcodes.json` (2,221 postcodes, EM network names) written by the import
@@ -82,10 +85,7 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   apply its own thresholds so these should be set more permissively?
 
 ## Planned
-- **Compare the developer's 13 Energex plans (2026-12-23) with UTA's**: 9 have a UTA version (Alinta HomeDeal
-  Choice ×2, EnergyAustralia Solar Max ×2, OVO The One Plan, The Free 4 Plan ×2 "estimated overage", Nectr Battery
-  Evening Export, Powershop Solar Sharer), so both are listed. Add the matches to `handmade_plans.json` (replace or
-  keep) as was done for the 17; UTA may have the real overage rates he estimated.
+
 - **UTA data: a few plans are in the library twice** (an older file name without the plan ID and a newer one with
   it, e.g. Red Energy Living Energy Saver RED552169MRE20). Both ended, so nothing is imported twice; clean up in UTA.
 - **Upstream PR** to ha-energymanager/energy-manager-tariffs (Justin to approve when): from the fork's `main` once

@@ -56,7 +56,7 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `TARIFF_NOTES.md` | Upstream's notes on hand-made plans' sources and assumptions. |
 | `postcodes.json` | Postcode → {EM network: plans Energy Made Easy lists there} (`"format": "energy_manager_postcodes"`, v1; from the AER's CDR data via UTA's `plans/AU/postcodes.json`, networks renamed to EM's, WA dropped). Written by the import when its data changes; checked by `check_catalogue.py`; read by the browser. At the top level, not in `tariffs/`: upstream's validator fails any `.json` there that isn't a plan. |
 | `scripts/catalogue_rules.json` | Data for the checks: EM's states, distributors (with their states), the 97 allowed settings, number ranges, and the legacy retailer-name list. |
-| `scripts/submit_plan.py` | Turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
+| `scripts/submit_plan.py` | Kept for plans the library can't get (Justin, 2026-12-23): turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
 | `.github/ISSUE_TEMPLATE/plan_submission.yml`, `.github/workflows/plan-submission.yaml` | The submission form and its workflow: on an issue opened or edited, run `submit_plan.py`, then comment the errors, or push branch `plan-submission/issue-N`, open (or update) a PR that closes the issue, and start Plan checks, Tests, Security and Plan browser on its branch (GitHub holds a bot-opened PR's own workflows until a maintainer approves them). Needs *Allow GitHub Actions to create and approve pull requests* on. |
 | `.github/workflows/check-plans.yaml` | Runs `check_catalogue.py` on pushes to `main` and PRs touching `tariffs/` or `scripts/`, and by hand. |
 | `.github/workflows/tests.yaml`, `tests/`, `ruff.toml`, `requirements_test.txt` | Ruff (pinned 0.16.9, rules as UTA's) over `scripts/` and `tests/`, and pytest: the real catalogue passes `check_catalogue.py`, each kind of mistake fails it, and `submit_plan.py` adds a good export and refuses bad ones without touching `index.json`. A stand-in brand list replaces UTA, so the tests don't need it. |
@@ -98,6 +98,8 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 5. Each converted plan's index entry gets `excluded_postcodes` (sorted, unique 4-digit strings, from the UTA plan's
    own list; left out when empty): postcodes on its network where Energy Made Easy says it isn't sold. Not in the
    plan file. Energy Manager's postcode input `input_text.postcode` (developer, 2026-12-23) hides the plan there.
+   It also gets `plan_types`, the library engine's `plan_types()` of the UTA plan (Single Rate or Time of Use,
+   Demand, EV Plan; title case since engine 0.6.0), for the browser's Plan Type filter (`import_uta.types_of`).
 6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
    workflow sends it with the plans.
 7. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
@@ -127,6 +129,12 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   ("with All-day Feed-in"), and a line on the plan page. A daily cap doesn't change the hours; the Export Cap
   feature shows it. Catalogue (17): 11 all day (SolarMax among them), 2 limited (GloBird FOUR4FREE 16:00–23:00),
   4 none (CovaU Basics TOU NSW, Solar Sharer ×3).
+- **Plan Type** (as UTA's browser, 2026-12-23): a drop-down of tick boxes (`typePicker`, param `type`, comma
+  list) over each plan's `types` (the index's `plan_types`). Single Rate and Time of Use ticked together mean
+  either; Demand and EV Plan must be there when ticked; nothing ticked = every plan. Hand-made plans have no types,
+  so they show only when nothing is ticked. Heading words: "Single Rate or Time of Use Demand", "Time of Use EV".
+  Old lower-case links work (`planType`). The plan page says the types, and for Demand that EM leaves the demand
+  charge out. Catalogue: Single Rate 920, Time of Use 1,436, Demand 205, EV Plan 47 (converted plans).
 - The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
   a postcode picks its own states. A plan page's back link returns to the list it was opened from.
 - Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
@@ -316,6 +324,8 @@ asking Justin.
 | 2026-12-23 | Claude | **The free window's rate after its cap is converted** (`other_free_excess_tariff` from the free period's second tier). | v2 holds it now; the converted values match the developer's hand-entered ones (CovaU SolarMax Essential 0.27478, Endeavour 0.3853, Solar Sharer Ausgrid 0.275). |
 | 2026-12-23 | Claude | **The 5 kept hand-made plans keep the fork's metadata fixes** (CovaU spelling, plan names, the later `source_checked`) over upstream's copies, with upstream's settings. The developer's 13 new Energex plans are kept as they are, beside UTA's versions (9 have one), until compared. | As the 2026-12-04 decisions. |
 | 2026-12-23 | Claude | **The `--convert` preview leaves out ended plans**, as the import does. | UTA has a few ended plans twice (old and new file names), which clashed. |
+| 2026-12-23 | Justin | **The EM developer's 13 Energex plans: 11 replaced by UTA's versions, 2 kept** (Diamond Everyday ×2, not in UTA). 9 matched exactly; OVO Free 4 ×2 differed only by his estimated 24 kWh fair-use cap, and UTA's uncapped data is used. Hand-made plans are one-offs for plans UTA can't get; the submission form stays for those. | He built them from UTA's files (`TARIFF_NOTES.md`); the import keeps them current from now on. |
+| 2026-12-23 | Justin | **Plan types from the library** (`plan_types` in index entries, UTA's own function), for converted plans only; hand-made plans get none. | Hand-made plans are one-offs; the catalogue is meant to come from UTA, so types match UTA's browser. |
 | 2026-12-23 | Justin | **`excluded_postcodes` in index entries**, once the EM developer said he'd add a postcode input. | EM hides plans not sold at the user's postcode; the browser uses the same lists. |
 | 2026-12-23 | Justin | **The postcode table is copied into this repo** (`postcodes.json`) by the weekly import. | So the browser, and Energy Manager if it wants postcodes, read them from this repo, not from UTA. |
 
@@ -333,6 +343,9 @@ asking Justin.
   valid, as upstream says).
 - **Template fillers:** `x`, `{provider}`-style placeholders, `x` in a date (`202x-10-03`) or time (`xx:xx:xx`).
 - **Dates:** real dates; `effective_from` from 2020 to next year; `source_checked` not in the future.
+- **Plan types:** an index entry's optional `plan_types` lists types from `catalogue_rules.json` `plan_types`
+  (Single Rate, Time of Use, Demand, EV Plan), each once, in that order, with exactly one of Single Rate and Time of
+  Use.
 - **Postcodes:** an index entry's optional `excluded_postcodes` is a non-empty, sorted list of unique 4-digit strings;
   `postcodes.json` has the right format, 4-digit postcodes, EM network names, plan counts above 0 and its source.
 - **Names:** the file's `name` is the index label (EM's export writes the dropdown's selected item, e.g. "Refresh
