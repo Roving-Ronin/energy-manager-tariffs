@@ -48,6 +48,9 @@ jobs:
         with:
           python-version: "3.14"
 
+      - name: Install UTA's pricing engine  # utility-tariff-engine, pinned by the UTA checkout
+        run: if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
+
       - name: Import
         run: python scripts/import_uta.py --uta-repo uta --report "$RUNNER_TEMP/report.md"
 
@@ -87,6 +90,7 @@ jobs:
           # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
           # start all four on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run validate-tariffs.yml --repo "$REPO" --ref "$branch"   # upstream's own validator
           gh workflow run tests.yaml --repo "$REPO" --ref "$branch"
           gh workflow run security.yaml --repo "$REPO" --ref "$branch"
           gh workflow run pages.yaml --repo "$REPO" --ref "$branch"   # builds only: it publishes main-v2 alone

@@ -11,7 +11,7 @@ Energy Manager's export leaves "x" in provider / plan / state / dnsp and "202x-x
 
     python3 scripts/submit_plan.py --submission answers.json --result result.json [--uta-repo ../Utility-Tariff-Assistant]
 
-Writes tariffs/<file> and tariffs/index.json only when every check passes; result.json says what happened:
+Writes tariffs/<STATE>/<file> and tariffs/index.json only when every check passes; result.json says what happened:
 {"ok": bool, "file", "label", "action": "added" | "updated", "errors": [...], "warnings": [...]}.
 """
 from __future__ import annotations
@@ -56,15 +56,23 @@ def build(sub: dict, today: str):
     checked = doc.get("source_checked")
     if not (isinstance(checked, str) and cc.parse_date(checked)):
         checked = today  # the export sets the day it was made; fall back to today
+    entities = dict(doc["entities"])
+    # An export from before other_free_excess_tariff (added 2026-12-23): without a free allowance it's 0 and
+    # ignored, so fill it in; with an allowance the rate after it must come from the plan.
+    if "input_number.other_free_excess_tariff" not in entities:
+        if entities.get("input_boolean.other_free_import_limit"):
+            raise ValueError("the export has a free import allowance but no input_number.other_free_excess_tariff "
+                             "(the rate after the allowance): export it again from an up-to-date Energy Manager")
+        entities["input_number.other_free_excess_tariff"] = 0
     label = cc.label_for(fields["retailer"], fields["plan"], fields["state"], fields["dnsp"], fields["effective_from"])
     plan = OrderedDict([
         ("format", "energy_manager_custom_tariff"), ("version", cc.RULES["version"]), ("name", label),
         ("provider", fields["retailer"]), ("plan", fields["plan"]), ("state", fields["state"]),
         ("dnsp", fields["dnsp"]), ("effective_from", fields["effective_from"]), ("source_checked", checked),
-        ("entities", doc["entities"]),
+        ("entities", entities),
     ])
     date = fields["effective_from"].replace("-", "")
-    file = f"{cc.clean(fields['retailer'])}-{cc.clean(fields['plan'])}-{fields['state']}-{cc.clean(fields['dnsp'])}-{date}.json"
+    file = f"{fields['state']}/{cc.clean(fields['retailer'])}-{cc.clean(fields['plan'])}-{fields['state']}-{cc.clean(fields['dnsp'])}-{date}.json"
     entry = OrderedDict([("label", label), ("file", file), ("provider", fields["retailer"]), ("plan", fields["plan"]),
                          ("state", fields["state"]), ("dnsp", fields["dnsp"]),
                          ("effective_from", fields["effective_from"]), ("source_checked", checked)])
@@ -131,6 +139,7 @@ def main():
     index["updated_at"] = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     plan_path = tariffs / file
     old_plan_text = plan_path.read_text(encoding="utf-8") if plan_path.exists() else None
+    plan_path.parent.mkdir(exist_ok=True)  # the state folder
     plan_path.write_text(plan_text, encoding="utf-8")
     index_path.write_text(json.dumps(index, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 

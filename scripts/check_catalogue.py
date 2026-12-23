@@ -27,7 +27,8 @@ RULES = json.loads((HERE / "catalogue_rules.json").read_text(encoding="utf-8"))
 TOP_LEVEL = ("format", "version", "name", "provider", "plan", "state", "dnsp", "effective_from", "source_checked",
              "entities")
 INDEX_KEYS = ("label", "file", "provider", "plan", "state", "dnsp", "effective_from", "source_checked")
-SAFE_FILE = re.compile(r"^[A-Za-z0-9._-]+\.json$")  # Energy Manager's own rule
+# Energy Manager v2 (main-v2 since 2026-12-23): the plan's state folder, then a safe file name
+SAFE_FILE = re.compile(r"^(ACT|NSW|QLD|SA|TAS|VIC)/[A-Za-z0-9][A-Za-z0-9_-]{0,199}\.json$")
 TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2})$")
 # Left over from Energy Manager's export or CONTRIBUTING.md's template: "x", "{provider}"; in a date, any x
 # ("202x-xx-xx"). Names can legitimately contain x ("Flexx", "2x Rewards"), so only a lone x counts there.
@@ -171,16 +172,19 @@ def check_plan(file: str, doc, rep: Report, brands: set[str] | None, today: date
     # The name is what Energy Manager's list shows: exactly the label
     expected = label_for(provider, plan, state, dnsp, doc.get("effective_from"))
     name = doc.get("name")
-    if name and name != expected and not (isinstance(name, str) and re.fullmatch(re.escape(expected) + r" \(.+\)", name)):
+    if name and name != expected:
         rep.error(file, f'"name" must be "{expected}" (is {name!r})')
 
     # File name: {provider}-{plan}-{state}-{dnsp}-{YYYYMMDD}.json
     if not SAFE_FILE.match(file):
-        rep.error(file, "file name may only use letters, digits, '.', '_' and '-' (Energy Manager's rule)")
+        rep.error(file, "file must be <STATE>/<name>.json, the name using only letters, digits, '_' and '-'")
+    if state and "/" in file and file.split("/")[0] != state:
+        rep.error(file, f"file must be in the {state} folder (the plan's state)")
     if provider and state and dnsp and effective:
+        base = file.rsplit("/", 1)[-1]
         head, tail = f"{clean(provider)}-", f"-{state}-{clean(dnsp)}-{effective:%Y%m%d}.json"
-        if not (file.startswith(head) and file.endswith(tail)):
-            rep.error(file, f"file name must be {clean(provider)}-<plan>-{state}-{clean(dnsp)}-{effective:%Y%m%d}.json")
+        if not (base.startswith(head) and base.endswith(tail)):
+            rep.error(file, f"file name must be {state}/{clean(provider)}-<plan>-{state}-{clean(dnsp)}-{effective:%Y%m%d}.json")
 
     # Retailer: the AER brand name, for every plan not on the legacy list
     if brands is not None and provider and new and provider not in brands and not FILLER.search(provider):
@@ -216,6 +220,7 @@ def check_entities(file: str, entities, rep: Report):
                 rep.error(file, f"{key} must be a number (is {value!r})")
                 continue
             lo, hi = (ranges["daily_charge"] if name == "electricity_provider_daily_charge" else
+                      ranges["excess_feed_in"] if re.fullmatch(r"other_export_\d_excess_tariff", name) else
                       ranges["tariff"] if name.endswith("_tariff") else
                       ranges["kwh"] if name.endswith("_kwh") else ranges["battery_percent"])
             if not lo <= value <= hi:
@@ -247,10 +252,11 @@ def check_entities(file: str, entities, rep: Report):
                             f"{'true' if kind == 'fixed' else 'false'} when its limit type is {kind}")
         if kind == "tiered" and not kwh > 0:
             rep.error(file, f"feed-in {i} is tiered: input_number.other_export_{i}_kwh needs the allowance (above 0)")
-        if kind == "fixed" and not kwh > 0:
-            rep.warn(file, f"feed-in {i} has a fixed cap of 0 kWh")
         if kind == "none" and (kwh or excess):
             rep.warn(file, f"feed-in {i} has no limit, but its kWh or excess rate isn't 0 (left over?)")
+    # Free import allowance (CONTRIBUTING.md on main-v2): the rate after it; 0 and ignored when there's no allowance
+    if not entities["input_boolean.other_free_import_limit"] and entities["input_number.other_free_excess_tariff"]:
+        rep.warn(file, "free import has no allowance, but input_number.other_free_excess_tariff isn't 0 (left over?)")
     # Things worth a look
     for slot in ("peak", "shoulder", "offpeak", "additional"):
         n = 1 if slot == "additional" else 3
@@ -279,7 +285,7 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
         rep.error("index.json", '"plans" must be a list of plans')
         return rep
 
-    seen_labels, seen_files = {}, {}
+    seen_labels, seen_files, seen_plans = {}, {}, {}
     for i, entry in enumerate(entries):
         where = f"index.json plan {i + 1}"
         if not isinstance(entry, dict):
@@ -296,6 +302,13 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
             rep.error(where, f"file {file!r} is also plan {seen_files[file]}'s (Energy Manager rejects the catalogue)")
         seen_labels.setdefault(label, i + 1)
         seen_files.setdefault(file, i + 1)
+        # upstream's validate_tariffs.py: one entry per retailer, plan, state, network and start date
+        same = tuple(re.sub(r"\s+", "", str(entry.get(k, ""))).casefold()
+                     for k in ("provider", "plan", "state", "dnsp", "effective_from"))
+        if same in seen_plans:
+            rep.error(where, f"same retailer, plan, state, network and start date as plan {seen_plans[same]} "
+                             "(upstream's validator rejects it)")
+        seen_plans.setdefault(same, i + 1)
         if not file:
             continue
         if not SAFE_FILE.match(file):
@@ -319,9 +332,10 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
                     rep.error(file, f'index "{key}" {entry.get(key)!r} differs from the file\'s {doc.get(key)!r}')
 
     listed = {e.get("file") for e in entries if isinstance(e, dict)}
-    for path in sorted(tariffs.glob("*.json")):
-        if path.name != "index.json" and path.name not in listed:
-            rep.error(path.name, "isn't in index.json, so Energy Manager won't list it")
+    for path in sorted(tariffs.rglob("*.json")):
+        rel = path.relative_to(tariffs).as_posix()
+        if rel != "index.json" and rel not in listed:
+            rep.error(rel, "isn't in index.json, so Energy Manager won't list it")
     return rep
 
 
@@ -344,7 +358,7 @@ def main():
                 path = f"tariffs/{file}" if file.endswith(".json") and " " not in file else "tariffs/index.json"
                 safe = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
                 print(f"::{kind} file={path},title=Plan check::{safe}")
-    plans = len(list(Path(a.tariffs).glob("*.json"))) - 1
+    plans = len(list(Path(a.tariffs).rglob("*.json"))) - 1
     verdict = (f"{plans} plans: {len(rep.errors)} errors, {len(rep.warnings)} warnings"
                if rep.errors or rep.warnings else f"{plans} plans: all checks passed")
     print(verdict)

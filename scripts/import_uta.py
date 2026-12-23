@@ -39,6 +39,7 @@ def load(path: Path):
 
 
 def dump(path: Path, doc) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)  # plans live in state folders (tariffs/NSW/…)
     path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -47,13 +48,19 @@ def key(retailer: str, plan: str, state: str, dnsp: str) -> tuple[str, str, str,
 
 
 def plan_id_of(doc) -> str:
-    """The plan ID from the label's trailing "(…)"."""
-    name = doc["name"]
-    return name[name.rfind("(") + 1:-1].split(" FiT ")[0] if name.endswith(")") else ""
+    """The UTA plan ID from the plan name's trailing "(…)", without a feed-in option."""
+    import uta_to_em as conv  # main() puts scripts/ on the path
+    return conv.split_plan(doc["plan"])[1].split(" FiT ")[0]
+
+
+def base_plan(doc) -> str:
+    """The plan name without its plan ID: what overrides and handmade_plans.json match on."""
+    import uta_to_em as conv
+    return conv.split_plan(doc["plan"])[0]
 
 
 def apply_overrides(doc, overrides) -> list[str]:
-    k = key(doc["provider"], doc["plan"], doc["state"], doc["dnsp"])
+    k = key(doc["provider"], base_plan(doc), doc["state"], doc["dnsp"])
     used = []
     for o in overrides:
         if key(o["retailer"], o["plan"], o["state"], o["dnsp"]) == k:
@@ -124,7 +131,7 @@ def main() -> int:
     others = [e for e in index["plans"] if e.get("source") not in OWN]
 
     docs, left_out, unsupported = convert_all(uta, a.month, conv, brands, today, hidden, overrides)
-    converted_keys = {key(d["provider"], d["plan"], d["state"], d["dnsp"]) for d in docs}
+    converted_keys = {key(d["provider"], base_plan(d), d["state"], d["dnsp"]) for d in docs}
 
     kept, replaced = [], []
     for e in others:
@@ -138,7 +145,7 @@ def main() -> int:
     taken_labels = {e["label"] for e in kept}
     taken_files = {e["file"] for e in kept}
     for d in sorted(docs, key=lambda d: (d["state"], d["dnsp"], d["provider"], d["plan"], d["effective_from"], d["name"])):
-        file = conv.em_filename(d)
+        file = conv.em_path(d)
         if d["name"] in taken_labels or file in taken_files:
             left_out["label or file name already in the catalogue"] += 1
             continue
@@ -171,6 +178,7 @@ def main() -> int:
         scratch = Path(tmp) / "tariffs"
         scratch.mkdir()
         for e in kept:
+            (scratch / e["file"]).parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(tariffs / e["file"], scratch / e["file"])
         for f, d in files.items():
             dump(scratch / f, d)
@@ -213,6 +221,9 @@ def main() -> int:
         (tariffs / e["file"]).unlink(missing_ok=True)
     for f in removed:
         (tariffs / f).unlink(missing_ok=True)
+    for folder in tariffs.iterdir():  # a state folder left empty
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
     for f in added + changed:
         dump(tariffs / f, files[f])
     dump(tariffs / "index.json", new_index)

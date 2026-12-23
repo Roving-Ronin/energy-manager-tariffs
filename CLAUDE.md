@@ -10,7 +10,7 @@ the start of a session.
 
 `uta_to_em.py` converts Utility Tariff Assistant (UTA, formerly Energy Tariff Assistant "ETA") library plans (`"format": "ha_tariff_plan"`, v1) into
 Energy Manager (EM) custom tariff files (`"format": "energy_manager_custom_tariff"`, **v2**) for the
-energy-manager-tariffs catalogue (`tariffs/*.json` + `tariffs/index.json`, v2).
+energy-manager-tariffs catalogue (`tariffs/<STATE>/*.json` + `tariffs/index.json`, v2).
 
 **v2 (EM 2.2+, from 2026-12-15).** Upstream keeps two catalogues: `main` (v1, EM 2.1.x, frozen: the 17 hand-made
 plans) and `main-v2` (v2, EM 2.2+). All of this work targets `main-v2`; the fork's branch `v2` was built from
@@ -19,6 +19,16 @@ upstream's `main-v2`. v2 adds three settings per feed-in slot N: `input_select.o
 `input_select.other_export_N_limit_reset` (`local_day` / `billing_period_daily_average`). Source: upstream
 `CONTRIBUTING.md` on `main-v2` (EM developer, 2026-12-15). UTA's plans are under `plans/AU/Electricity/<state>/`
 since 2026-12 (Gas and Water beside it).
+
+**Upstream changes merged 2026-12-23** (upstream PRs #19-#22, by saltpool): plan files live in state folders
+(`tariffs/NSW/…`, index `"file": "NSW/…json"`, no flat files); a 97th setting,
+`input_number.other_free_excess_tariff` (the import rate once a free allowance is used, 0-1, 0 when there's no
+allowance); a negative `other_export_N_excess_tariff` is allowed (-1 to 1); his own validator
+`scripts/validate_tariffs.py` (+ `test_validate_tariffs.py`, `VALIDATION.md`, workflow `validate-tariffs.yml`), which
+also rejects two index entries with one retailer, plan, state, network and start date; `TARIFF_NOTES.md`; 13 new
+hand-made Energex plans. Keep his validator and its tests exactly as upstream has them (ruff skips them): the
+catalogue must pass both his and ours. UTA's engine now needs the `utility-tariff-engine` package (PyPI, pinned in
+UTA's `requirements_engine.txt`, which the import and Pages workflows install from the UTA checkout).
 
 ```bash
 python3 scripts/uta_to_em.py --uta-repo ../Utility-Tariff-Assistant --library --out out --report report.csv
@@ -42,7 +52,9 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `scripts/uta_to_em.py` | The converter: `convert(raw_plan, month)` → `(em_doc, issues)`, or raises `Unsupported`. CLI for one-off runs and the coverage report. |
 | `scripts/build_em_catalogue.py` | Builds the plan browser (`<out>/site/`) from EM's catalogue (`tariffs/index.json` and its files; `--em-tariffs`). With `--uta-repo` it adds UTA's postcode table. With `--convert` it also converts the whole UTA library into `<out>/tariffs/*.json` + `<out>/tariffs/index.json` and lists those plans too; fails on a duplicate label or file name. Never writes the repo's own `tariffs/`. |
 | `scripts/check_catalogue.py` | Checks a catalogue (`--tariffs`, default `tariffs/`) the way EM's `Validate` and `Check` do, plus our own rules (see Catalogue checks). `--github` writes annotations, `--summary` a Markdown summary; exits 1 on errors. Run by `check-plans.yaml`. |
-| `scripts/catalogue_rules.json` | Data for the checks: EM's states, distributors (with their states), the 87 allowed settings, number ranges, and the legacy retailer-name list. |
+| `scripts/validate_tariffs.py`, `scripts/test_validate_tariffs.py`, `scripts/VALIDATION.md`, `.github/workflows/validate-tariffs.yml` | Upstream's own validator (EM developer, 2026-12-23), its tests and notes, and **Validate tariff catalogue**. Not ours: keep them as upstream has them. |
+| `TARIFF_NOTES.md` | Upstream's notes on hand-made plans' sources and assumptions. |
+| `scripts/catalogue_rules.json` | Data for the checks: EM's states, distributors (with their states), the 97 allowed settings, number ranges, and the legacy retailer-name list. |
 | `scripts/submit_plan.py` | Turns a **Plan submission** issue (form answers as JSON) into a plan file and index entry, checks the plan and the whole catalogue, and writes them only if they pass. Writes `result.json`; always exits 0. |
 | `.github/ISSUE_TEMPLATE/plan_submission.yml`, `.github/workflows/plan-submission.yaml` | The submission form and its workflow: on an issue opened or edited, run `submit_plan.py`, then comment the errors, or push branch `plan-submission/issue-N`, open (or update) a PR that closes the issue, and start Plan checks, Tests, Security and Plan browser on its branch (GitHub holds a bot-opened PR's own workflows until a maintainer approves them). Needs *Allow GitHub Actions to create and approve pull requests* on. |
 | `.github/workflows/check-plans.yaml` | Runs `check_catalogue.py` on pushes to `main` and PRs touching `tariffs/` or `scripts/`, and by hand. |
@@ -56,7 +68,7 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
 | `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan UTA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
 | `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` and opens or updates the PR `import/uta` with its report, then starts Plan checks, Tests, Security and Plan browser on that branch. Never pushes to `main-v2`. |
-| `tariffs/` | EM's catalogue: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
+| `tariffs/` | EM's catalogue, one folder per state: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
 python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --out _build             # tariffs/ only (as published)
@@ -145,7 +157,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   as UTA's browser does.
 - Checks after a change: `node --check site/app.js`; build **both ways** (without and with `--convert`); open the
   list, a plan page, About (and Not available with `--convert`) with no console errors; postcodes 2580 (two
-  networks, NSW), 2620 (two states), 3000 (no catalogue plans on CitiPower yet), 4000, 6000 (WA: no plans).
+  networks, NSW), 2620 (two states), 3000 (CitiPower: converted plans only), 4000, 6000 (WA: no plans).
 
 ## Where EM's format comes from
 
@@ -167,8 +179,8 @@ Checked 2026-12-04 against `ha-energymanager/ha-energymanager` and `ha-energyman
 - **Times:** `HH:MM:SS`. Start = end means all day. End before start wraps midnight.
 - **Check rule:** the enabled import windows must cover all 24 hours with no overlap, and so must the enabled
   export windows. Every converted file is checked against this.
-- **Not modelled:** weekday/weekend, seasons, holidays, demand charges, controlled load, import block tiers, the
-  rate after a free-period cap.
+- **Not modelled:** weekday/weekend, seasons, holidays, demand charges, controlled load, import block tiers.
+  (The rate after a free-period cap is held since 2026-12-23: `other_free_excess_tariff`.)
 - **Distributors:** `input_select.electricity_distributor` options. The catalogue filter is an exact
   (case-insensitive) match on the index `dnsp`.
 
@@ -197,8 +209,8 @@ EM has one schedule for every day, so one day is converted:
 1. Lay out the day minute by minute with UTA's matching: the first non-default period whose window covers the
    minute, else the default period.
 2. A period whose rate (or first tier's rate) is 0 becomes **free**. Its cap is the first tier's `up_to_kwh`
-   (`other_free_kwh`, and `other_free_import_limit` on). EM has no field for the rate after the cap: lossy. More
-   than one free period: unsupported.
+   (`other_free_kwh`, and `other_free_import_limit` on); the second tier's rate is `other_free_excess_tariff` (0
+   when uncapped; a cap with no rate after it: 0, lossy). More than one free period: unsupported.
 3. Group the other periods by rate, highest first, and name the groups:
 
    | Distinct rates | Names (highest first) |
@@ -244,15 +256,18 @@ Taken from the hand-made plans, then Justin's rules. The dollar and SoC values a
 | `export_N_battery_limit` (export floor) | `BATTERY_EXPORT_SOC_LIMIT` (80) when battery export is on, keeping charge for the evening; `NO_BATTERY_EXPORT_SOC_LIMIT` (100) otherwise, so the battery never exports |
 
 ### Names, labels and files
-- `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, plus ` ({plan_id})` and
-  ` FiT {option}` when present. Labels must be unique across the whole index or EM rejects the catalogue.
+- `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, exactly CONTRIBUTING's
+  template. `{plan}` ends with ` ({plan_id})` (and ` FiT {option}`), e.g. "CovaU - SolarMax TOU (COV1117612MRE3) -
+  NSW - Essential Energy - 2026-07-01", so a retailer's same-name offers are separate plans (upstream's validator).
+  `split_plan` takes the ID back off (only a trailing group of capitals and digits); overrides and
+  `handmade_plans.json` match the plan without it. Labels must be unique across the whole index or EM rejects it.
 - `{plan}` is UTA's plan name tidied (`tidy_plan`): without the retailer, the state, the network (with its short
   forms, `NETWORK_WORDS`) and "Residential", whole words only. "SolarMax NSW Essential Residential TOU" →
   "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)".
 - Retailer: the AER's CDR brand for the UTA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
   GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported.
 - File name (`em_filename`): `{retailer}-{plan}-{plan ID}-{STATE}-{dnsp}-{YYYYMMDD}.json`, letters and digits per
-  part, e.g. `CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json`.
+  part, in the state's folder (`em_path`), e.g. `NSW/CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json`.
 - `provider` = retailer, `plan`, `state`, `dnsp` (EM name), `effective_from`, `source_checked` = UTA
   `source.checked`.
 
@@ -284,16 +299,24 @@ asking Justin.
 | 2026-12-15 | Justin | **The control values live in `scripts/em_rules.json`** so the EM developer can change them without code; the next import applies them. | |
 | 2026-12-15 | Claude | **AGL Solar Savers' hand-made override (sell 8 kWh a day from the battery at 8c) dropped**; GloBird SOLARPLUS keeps only "no grid charging" (its 8 kWh cap is now tiered from UTA's data). | Below the $0.30 battery rule; a fixed 8 kWh cap without battery export would only stop paid solar exports. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
+| 2026-12-23 | Justin | **Upstream's `main-v2` is merged into the fork (not synced over it)**, taking his state folders, new setting, validator and plans, and keeping the fork's tooling and catalogue. | GitHub's Sync fork would have discarded the fork's commits. |
+| 2026-12-23 | Justin | **The plan ID goes in the plan part of the label** ("SolarMax TOU (COV1117612MRE3)"), not after the date. | Upstream's validator allows one entry per retailer, plan, state, network and date; 605 converted plans share a name and date with a different offer (different rates or times). Fits CONTRIBUTING's label template exactly. |
+| 2026-12-23 | Claude | **The free window's rate after its cap is converted** (`other_free_excess_tariff` from the free period's second tier). | v2 holds it now; the converted values match the developer's hand-entered ones (CovaU SolarMax Essential 0.27478, Endeavour 0.3853, Solar Sharer Ausgrid 0.275). |
+| 2026-12-23 | Claude | **The 5 kept hand-made plans keep the fork's metadata fixes** (CovaU spelling, plan names, the later `source_checked`) over upstream's copies, with upstream's settings. The developer's 13 new Energex plans are kept as they are, beside UTA's versions (9 have one), until compared. | As the 2026-12-04 decisions. |
+| 2026-12-23 | Claude | **The `--convert` preview leaves out ended plans**, as the import does. | UTA has a few ended plans twice (old and new file names), which clashed. |
 
 ## Catalogue checks
 `check_catalogue.py` checks each plan and the index. Errors fail the check; warnings are listed only.
-- **EM's own rules:** format `energy_manager_custom_tariff` v1; exactly the 87 settings from EM's `Validate`
-  (`catalogue_rules.json`); booleans true/false; numbers finite and in EM's ranges (`em_helpers.yaml`: tariffs 0–1,
-  kWh 0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each
-  cover 24 hours with no overlap; index format, unique labels and file names, safe file names.
+- **EM's own rules:** format `energy_manager_custom_tariff` v2; exactly the 97 settings (`catalogue_rules.json`);
+  booleans true/false; numbers finite and in EM's ranges (`em_helpers.yaml`: tariffs 0–1, feed-in excess −1–1, kWh
+  0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each
+  cover 24 hours with no overlap; index format, unique labels and file names, file `<STATE>/<safe name>.json` in
+  the plan's state folder; one entry per retailer, plan, state, network and start date (as upstream's validator).
+- **Free allowance:** warning when `other_free_excess_tariff` isn't 0 without an allowance.
 - **v2 feed-in limits:** the 9 v2 settings present; `limit_type` and `limit_reset` from the allowed values
   (`catalogue_rules.json` `select_values`); for an enabled slot `export_N_limit` is on exactly when the type is
-  `fixed`, and `tiered` has an allowance above 0. Warnings: `fixed` with 0 kWh; `none` with leftover kWh or excess.
+  `fixed`, and `tiered` has an allowance above 0. Warning: `none` with leftover kWh or excess (a 0 kWh fixed cap is
+  valid, as upstream says).
 - **Template fillers:** `x`, `{provider}`-style placeholders, `x` in a date (`202x-10-03`) or time (`xx:xx:xx`).
 - **Dates:** real dates; `effective_from` from 2020 to next year; `source_checked` not in the future.
 - **Names:** the file's `name` is the index label (EM's export writes the dropdown's selected item, e.g. "Refresh
@@ -315,11 +338,13 @@ asking Justin.
   totals in `CLAUDE-TODO.md` (status line) and the CovaU Solar Max check below.
 - **Checks after any change:**
   - `ruff check .` and `python3 -m pytest -q` pass; a new check in `check_catalogue.py` gets a test in `tests/`.
-  - `python3 scripts/check_catalogue.py --uta-repo ../Utility-Tariff-Assistant` passes on `tariffs/`, and on
-    `_build/tariffs/` after a `--convert` build.
+  - `python3 scripts/check_catalogue.py --uta-repo ../Utility-Tariff-Assistant` and upstream's
+    `python3 scripts/validate_tariffs.py` pass on `tariffs/`, and on `_build/tariffs/` after a `--convert` build
+    (`--tariffs`).
   - Every output passes EM's 24-hour import and export check (no gaps, no overlaps).
   - No duplicate labels or file names.
-  - The converted `CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json` matches the hand-made
+  - The converted `NSW/CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json` matches the hand-made
     `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` (v1, upstream `main`) in every enabled import slot and
     in the feed-in times and rates. By design it differs in export 1: `tiered` (30 kWh, then $0.05) with battery
-    export off (15c < $0.30), where the hand-made file has a fixed 30 kWh cap with battery export on.
+    export off (15c < $0.30), where the hand-made file has a fixed 30 kWh cap with battery export on. Free import:
+    50 kWh, then 0.27478 (as the developer's v2 hand-made file).

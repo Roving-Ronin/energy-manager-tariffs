@@ -308,7 +308,8 @@ const COLUMNS = [
 
 function planHref(p) {
   const q = route().params.get("postcode") || savedPostcode();
-  return `#/plan/${encodeURIComponent(p.doc.state)}/${encodeURIComponent(p.file)}${q ? `?postcode=${encodeURIComponent(q)}` : ""}`;
+  // p.file is the catalogue path, state folder first ("NSW/…json"), so the link is #/plan/NSW/…json
+  return `#/plan/${p.file.split("/").map(encodeURIComponent).join("/")}${q ? `?postcode=${encodeURIComponent(q)}` : ""}`;
 }
 
 function postcodeNote(pc, plans) {
@@ -481,7 +482,7 @@ function controlSettings(e, imp, exp) {
     const cap = ent(e, "boolean", "free_import_limit") ? ent(e, "number", "free_kwh") : 0;
     items.push(`Free window ${windowText(free.windows[0])}: charge the battery from the grid` +
       (ent(e, "boolean", "free_force_import") ? " and force import" : "") +
-      (cap ? `, up to ${cap} kWh a day` : "") +
+      (cap ? `, up to ${cap} kWh a day (then ${cents(ent(e, "number", "free_excess_tariff") || 0)}/kWh)` : "") +
       (ent(e, "boolean", "free_1_restrict") ? `; battery use restricted while under ${ent(e, "number", "free_1_battery_restrict_under")}%` : "") + ".");
   }
   const charging = imp.filter((s) => s.key !== "free" && s.charge);
@@ -518,7 +519,7 @@ function availability(p, code) {
 
 function download(p) {
   const blob = new Blob([JSON.stringify(p.doc, null, 2) + "\n"], { type: "application/json" });
-  const a = h("a", { href: URL.createObjectURL(blob), download: p.file });
+  const a = h("a", { href: URL.createObjectURL(blob), download: p.file.split("/").pop() });
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -533,7 +534,9 @@ async function renderPlan(state, file, params) {
     app.replaceChildren(h("h1", {}, "Plan not found"), h("p", {}, h("a", { href: "#/" }, "Back to the plans")));
     return;
   }
-  document.title = `${p.doc.provider}: ${p.doc.plan} - Energy Manager`;
+  // The plan ID is in the plan name (so same-name offers stay apart) and shown below as Plan ID
+  const planName = p.doc.plan.replace(/ \([A-Z0-9]*\d[A-Z0-9]*(?: FiT \w+)?\)$/, "");
+  document.title = `${p.doc.provider}: ${planName} - Energy Manager`;
   const e = p.doc.entities;
   const imp = importSlots(e);
   const exp = exportSlots(e);
@@ -565,7 +568,7 @@ async function renderPlan(state, file, params) {
     h("div", { class: "card" },
       h("div", { class: "plan-head" },
         h("div", {},
-          h("h1", {}, `${p.doc.provider}: ${p.doc.plan}`),
+          h("h1", {}, `${p.doc.provider}: ${planName}`),
           h("div", {}, badges(p, { features: true }))),
         h("div", { class: "actions" },
           h("button", { class: p.in_em ? "btn" : "btn primary", onclick: () => download(p) }, "Download Energy Manager file"),
@@ -599,7 +602,7 @@ async function renderPlan(state, file, params) {
         ? h("div", { class: "notice warn" }, h("b", {}, "Simplified for Energy Manager. "),
           "Energy Manager can't hold everything in this plan:", h("ul", {}, p.losses.map((t) => h("li", {}, t))))
         : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
-    p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ")}.`) : null,
+    p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ").replace(/\.$/, "")}.`) : null,
     availability(p, params.get("postcode") || ""),
     h("div", { class: "grid-2" },
       h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"), timeline(imp), legend(imp),
@@ -734,7 +737,7 @@ async function render() {
     if (notAvailable) notAvailable.hidden = !lib.converted;
     const about = document.querySelector('[data-nav="about"]');
     if (about) about.textContent = lib.converted ? "How plans are converted" : "About";
-    if (parts[0] === "plan" && parts.length >= 3) await renderPlan(parts[1], parts.slice(2).join("/"), params);
+    if (parts[0] === "plan" && parts.length >= 3) await renderPlan(parts[1], parts.slice(1).join("/"), params);
     else if (parts[0] === "unsupported" && lib.converted) await renderUnsupported(params);
     else if (parts[0] === "about") await renderAbout();
     else await renderList(params);

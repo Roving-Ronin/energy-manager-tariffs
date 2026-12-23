@@ -7,7 +7,7 @@ from conftest import REPO, read
 
 import check_catalogue as cc
 
-SOLSTICE = "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json"
+SOLSTICE = "TAS/SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json"
 
 
 def export(tariffs):
@@ -37,7 +37,7 @@ def submit(tmp_path, tariffs, uta, sub):
 def test_good_export_is_added(tmp_path, tariffs, uta):
     res = submit(tmp_path, tariffs, uta, answers(tariffs))
     assert res["ok"], res
-    assert res["file"] == "SolsticeEnergy-SolsticeSaver-TAS-TasNetworks-20261101.json"
+    assert res["file"] == "TAS/SolsticeEnergy-SolsticeSaver-TAS-TasNetworks-20261101.json"
     plan = read(tariffs / res["file"])
     assert plan["name"] == res["label"] == "Solstice Energy - Solstice Saver - TAS - TasNetworks - 2026-11-01"
     assert plan["provider"] == "Solstice Energy" and plan["effective_from"] == "2026-11-01"
@@ -80,3 +80,13 @@ def test_version_1_export_is_refused(tmp_path, tariffs, uta):
     sub = answers(tariffs)
     sub["plan_json"] = sub["plan_json"].replace('"version": 2', '"version": 1', 1)
     assert "Energy Manager 2.2" in unchanged_after(tmp_path, tariffs, uta, sub)
+
+
+def test_export_without_free_excess_is_filled(tmp_path, tariffs, uta):
+    """An export from before other_free_excess_tariff: 0 is filled in when there's no free allowance."""
+    doc = json.loads(export(tariffs))
+    doc["entities"].pop("input_number.other_free_excess_tariff")
+    doc["entities"]["input_boolean.other_free_import_limit"] = False
+    res = submit(tmp_path, tariffs, uta, answers(tariffs, plan_json=json.dumps(doc)))
+    assert res["ok"], res
+    assert read(tariffs / res["file"])["entities"]["input_number.other_free_excess_tariff"] == 0

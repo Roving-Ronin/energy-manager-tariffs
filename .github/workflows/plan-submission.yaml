@@ -165,6 +165,7 @@ jobs:
           # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
           # start all four on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
+          gh workflow run validate-tariffs.yml --repo "$REPO" --ref "$branch"   # upstream's own validator
           gh workflow run tests.yaml --repo "$REPO" --ref "$branch"
           gh workflow run security.yaml --repo "$REPO" --ref "$branch"
           gh workflow run pages.yaml --repo "$REPO" --ref "$branch"   # builds only: it publishes main-v2 alone

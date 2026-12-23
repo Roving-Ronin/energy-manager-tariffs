@@ -49,7 +49,8 @@ Most plans arrive from the library each week, so check the plan browser first.
 
 Export the plan from Energy Manager 2.2 or later, then open a new issue with the **Plan submission** form and paste the export.
 A workflow builds the plan file and its `index.json` entry, checks it, and opens a pull request (or comments on the
-issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/check-plans.yaml`: Energy
+issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/validate-tariffs.yml`
+(see [scripts/VALIDATION.md](scripts/VALIDATION.md)) and by `.github/workflows/check-plans.yaml`: Energy
 Manager's format and ranges, 24-hour coverage, no leftover template values (`x`, `202x-…`), names and labels that
 match, Energy Manager's network names and the AER's retailer names. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -62,5 +63,6 @@ python3 scripts/build_em_catalogue.py --uta-repo ../Utility-Tariff-Assistant --o
 python3 -m http.server -d _build/site 8000
 ```
 
-`scripts/uta_to_em.py` can also convert the Utility Tariff Assistant's residential plans to Energy Manager's format
-(`--convert`); that isn't switched on yet. The rules are in [CLAUDE.md](CLAUDE.md).
+`--convert` adds a preview of the next import (every plan the library would convert) to the build. Building needs
+the library's pricing engine: `pip install -r ../Utility-Tariff-Assistant/requirements_engine.txt`. The conversion
+rules are in [CLAUDE.md](CLAUDE.md).
