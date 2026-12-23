@@ -1,9 +1,9 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "Aurora Energy - + on Time of Use (AUR1119268RRE2) - TAS - TasNetworks - 2026-11-11",
+  "name": "Aurora Energy - aurora+ on Time of Use (AUR1119268RRE2) - TAS - TasNetworks - 2026-11-11",
   "provider": "Aurora Energy",
-  "plan": "+ on Time of Use (AUR1119268RRE2)",
+  "plan": "aurora+ on Time of Use (AUR1119268RRE2)",
   "state": "TAS",
   "dnsp": "TasNetworks",
   "effective_from": "2026-11-11",
