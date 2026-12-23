@@ -98,6 +98,10 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 5. Each converted plan's index entry gets `excluded_postcodes` (sorted, unique 4-digit strings, from the UTA plan's
    own list; left out when empty): postcodes on its network where Energy Made Easy says it isn't sold. Not in the
    plan file. Energy Manager's postcode input `input_text.postcode` (developer, 2026-12-23) hides the plan there.
+   It also gets `limitations`: what EM can't hold exactly (`uta_to_em.LIMITATIONS`, from `convert()`'s notes and the
+   plan's demand charges): `weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`,
+   `free_cap_rate_unknown`, in that order, left out when none. The plan is still converted (simplified as below); the
+   flag lets EM warn or filter (943 plans, 2026-12-23).
    It also gets `plan_types`, the library engine's `plan_types()` of the UTA plan (Single Rate or Time of Use,
    Demand, EV Plan; title case since engine 0.6.0), for the browser's Plan Type filter (`import_uta.types_of`).
 6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
@@ -252,9 +256,9 @@ EM has one schedule for every day, so one day is converted:
 3. Each slot's rate is its period's rate, or its first tier's rate.
 4. **Limits (v2):**
    - No cap → `limit_type` `none`, `export_N_kwh` 0, excess 0, `export_N_limit` off.
-   - Cap with nothing paid after it → `fixed`: `export_N_kwh` = cap, `export_N_limit` on (EM stops exporting).
-   - Cap with a lower rate after it → `tiered`: `export_N_kwh` = allowance, `excess_tariff` = the rate after it,
-     `export_N_limit` off; exports go on. Not a loss (note "tiered feed-in"). Battery-export windows too (e.g.
+   - Any cap → `tiered`: `export_N_kwh` = allowance, `excess_tariff` = the rate after it (0 when nothing is paid
+     after it: a retailer stops paying, it doesn't stop exports; Justin, 2026-12-23, as the EM developer
+     suggested), `export_N_limit` off; exports go on. `fixed` (EM stops exporting) isn't written by the converter. Not a loss (note "tiered feed-in"). Battery-export windows too (e.g.
      CovaU SolarMax 18:00-21:00, $0.15 for 30 kWh then $0.05: the EM developer's own tiered example).
    - `limit_reset` is always `local_day` (UTA's caps are daily). A capped period split over 2 slots gives each
      slot the full allowance: lossy.
@@ -324,6 +328,8 @@ asking Justin.
 | 2026-12-23 | Claude | **The free window's rate after its cap is converted** (`other_free_excess_tariff` from the free period's second tier). | v2 holds it now; the converted values match the developer's hand-entered ones (CovaU SolarMax Essential 0.27478, Endeavour 0.3853, Solar Sharer Ausgrid 0.275). |
 | 2026-12-23 | Claude | **The 5 kept hand-made plans keep the fork's metadata fixes** (CovaU spelling, plan names, the later `source_checked`) over upstream's copies, with upstream's settings. The developer's 13 new Energex plans are kept as they are, beside UTA's versions (9 have one), until compared. | As the 2026-12-04 decisions. |
 | 2026-12-23 | Claude | **The `--convert` preview leaves out ended plans**, as the import does. | UTA has a few ended plans twice (old and new file names), which clashed. |
+| 2026-12-23 | Justin | **A feed-in that pays nothing after its allowance is `tiered` with excess 0**, not `fixed` (12 converted slots). Replaces the 2026-12-04 use of a stopping cap for unpaid feed-in. | The EM developer's suggestion: the plan stops paying, it doesn't stop exports; his validator accepts a 0 excess. |
+| 2026-12-23 | Justin | **Plans EM can't hold exactly stay in, flagged** (`limitations` in the index): weekend rates 366, seasonal rates 314, block tiers 261, demand charges 252. | The EM developer's suggestion: flag them rather than only simplify, so EM can warn or filter. |
 | 2026-12-23 | Justin | **The weekly import publishes straight to `main-v2`** when every check passes; on a failed check it opens the review PR instead and fails the run. Replaces "weekly by PR" (2026-12-05). `IMPORT_MODE=pr` keeps the PR route for a repo that wants it. | No one should have to approve each week's routine update; a failure still gets a person's eyes. |
 | 2026-12-23 | Justin | **The EM developer's 13 Energex plans: 11 replaced by UTA's versions, 2 kept** (Diamond Everyday ×2, not in UTA). 9 matched exactly; OVO Free 4 ×2 differed only by his estimated 24 kWh fair-use cap, and UTA's uncapped data is used. Hand-made plans are one-offs for plans UTA can't get; the submission form stays for those. | He built them from UTA's files (`TARIFF_NOTES.md`); the import keeps them current from now on. |
 | 2026-12-23 | Justin | **Plan types from the library** (`plan_types` in index entries, UTA's own function), for converted plans only; hand-made plans get none. | Hand-made plans are one-offs; the catalogue is meant to come from UTA, so types match UTA's browser. |
@@ -344,6 +350,8 @@ asking Justin.
   valid, as upstream says).
 - **Template fillers:** `x`, `{provider}`-style placeholders, `x` in a date (`202x-10-03`) or time (`xx:xx:xx`).
 - **Dates:** real dates; `effective_from` from 2020 to next year; `source_checked` not in the future.
+- **Limitations:** an index entry's optional `limitations` lists keys from `catalogue_rules.json` `limitations`,
+  each once, in that order.
 - **Plan types:** an index entry's optional `plan_types` lists types from `catalogue_rules.json` `plan_types`
   (Single Rate, Time of Use, Demand, EV Plan), each once, in that order, with exactly one of Single Rate and Time of
   Use.

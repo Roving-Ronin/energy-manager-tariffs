@@ -1,7 +1,7 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-23T12:35:03Z",
+  "updated_at": "2026-12-23T12:53:28Z",
   "plans": [
     {
       "label": "1st Energy - Home Choice (LCL1116709MRE4) - ACT - Evoenergy - 2026-10-01",
@@ -16,6 +16,9 @@
       "plan_id": "LCL1116709MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -122,6 +125,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -138,6 +144,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -169,6 +178,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -184,6 +196,9 @@
       "plan_id": "ACT62937SRE16",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -199,6 +214,9 @@
       "plan_id": "ACT1015448MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -214,6 +232,9 @@
       "plan_id": "ACT62938SRE16",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -229,6 +250,9 @@
       "plan_id": "ACT1015410MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -244,6 +268,9 @@
       "plan_id": "ACT1015411MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -319,6 +346,9 @@
       "plan_id": "ACT1015453MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -530,6 +560,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -995,6 +1028,9 @@
       "plan_id": "ORI1165375MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1025,6 +1061,9 @@
       "plan_id": "ORI1165483MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1085,6 +1124,9 @@
       "plan_id": "ORI1225548MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -1100,6 +1142,9 @@
       "plan_id": "ORI1221954MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -1130,6 +1175,9 @@
       "plan_id": "RED552773MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1145,6 +1193,9 @@
       "plan_id": "RED552774MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1190,6 +1241,9 @@
       "plan_id": "RED552189MRE15",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1235,6 +1289,9 @@
       "plan_id": "RED552320MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1250,6 +1307,9 @@
       "plan_id": "RED552319MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1281,6 +1341,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -1341,6 +1404,9 @@
       "plan_id": "RED552407MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1356,6 +1422,9 @@
       "plan_id": "RED552404MRE17",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1372,6 +1441,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -1417,6 +1489,9 @@
       "plan_id": "RED899462MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1432,6 +1507,9 @@
       "plan_id": "RED899421MRE7",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1463,6 +1541,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -1538,6 +1619,9 @@
       "plan_id": "RED552655MRE16",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1553,6 +1637,9 @@
       "plan_id": "RED552676MRE16",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -1618,6 +1705,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1655,6 +1745,9 @@
       "plan_id": "1ST1203980MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1694,6 +1787,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1732,6 +1828,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1750,6 +1849,9 @@
       "plan_id": "1ST1122863SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1770,6 +1872,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1788,6 +1893,9 @@
       "plan_id": "AGL1067187MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1808,6 +1916,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1826,6 +1937,9 @@
       "plan_id": "AGL1189572MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1846,6 +1960,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1864,6 +1981,9 @@
       "plan_id": "AGL1067165MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1884,6 +2004,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1902,6 +2025,9 @@
       "plan_id": "AGL1189544MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1922,6 +2048,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1940,6 +2069,9 @@
       "plan_id": "AGL1189563MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1960,6 +2092,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -1978,6 +2113,9 @@
       "plan_id": "AGL1055961MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -1998,6 +2136,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2016,6 +2157,9 @@
       "plan_id": "AGL1056035MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2036,6 +2180,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2054,6 +2201,9 @@
       "plan_id": "AGL1123050SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2074,6 +2224,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2092,6 +2245,9 @@
       "plan_id": "AGL1175224MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2112,6 +2268,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2151,6 +2311,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2170,6 +2333,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2209,6 +2376,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2228,6 +2398,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2267,6 +2441,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2285,6 +2462,9 @@
       "plan_id": "ALI1138350SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2306,6 +2486,11 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2325,6 +2510,11 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2383,6 +2573,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2401,6 +2594,9 @@
       "plan_id": "ALI1218282MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2441,6 +2637,11 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2478,6 +2679,9 @@
       "plan_id": "ALI1127304SBE6",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2517,6 +2721,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2535,6 +2742,9 @@
       "plan_id": "AMB1126212SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2593,6 +2803,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2612,6 +2825,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2633,6 +2850,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2652,6 +2873,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2691,6 +2915,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2710,6 +2937,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2731,6 +2962,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2749,6 +2984,9 @@
       "plan_id": "COV1117995SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2788,6 +3026,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2825,6 +3066,9 @@
       "plan_id": "DIA1123067MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2864,6 +3108,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2883,6 +3130,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2901,6 +3151,9 @@
       "plan_id": "DOD1042540MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2959,6 +3212,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -2978,6 +3234,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -2999,6 +3258,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3019,6 +3281,9 @@
         "Single Rate",
         "EV Plan"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3037,6 +3302,9 @@
       "plan_id": "ENG1208727MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3057,6 +3325,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3075,6 +3346,9 @@
       "plan_id": "ENG1208757MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3095,6 +3369,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3114,6 +3391,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3132,6 +3412,9 @@
       "plan_id": "ENG1229268MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3153,6 +3436,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3172,6 +3459,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3193,6 +3484,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3213,6 +3508,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3231,6 +3530,9 @@
       "plan_id": "ENG1229150MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3251,6 +3553,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3269,6 +3574,9 @@
       "plan_id": "ENG1229180MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3290,6 +3598,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3310,6 +3622,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3328,6 +3644,9 @@
       "plan_id": "ENG1207653MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3348,6 +3667,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3366,6 +3688,9 @@
       "plan_id": "ENG1207674MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3386,6 +3711,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3405,6 +3733,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3423,6 +3754,9 @@
       "plan_id": "ENG1229882MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3444,6 +3778,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3463,6 +3801,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3484,6 +3826,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3504,6 +3850,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3522,6 +3872,9 @@
       "plan_id": "ENG1228500MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3542,6 +3895,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3560,6 +3916,9 @@
       "plan_id": "ENG1228530MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3581,6 +3940,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3601,6 +3964,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3619,6 +3986,9 @@
       "plan_id": "ENG1208805MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3639,6 +4009,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3657,6 +4030,9 @@
       "plan_id": "ENG1208834MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3678,6 +4054,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3698,6 +4078,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3716,6 +4100,9 @@
       "plan_id": "ENG1229931MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3736,6 +4123,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3754,6 +4144,9 @@
       "plan_id": "ENG1229961MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3775,6 +4168,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3795,6 +4192,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3813,6 +4214,9 @@
       "plan_id": "ENG1207626MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3833,6 +4237,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3851,6 +4258,9 @@
       "plan_id": "ENG1207647MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3871,6 +4281,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3890,6 +4303,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3908,6 +4324,9 @@
       "plan_id": "ENG1229599MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3929,6 +4348,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3948,6 +4371,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -3969,6 +4396,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -3989,6 +4420,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4007,6 +4442,9 @@
       "plan_id": "ENG1207599MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4027,6 +4465,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4046,6 +4487,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4064,6 +4508,9 @@
       "plan_id": "ENG1228878MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4085,6 +4532,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4104,6 +4555,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4125,6 +4580,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4145,6 +4604,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4163,6 +4626,9 @@
       "plan_id": "ENG1208766MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4183,6 +4649,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4201,6 +4670,9 @@
       "plan_id": "ENG1208796MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4222,6 +4694,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4242,6 +4718,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4260,6 +4740,9 @@
       "plan_id": "ENG1207545MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4280,6 +4763,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4298,6 +4784,9 @@
       "plan_id": "ENG1207566MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4318,6 +4807,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4337,6 +4829,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4355,6 +4850,9 @@
       "plan_id": "ENG1229476MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4376,6 +4874,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4395,6 +4897,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4416,6 +4922,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4436,6 +4946,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4454,6 +4968,9 @@
       "plan_id": "ENG1207518MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4474,6 +4991,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4492,6 +5012,9 @@
       "plan_id": "ENG1207539MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4513,6 +5036,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4533,6 +5060,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4551,6 +5082,9 @@
       "plan_id": "ENG1229609MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4572,6 +5106,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4591,6 +5129,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4612,6 +5154,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4630,6 +5176,9 @@
       "plan_id": "ENG1229892MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4650,6 +5199,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4668,6 +5220,9 @@
       "plan_id": "ENG1229922MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4689,6 +5244,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4709,6 +5268,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4727,6 +5290,9 @@
       "plan_id": "ENG1207491MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4747,6 +5313,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4765,6 +5334,9 @@
       "plan_id": "ENG1207512MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4785,6 +5357,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4804,6 +5379,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4822,6 +5400,9 @@
       "plan_id": "ENG1229762MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4843,6 +5424,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4862,6 +5447,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4883,6 +5472,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4903,6 +5496,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4921,6 +5518,9 @@
       "plan_id": "ENG1229772MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4941,6 +5541,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -4959,6 +5562,9 @@
       "plan_id": "ENG1229802MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4980,6 +5586,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5000,6 +5610,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5018,6 +5632,9 @@
       "plan_id": "ENG1220923MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5038,6 +5655,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5056,6 +5676,9 @@
       "plan_id": "ENG1220953MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5076,6 +5699,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5094,6 +5720,9 @@
       "plan_id": "ENG1228391MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5115,6 +5744,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5135,6 +5768,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5153,6 +5790,9 @@
       "plan_id": "ENG1207437MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5173,6 +5813,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5191,6 +5834,9 @@
       "plan_id": "ENG1207458MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5212,6 +5858,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5232,6 +5882,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5250,6 +5904,9 @@
       "plan_id": "ENG1207428MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5270,6 +5927,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5288,6 +5948,9 @@
       "plan_id": "ENG1228806MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5308,6 +5971,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5326,6 +5992,9 @@
       "plan_id": "ENG1228836MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5347,6 +6016,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5366,6 +6039,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5461,6 +6138,10 @@
       "plan_id": "ENE360363MRE28",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5576,6 +6257,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5613,6 +6297,9 @@
       "plan_id": "FP11199358SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5652,6 +6339,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5670,6 +6360,9 @@
       "plan_id": "FXP1125558SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5690,6 +6383,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5749,6 +6445,9 @@
         "Single Rate",
         "Demand"
       ],
+      "limitations": [
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5807,6 +6506,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5845,6 +6547,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5863,6 +6568,9 @@
       "plan_id": "GLO1221513MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5902,6 +6610,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5940,6 +6651,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -5958,6 +6672,9 @@
       "plan_id": "GLO1136643SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -5997,6 +6714,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6034,6 +6754,9 @@
       "plan_id": "GLO1221555MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6111,6 +6834,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6130,6 +6856,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6151,6 +6880,9 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6169,6 +6901,9 @@
       "plan_id": "KOG1060521MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6208,6 +6943,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6227,6 +6965,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6245,6 +6986,9 @@
       "plan_id": "KOG1060494MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6284,6 +7028,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6302,6 +7049,9 @@
       "plan_id": "KOG1060486MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6341,6 +7091,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6379,6 +7132,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6399,6 +7155,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6418,6 +7178,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6457,6 +7221,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6477,6 +7244,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6496,6 +7267,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6535,6 +7310,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6555,6 +7333,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6574,6 +7356,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6613,6 +7399,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6632,6 +7421,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6653,6 +7446,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6671,6 +7468,9 @@
       "plan_id": "MOM915980SRE5",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6710,6 +7510,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6729,6 +7532,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6750,6 +7557,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6768,6 +7579,9 @@
       "plan_id": "MOM1151224MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6808,6 +7622,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6828,6 +7646,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6846,6 +7668,9 @@
       "plan_id": "NTR1042699MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6885,6 +7710,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6922,6 +7750,9 @@
       "plan_id": "NTR1206846MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -6961,6 +7792,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -6999,6 +7833,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7018,6 +7856,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7057,6 +7899,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7075,6 +7920,9 @@
       "plan_id": "OVO1110156SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7096,6 +7944,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7114,6 +7965,9 @@
       "plan_id": "OVO704442MRE26",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7153,6 +8007,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7171,6 +8028,9 @@
       "plan_id": "ORI1145776MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7210,6 +8070,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7247,6 +8110,9 @@
       "plan_id": "ORI1140506MRE5",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7286,6 +8152,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7323,6 +8192,9 @@
       "plan_id": "ORI1140514MRE5",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7362,6 +8234,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7400,6 +8275,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7418,6 +8296,9 @@
       "plan_id": "ORI1140527MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7475,6 +8356,9 @@
       "plan_id": "ORI1140534MRE5",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7552,6 +8436,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7570,6 +8457,9 @@
       "plan_id": "ORI1221934MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7609,6 +8499,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7627,6 +8520,9 @@
       "plan_id": "PSH1060431MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7647,6 +8543,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7665,6 +8564,9 @@
       "plan_id": "PSH1221623SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7704,6 +8606,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7723,6 +8628,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7741,6 +8649,9 @@
       "plan_id": "PSH1060409MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7780,6 +8691,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7799,6 +8713,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7817,6 +8734,9 @@
       "plan_id": "SUM1122164SRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7875,6 +8795,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7894,6 +8817,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7933,6 +8860,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -7952,6 +8882,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -7991,6 +8925,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -8010,6 +8947,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2109",
@@ -8049,6 +8990,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -8067,6 +9011,9 @@
       "plan_id": "TAN916472MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2109",
@@ -8106,6 +9053,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2109",
         "2314"
@@ -8139,6 +9089,10 @@
       "plan_id": "1ST1213182MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -8169,6 +9123,10 @@
       "plan_id": "1ST1203987MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -8199,6 +9157,10 @@
       "plan_id": "1ST1122804MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -8244,6 +9206,10 @@
       "plan_id": "1ST1122870SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -8270,6 +9236,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8291,6 +9261,10 @@
       "plan_id": "AGL1067192MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8314,6 +9288,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8335,6 +9313,10 @@
       "plan_id": "AGL1189587MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8358,6 +9340,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8379,6 +9365,10 @@
       "plan_id": "AGL1189594MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8402,6 +9392,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8423,6 +9417,10 @@
       "plan_id": "AGL1189642MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8446,6 +9444,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8467,6 +9469,10 @@
       "plan_id": "AGL1067162MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8490,6 +9496,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8511,6 +9521,9 @@
       "plan_id": "AGL1055971MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8534,6 +9547,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8555,6 +9572,9 @@
       "plan_id": "AGL1056030MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8578,6 +9598,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8600,6 +9624,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2535",
         "2538",
@@ -8621,6 +9649,9 @@
       "plan_id": "AGL1175225MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2535",
@@ -8970,6 +10001,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2114",
         "2115",
@@ -9295,6 +10329,10 @@
       "plan_id": "ACT1059409MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2114",
@@ -9622,6 +10660,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2114",
         "2115",
@@ -9947,6 +10989,10 @@
       "plan_id": "ACT858907MRE7",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2114",
@@ -10274,6 +11320,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2114",
         "2115",
@@ -10600,6 +11650,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2114",
         "2115",
@@ -10777,6 +11830,10 @@
       "plan_id": "ALI1220883MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10807,6 +11864,10 @@
       "plan_id": "ALI1220985MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10837,6 +11898,10 @@
       "plan_id": "ALI1215443MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10852,6 +11917,9 @@
       "plan_id": "ALI1138349SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -10897,6 +11965,10 @@
       "plan_id": "ALI1215508MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10912,6 +11984,10 @@
       "plan_id": "ALI1218286MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10957,6 +12033,10 @@
       "plan_id": "ALI1127322SRE7",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -10987,6 +12067,9 @@
       "plan_id": "AMB1127896SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11002,6 +12085,10 @@
       "plan_id": "AMB1126213SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -11048,6 +12135,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ]
     },
     {
@@ -11064,6 +12155,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ]
     },
     {
@@ -11079,6 +12174,10 @@
       "plan_id": "COV1118744SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -11095,6 +12194,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -11110,6 +12212,10 @@
       "plan_id": "COV1147445MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -11141,6 +12247,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ]
     },
     {
@@ -11157,6 +12267,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "seasonal_rates",
+        "demand_charge"
       ]
     },
     {
@@ -11172,6 +12286,9 @@
       "plan_id": "COV1117996SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11217,6 +12334,10 @@
       "plan_id": "DIA1123083MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -11247,6 +12368,9 @@
       "plan_id": "DIA1123107SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11262,6 +12386,10 @@
       "plan_id": "DIA1123091SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -11277,6 +12405,9 @@
       "plan_id": "DOD1042544MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11307,6 +12438,9 @@
       "plan_id": "DOD1110276SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11337,6 +12471,9 @@
       "plan_id": "DOD14504SRE12",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -11353,6 +12490,10 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11396,6 +12537,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11437,6 +12581,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11477,6 +12625,9 @@
       "plan_id": "ENG1208307MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11520,6 +12671,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11560,6 +12715,9 @@
       "plan_id": "ENG1208734MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11602,6 +12760,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11642,6 +12804,9 @@
       "plan_id": "ENG1208764MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11684,6 +12849,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11725,6 +12893,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11765,6 +12937,9 @@
       "plan_id": "ENG1229275MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11808,6 +12983,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11850,6 +13029,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11890,6 +13073,9 @@
       "plan_id": "ENG1229157MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -11932,6 +13118,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -11972,6 +13162,9 @@
       "plan_id": "ENG1229187MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12015,6 +13208,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12055,6 +13252,9 @@
       "plan_id": "ENG1208553MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12097,6 +13297,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12137,6 +13341,9 @@
       "plan_id": "ENG1208562MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12179,6 +13386,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12220,6 +13430,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12260,6 +13474,9 @@
       "plan_id": "ENG1229889MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12303,6 +13520,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12345,6 +13566,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12385,6 +13610,9 @@
       "plan_id": "ENG1228507MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12427,6 +13655,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12467,6 +13699,9 @@
       "plan_id": "ENG1228537MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12510,6 +13745,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12550,6 +13789,9 @@
       "plan_id": "ENG1208812MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12592,6 +13834,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12632,6 +13878,9 @@
       "plan_id": "ENG1208841MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12675,6 +13924,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12715,6 +13968,9 @@
       "plan_id": "ENG1229938MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12757,6 +14013,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12797,6 +14057,9 @@
       "plan_id": "ENG1229968MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12840,6 +14103,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12880,6 +14147,9 @@
       "plan_id": "ENG1208541MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -12922,6 +14192,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -12962,6 +14236,9 @@
       "plan_id": "ENG1208550MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13004,6 +14281,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13045,6 +14325,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13085,6 +14369,9 @@
       "plan_id": "ENG1229606MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13128,6 +14415,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13170,6 +14461,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13210,6 +14505,9 @@
       "plan_id": "ENG1208529MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13252,6 +14550,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13293,6 +14595,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13333,6 +14638,9 @@
       "plan_id": "ENG1228885MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13376,6 +14684,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13418,6 +14730,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13458,6 +14774,9 @@
       "plan_id": "ENG1208773MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13500,6 +14819,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13540,6 +14863,9 @@
       "plan_id": "ENG1208803MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13583,6 +14909,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13623,6 +14953,9 @@
       "plan_id": "ENG1208505MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13665,6 +14998,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13705,6 +15042,9 @@
       "plan_id": "ENG1208514MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13747,6 +15087,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13788,6 +15131,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13828,6 +15175,9 @@
       "plan_id": "ENG1229483MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13871,6 +15221,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13913,6 +15267,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -13953,6 +15311,9 @@
       "plan_id": "ENG1208493MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -13995,6 +15356,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14035,6 +15400,9 @@
       "plan_id": "ENG1208502MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14078,6 +15446,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14118,6 +15490,9 @@
       "plan_id": "ENG1208373MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14160,6 +15535,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14201,6 +15580,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14241,6 +15623,9 @@
       "plan_id": "ENG1229616MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14284,6 +15669,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14326,6 +15715,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14366,6 +15759,9 @@
       "plan_id": "ENG1229899MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14408,6 +15804,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14448,6 +15848,9 @@
       "plan_id": "ENG1229929MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14491,6 +15894,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14531,6 +15938,9 @@
       "plan_id": "ENG1208481MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14573,6 +15983,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14614,6 +16028,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14654,6 +16071,9 @@
       "plan_id": "ENG1229769MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14697,6 +16117,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14737,6 +16161,9 @@
       "plan_id": "ENG1208361MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14779,6 +16206,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14819,6 +16250,9 @@
       "plan_id": "ENG1208370MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14861,6 +16295,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14902,6 +16339,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -14942,6 +16383,9 @@
       "plan_id": "ENG1229809MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -14985,6 +16429,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15027,6 +16475,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15067,6 +16519,9 @@
       "plan_id": "ENG1220930MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15109,6 +16564,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15149,6 +16608,9 @@
       "plan_id": "ENG1220960MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15192,6 +16654,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15232,6 +16698,9 @@
       "plan_id": "ENG1208457MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15274,6 +16743,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15314,6 +16787,9 @@
       "plan_id": "ENG1208466MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15357,6 +16833,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15397,6 +16877,9 @@
       "plan_id": "ENG1208445MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15439,6 +16922,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15479,6 +16966,9 @@
       "plan_id": "ENG1208454MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15521,6 +17011,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15562,6 +17055,10 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15602,6 +17099,9 @@
       "plan_id": "ENG1228843MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15645,6 +17145,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2113",
         "2119",
@@ -15686,6 +17190,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "block_tiers",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2113",
@@ -15742,6 +17250,9 @@
       "plan_id": "ERC1153023SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -15787,6 +17298,10 @@
       "plan_id": "ENE745433MRE13",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -15862,6 +17377,9 @@
       "plan_id": "FP11199352SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -15892,6 +17410,10 @@
       "plan_id": "FP11199355SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -15922,6 +17444,9 @@
       "plan_id": "FXP1125574SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -15937,6 +17462,10 @@
       "plan_id": "FXP1125559SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -15953,6 +17482,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -15969,6 +17501,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -15999,6 +17534,9 @@
       "plan_id": "GEE1037075MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16015,6 +17553,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16031,6 +17572,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16061,6 +17605,9 @@
       "plan_id": "GEE1037079MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16077,6 +17624,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -16107,6 +17657,9 @@
       "plan_id": "GLO1176085MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16122,6 +17675,9 @@
       "plan_id": "GLO1221514MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -16137,6 +17693,9 @@
       "plan_id": "GLO1221522MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16152,6 +17711,9 @@
       "plan_id": "GLO1221528MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -16167,6 +17729,9 @@
       "plan_id": "GLO1221536MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16182,6 +17747,10 @@
       "plan_id": "GLO1136647SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16197,6 +17766,9 @@
       "plan_id": "GLO1128941SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16227,6 +17799,9 @@
       "plan_id": "GLO1221542MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -16242,6 +17817,9 @@
       "plan_id": "GLO1221550MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16257,6 +17835,9 @@
       "plan_id": "GLO1221556MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -16272,6 +17853,9 @@
       "plan_id": "GLO1221564MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16317,6 +17901,10 @@
       "plan_id": "IPR1205534MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16333,6 +17921,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16349,6 +17940,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16379,6 +17973,10 @@
       "plan_id": "KOG1060185MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16394,6 +17992,9 @@
       "plan_id": "KOG1221634MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16424,6 +18025,10 @@
       "plan_id": "KOG1147978MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16454,6 +18059,10 @@
       "plan_id": "KOG1147954MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16484,6 +18093,10 @@
       "plan_id": "MOM1162843MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16500,6 +18113,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16516,6 +18132,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16546,6 +18165,10 @@
       "plan_id": "MOM1173887MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16562,6 +18185,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16578,6 +18204,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16608,6 +18237,10 @@
       "plan_id": "MOM1216758MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16624,6 +18257,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16640,6 +18276,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16670,6 +18309,10 @@
       "plan_id": "MOM1174000MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16686,6 +18329,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16702,6 +18348,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16717,6 +18366,10 @@
       "plan_id": "MOM1151244MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16748,6 +18401,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16764,6 +18420,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16794,6 +18453,10 @@
       "plan_id": "MOM1174176MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16810,6 +18473,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16826,6 +18492,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -16841,6 +18510,9 @@
       "plan_id": "NTR1042702MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16871,6 +18543,10 @@
       "plan_id": "NTR1154708MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -16901,6 +18577,9 @@
       "plan_id": "NTR1206852MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16931,6 +18610,9 @@
       "plan_id": "NTR1217261MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16961,6 +18643,9 @@
       "plan_id": "NEX1213294SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -16976,6 +18661,9 @@
       "plan_id": "NEX1213300SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17006,6 +18694,9 @@
       "plan_id": "OVO934283SRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17021,6 +18712,9 @@
       "plan_id": "OVO1110165SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17037,6 +18731,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17083,6 +18780,9 @@
       "plan_id": "OVO704453MRE25",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17113,6 +18813,9 @@
       "plan_id": "OVO704495MRE24",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17143,6 +18846,10 @@
       "plan_id": "ORI1165423MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17188,6 +18895,10 @@
       "plan_id": "ORI1165449MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17203,6 +18914,10 @@
       "plan_id": "ORI1140685MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17293,6 +19008,9 @@
       "plan_id": "ORI1157097MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17308,6 +19026,9 @@
       "plan_id": "ORI1221937MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17348,6 +19069,10 @@
       "plan_id": "PSH1147930MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17363,6 +19088,9 @@
       "plan_id": "PSH1221602MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17378,6 +19106,9 @@
       "plan_id": "PSH1221598SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17393,6 +19124,10 @@
       "plan_id": "PSH1060128SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17438,6 +19173,10 @@
       "plan_id": "PSH1147906MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17453,6 +19192,9 @@
       "plan_id": "RED552728MRE22",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17483,6 +19225,10 @@
       "plan_id": "RED552750MRE23",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17499,6 +19245,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17530,6 +19280,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17545,6 +19299,10 @@
       "plan_id": "RED552278MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17575,6 +19333,9 @@
       "plan_id": "RED552351MRE23",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17590,6 +19351,10 @@
       "plan_id": "RED552348MRE23",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17620,6 +19385,9 @@
       "plan_id": "RED552442MRE22",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17636,6 +19404,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17651,6 +19423,10 @@
       "plan_id": "RED552419MRE23",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17667,6 +19443,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17697,6 +19477,9 @@
       "plan_id": "RED899448MRE10",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17712,6 +19495,10 @@
       "plan_id": "RED899413MRE12",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17728,6 +19515,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17743,6 +19534,10 @@
       "plan_id": "RED66346SRE16",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17759,6 +19554,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17789,6 +19588,9 @@
       "plan_id": "RED552823MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17805,6 +19607,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17835,6 +19641,9 @@
       "plan_id": "RED552686MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17850,6 +19659,10 @@
       "plan_id": "RED552665MRE22",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17866,6 +19679,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -17881,6 +19698,9 @@
       "plan_id": "SUM1125544SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -17896,6 +19716,10 @@
       "plan_id": "SUM1122143SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17941,6 +19765,10 @@
       "plan_id": "SUM1212522MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -17957,6 +19785,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -17987,6 +19818,10 @@
       "plan_id": "SUM1229986MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -18003,6 +19838,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -18033,6 +19871,10 @@
       "plan_id": "SUM1202030MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -18049,6 +19891,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -18079,6 +19924,10 @@
       "plan_id": "TAN1154232MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -18109,6 +19958,10 @@
       "plan_id": "TAN919371MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "seasonal_rates"
       ]
     },
     {
@@ -18124,6 +19977,9 @@
       "plan_id": "TAN1128300SRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -18712,6 +20568,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -18810,6 +20670,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -18910,6 +20774,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19008,6 +20876,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -19108,6 +20980,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19206,6 +21082,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -19306,6 +21186,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19404,6 +21288,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -19504,6 +21392,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19602,6 +21494,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -19702,6 +21598,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19750,6 +21650,9 @@
       "plan_id": "AGL1055964MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2536",
@@ -19871,6 +21774,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -19939,6 +21846,9 @@
       "plan_id": "AGL1056034MRE4",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2536",
@@ -20060,6 +21970,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2536",
         "2537",
@@ -20178,6 +22092,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2536",
@@ -23061,6 +24979,9 @@
       "plan_id": "ALI1220890MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -23121,6 +25042,9 @@
       "plan_id": "ALI1220973MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -23151,6 +25075,9 @@
       "plan_id": "ALI1215449MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -23327,6 +25254,9 @@
       "plan_id": "ALI1215514MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -23342,6 +25272,9 @@
       "plan_id": "ALI1218283MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -23503,6 +25436,9 @@
       "plan_id": "ALI1127303SBE6",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2648",
@@ -23834,6 +25770,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -24014,6 +25953,9 @@
       "plan_id": "DOD1042543MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -24103,6 +26045,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24144,6 +26089,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2320",
@@ -24187,6 +26135,9 @@
         "Single Rate",
         "EV Plan"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24228,6 +26179,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24268,6 +26222,9 @@
       "plan_id": "ENG1208735MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -24351,6 +26308,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24392,6 +26352,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24432,6 +26395,9 @@
       "plan_id": "ENG1229246MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -24515,6 +26481,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24556,6 +26525,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24596,6 +26568,9 @@
       "plan_id": "ENG1229158MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -24679,6 +26654,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24720,6 +26698,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24760,6 +26741,9 @@
       "plan_id": "ENG1207658MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -24843,6 +26827,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24884,6 +26871,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -24924,6 +26914,9 @@
       "plan_id": "ENG1229860MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25007,6 +27000,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25048,6 +27044,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25088,6 +27087,9 @@
       "plan_id": "ENG1228508MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25171,6 +27173,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25212,6 +27217,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25252,6 +27260,9 @@
       "plan_id": "ENG1208813MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25335,6 +27346,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25376,6 +27390,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25416,6 +27433,9 @@
       "plan_id": "ENG1229939MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25499,6 +27519,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25540,6 +27563,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25580,6 +27606,9 @@
       "plan_id": "ENG1207631MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25663,6 +27692,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25704,6 +27736,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25744,6 +27779,9 @@
       "plan_id": "ENG1229577MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25827,6 +27865,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25868,6 +27909,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -25908,6 +27952,9 @@
       "plan_id": "ENG1207604MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -25991,6 +28038,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26032,6 +28082,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26072,6 +28125,9 @@
       "plan_id": "ENG1228886MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -26155,6 +28211,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26237,6 +28296,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26278,6 +28340,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26318,6 +28383,9 @@
       "plan_id": "ENG1207550MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -26401,6 +28469,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26442,6 +28513,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26482,6 +28556,9 @@
       "plan_id": "ENG1229454MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -26565,6 +28642,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26606,6 +28686,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26646,6 +28729,9 @@
       "plan_id": "ENG1207523MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -26729,6 +28815,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26770,6 +28859,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26810,6 +28902,9 @@
       "plan_id": "ENG1229617MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -26893,6 +28988,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -26975,6 +29073,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27016,6 +29117,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27056,6 +29160,9 @@
       "plan_id": "ENG1207496MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27139,6 +29246,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27180,6 +29290,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27220,6 +29333,9 @@
       "plan_id": "ENG1229740MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27303,6 +29419,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27344,6 +29463,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27384,6 +29506,9 @@
       "plan_id": "ENG1229780MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27467,6 +29592,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27508,6 +29636,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27548,6 +29679,9 @@
       "plan_id": "ENG1220931MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27631,6 +29765,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27671,6 +29808,9 @@
       "plan_id": "ENG1220961MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27754,6 +29894,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27795,6 +29938,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27835,6 +29981,9 @@
       "plan_id": "ENG1207442MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -27918,6 +30067,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -27958,6 +30110,9 @@
       "plan_id": "ENG1207463MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2320",
@@ -28000,6 +30155,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -28041,6 +30199,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -28081,6 +30242,9 @@
       "plan_id": "ENG1228814MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "2320",
@@ -28164,6 +30328,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2320",
         "2539",
@@ -28204,6 +30371,9 @@
       "plan_id": "ENG1228844MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2320",
@@ -28376,6 +30546,9 @@
       "plan_id": "ENE360351MRE28",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -33025,6 +35198,10 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "2311",
         "2312",
@@ -33619,6 +35796,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2311",
         "2312",
@@ -33916,6 +36096,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "2311",
@@ -34511,6 +36695,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2311",
         "2312",
@@ -34809,6 +36996,9 @@
         "Time of Use",
         "EV Plan"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2648",
         "2715",
@@ -34983,6 +37173,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2648",
         "2715",
@@ -35040,6 +37233,9 @@
       "plan_id": "GLO1221517MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2648",
@@ -35157,6 +37353,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2648",
         "2715",
@@ -35214,6 +37413,9 @@
       "plan_id": "GLO1221531MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2648",
@@ -35505,6 +37707,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2648",
         "2715",
@@ -35562,6 +37767,9 @@
       "plan_id": "GLO1221545MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2648",
@@ -35679,6 +37887,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "2648",
         "2715",
@@ -35736,6 +37947,9 @@
       "plan_id": "GLO1221559MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ],
       "excluded_postcodes": [
         "2648",
@@ -35925,6 +38139,9 @@
       "plan_id": "IPR1205517MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -35940,6 +38157,9 @@
       "plan_id": "IPR1205518MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -35956,6 +38176,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -35971,6 +38195,9 @@
       "plan_id": "KOG1060345MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36031,6 +38258,9 @@
       "plan_id": "KOG1060326MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36046,6 +38276,9 @@
       "plan_id": "KOG1060333MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36091,6 +38324,9 @@
       "plan_id": "KOG1060319MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36106,6 +38342,9 @@
       "plan_id": "KOG1060325MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36181,6 +38420,9 @@
       "plan_id": "MOM1162873MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36196,6 +38438,9 @@
       "plan_id": "MOM1162874MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36212,6 +38457,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36257,6 +38506,9 @@
       "plan_id": "MOM1173905MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36272,6 +38524,9 @@
       "plan_id": "MOM1173906MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36288,6 +38543,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36333,6 +38592,9 @@
       "plan_id": "MOM1216776MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36348,6 +38610,9 @@
       "plan_id": "MOM1216777MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36364,6 +38629,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36394,6 +38663,9 @@
       "plan_id": "MOM1174016MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36409,6 +38681,9 @@
       "plan_id": "MOM1174017MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36440,6 +38715,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36455,6 +38734,9 @@
       "plan_id": "MOM1151206MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36485,6 +38767,9 @@
       "plan_id": "MOM1151218MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36516,6 +38801,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36561,6 +38850,9 @@
       "plan_id": "MOM1174193MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36576,6 +38868,9 @@
       "plan_id": "MOM1174194MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36592,6 +38887,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -36622,6 +38921,9 @@
       "plan_id": "NTR1042708MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36667,6 +38969,9 @@
       "plan_id": "NTR1154714MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36712,6 +39017,9 @@
       "plan_id": "NTR1206861MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -36757,6 +39065,9 @@
       "plan_id": "NTR1217267MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -37764,6 +40075,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2372",
         "2406",
@@ -37800,6 +40114,9 @@
       "plan_types": [
         "Time of Use"
       ],
+      "limitations": [
+        "weekend_rates"
+      ],
       "excluded_postcodes": [
         "2372",
         "2406",
@@ -37835,6 +40152,9 @@
       "plan_id": "PSH1060237MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -37880,6 +40200,9 @@
       "plan_id": "PSH1060251MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -37940,6 +40263,9 @@
       "plan_id": "PSH1060268SRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -37985,6 +40311,9 @@
       "plan_id": "PSH1060228MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38000,6 +40329,9 @@
       "plan_id": "PSH1060232MRE4",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38030,6 +40362,9 @@
       "plan_id": "RED552734MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38061,6 +40396,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38091,6 +40430,9 @@
       "plan_id": "RED552274MRE20",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38121,6 +40463,9 @@
       "plan_id": "RED552363MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38151,6 +40496,9 @@
       "plan_id": "RED552440MRE21",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38167,6 +40515,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38183,6 +40535,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38198,6 +40554,9 @@
       "plan_id": "RED899410MRE9",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38229,6 +40588,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38274,6 +40637,9 @@
       "plan_id": "RED21562SRE17",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38290,6 +40656,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38320,6 +40690,9 @@
       "plan_id": "RED552820MRE20",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38336,6 +40709,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38351,6 +40728,9 @@
       "plan_id": "RED552651MRE20",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38382,6 +40762,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38473,6 +40857,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38519,6 +40907,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38565,6 +40957,10 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "demand_charge"
       ]
     },
     {
@@ -38625,6 +41021,9 @@
       "plan_id": "TAN919364MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38640,6 +41039,9 @@
       "plan_id": "TAN919366MRE3",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -38855,6 +41257,9 @@
       "plan_id": "AGL1055591MRE6",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -38885,6 +41290,9 @@
       "plan_id": "AGL1055618MRE6",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -38915,6 +41323,9 @@
       "plan_id": "AGL1055594MRE6",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -38945,6 +41356,9 @@
       "plan_id": "AGL1055569MRE8",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -38975,6 +41389,9 @@
       "plan_id": "AGL1055600MRE6",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39005,6 +41422,9 @@
       "plan_id": "AGL1055573MRE8",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39035,6 +41455,9 @@
       "plan_id": "AGL1055604MRE6",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39065,6 +41488,9 @@
       "plan_id": "AGL1055574MRE8",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39095,6 +41521,9 @@
       "plan_id": "AGL1055615MRE5",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39125,6 +41554,9 @@
       "plan_id": "AGL1055626MRE5",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39186,6 +41618,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39232,6 +41667,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39293,6 +41731,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39339,6 +41780,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39455,6 +41899,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39471,6 +41918,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39502,6 +41952,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39672,6 +42125,9 @@
       "plan_id": "DOD1042668MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -39733,6 +42189,9 @@
       "plan_types": [
         "Single Rate",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39766,6 +42225,9 @@
         "Time of Use",
         "Demand",
         "EV Plan"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39782,6 +42244,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39797,6 +42262,9 @@
       "plan_id": "ENG1214623MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39828,6 +42296,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39843,6 +42314,9 @@
       "plan_id": "ENG1208002MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39874,6 +42348,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39889,6 +42366,9 @@
       "plan_id": "ENG1214621MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39920,6 +42400,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39935,6 +42418,9 @@
       "plan_id": "ENG1207846MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -39966,6 +42452,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -39981,6 +42470,9 @@
       "plan_id": "ENG1214624MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40012,6 +42504,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40027,6 +42522,9 @@
       "plan_id": "ENG1207894MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40058,6 +42556,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40073,6 +42574,9 @@
       "plan_id": "ENG1207910MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40104,6 +42608,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40119,6 +42626,9 @@
       "plan_id": "ENG1220918MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40150,6 +42660,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40180,6 +42693,9 @@
       "plan_id": "ENG1214654MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40196,6 +42712,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40211,6 +42730,9 @@
       "plan_id": "ENG1207926MRE2",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40242,6 +42764,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40483,6 +43008,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40529,6 +43057,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40575,6 +43106,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40620,6 +43154,9 @@
       "plan_id": "GLO1221567MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40650,6 +43187,9 @@
       "plan_id": "GLO1221571MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40725,6 +43265,9 @@
       "plan_id": "GLO1221575MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40755,6 +43298,9 @@
       "plan_id": "GLO1221579MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -40951,6 +43497,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -40997,6 +43546,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41043,6 +43595,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41089,6 +43644,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41135,6 +43693,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41181,6 +43742,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41301,6 +43865,9 @@
       "plan_id": "NEX1213316SRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -41663,6 +44230,9 @@
       "plan_id": "ORI1157111MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -41678,6 +44248,9 @@
       "plan_id": "ORI1221941MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -41889,6 +44462,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -41935,6 +44511,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -42097,6 +44676,9 @@
         "Time of Use",
         "Demand"
       ],
+      "limitations": [
+        "demand_charge"
+      ],
       "excluded_postcodes": [
         "4801",
         "4803",
@@ -42117,6 +44699,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "4801",
@@ -42178,6 +44763,9 @@
       "plan_types": [
         "Time of Use",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ],
       "excluded_postcodes": [
         "4801",
@@ -42589,6 +45177,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -42650,6 +45241,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -42741,6 +45335,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -42802,6 +45399,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -42938,6 +45538,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -43135,6 +45738,9 @@
         "Single Rate",
         "EV Plan"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "5960"
       ]
@@ -43172,6 +45778,9 @@
       "plan_types": [
         "Single Rate"
       ],
+      "limitations": [
+        "block_tiers"
+      ],
       "excluded_postcodes": [
         "5960"
       ]
@@ -43189,6 +45798,9 @@
       "plan_id": "ENG1208914MRE3",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "5960"
@@ -43225,6 +45837,9 @@
       "plan_id": "ENG1220963MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ],
       "excluded_postcodes": [
         "5960"
@@ -43682,6 +46297,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -43727,6 +46345,9 @@
       "plan_id": "GLO1221583MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -43757,6 +46378,9 @@
       "plan_id": "GLO1221587MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -43847,6 +46471,9 @@
       "plan_id": "GLO1221593MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -44447,6 +47074,9 @@
       "plan_id": "NEX1213324SRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -44614,6 +47244,9 @@
       "plan_id": "ORI1202312MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -44644,6 +47277,9 @@
       "plan_id": "ORI1165491MRE1",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -44674,6 +47310,9 @@
       "plan_id": "ORI724781MRE16",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -44704,6 +47343,9 @@
       "plan_id": "ORI1221950MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45259,6 +47901,9 @@
       "plan_id": "IOR1219569MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45274,6 +47919,9 @@
       "plan_id": "IOR1219570MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45364,6 +48012,9 @@
       "plan_id": "1ST1138382MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45394,6 +48045,9 @@
       "plan_id": "1ST1138389MRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45424,6 +48078,9 @@
       "plan_id": "1ST1145292SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45454,6 +48111,9 @@
       "plan_id": "AUR1119317RRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45484,6 +48144,9 @@
       "plan_id": "AUR1119268RRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45514,6 +48177,9 @@
       "plan_id": "COV1176466SRE1",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45544,6 +48210,9 @@
       "plan_id": "COV1122668MRE2",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45944,6 +48613,9 @@
       "plan_id": "ALI789462MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -45959,6 +48631,9 @@
       "plan_id": "ALI789424MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -45989,6 +48664,9 @@
       "plan_id": "ALI815709MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46004,6 +48682,9 @@
       "plan_id": "ALI815707MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46034,6 +48715,9 @@
       "plan_id": "ALI812709MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46049,6 +48733,9 @@
       "plan_id": "ALI812659MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46094,6 +48781,9 @@
       "plan_id": "ALI765429MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46109,6 +48799,9 @@
       "plan_id": "ALI765417MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46139,6 +48832,9 @@
       "plan_id": "ALI815316MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46154,6 +48850,9 @@
       "plan_id": "ALI815304MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46185,6 +48884,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -46201,6 +48903,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -46216,6 +48921,9 @@
       "plan_id": "ALI665060SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46231,6 +48939,9 @@
       "plan_id": "ALI765951SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46246,6 +48957,9 @@
       "plan_id": "ALI664568SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46261,6 +48975,9 @@
       "plan_id": "ALI765912SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46306,6 +49023,9 @@
       "plan_id": "COV763345SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46322,6 +49042,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46352,6 +49075,9 @@
       "plan_id": "COV803225MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46472,6 +49198,9 @@
       "plan_id": "DOD810842MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46502,6 +49231,9 @@
       "plan_id": "DOD754800SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46547,6 +49279,9 @@
       "plan_id": "ENG814205MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46577,6 +49312,9 @@
       "plan_id": "ENG814195MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46607,6 +49345,9 @@
       "plan_id": "ENG814235MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46622,6 +49363,9 @@
       "plan_id": "TRU796581MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46637,6 +49381,9 @@
       "plan_id": "TRU796386MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46652,6 +49399,9 @@
       "plan_id": "TRU796390MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46667,6 +49417,9 @@
       "plan_id": "TRU796388MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46682,6 +49435,9 @@
       "plan_id": "TRU796591MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46697,6 +49453,9 @@
       "plan_id": "TRU796585MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46712,6 +49471,9 @@
       "plan_id": "TRU796587MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46727,6 +49489,9 @@
       "plan_id": "TRU796395SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46787,6 +49552,9 @@
       "plan_id": "GLO812615MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46802,6 +49570,9 @@
       "plan_id": "GLO812616MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46817,6 +49588,9 @@
       "plan_id": "GLO764991MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46862,6 +49636,9 @@
       "plan_id": "IND808501MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46878,6 +49655,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -46908,6 +49688,9 @@
       "plan_id": "IND808442MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -46938,6 +49721,9 @@
       "plan_id": "IND808521MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -46954,6 +49740,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -47164,6 +49953,9 @@
       "plan_id": "MOM799370MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47209,6 +50001,9 @@
       "plan_id": "MOM811841MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47224,6 +50019,9 @@
       "plan_id": "MOM799430MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47254,6 +50052,9 @@
       "plan_id": "MOM815072MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47299,6 +50100,9 @@
       "plan_id": "MOM788110MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47329,6 +50133,9 @@
       "plan_id": "MOM815133MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47359,6 +50166,9 @@
       "plan_id": "MOM799466MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47389,6 +50199,9 @@
       "plan_id": "MOM799477MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47464,6 +50277,10 @@
       "plan_id": "NEX811671SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "block_tiers"
       ]
     },
     {
@@ -47494,6 +50311,10 @@
       "plan_id": "NEX811673SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "block_tiers"
       ]
     },
     {
@@ -47509,6 +50330,9 @@
       "plan_id": "NEX811707SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47601,6 +50425,9 @@
       "plan_id": "OVO811724MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47646,6 +50473,9 @@
       "plan_id": "OVO760717SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47661,6 +50491,9 @@
       "plan_id": "OR2817812MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47691,6 +50524,9 @@
       "plan_id": "OR2817918MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47721,6 +50557,9 @@
       "plan_id": "OR2817894MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47751,6 +50590,9 @@
       "plan_id": "OR2817874MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47781,6 +50623,9 @@
       "plan_id": "OR2817936MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47811,6 +50656,9 @@
       "plan_id": "OR2817884MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47841,6 +50689,9 @@
       "plan_id": "OR2810343MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47871,6 +50722,9 @@
       "plan_id": "OR2817904MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -47946,6 +50800,9 @@
       "plan_id": "OR2812418MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -47961,6 +50818,9 @@
       "plan_id": "OR2816154MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -48276,6 +51136,9 @@
       "plan_id": "TAN803074MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -48291,6 +51154,9 @@
       "plan_id": "TAN804552MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -48306,6 +51172,9 @@
       "plan_id": "TAN797783MR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -48997,6 +51866,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -49013,6 +51885,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -49104,6 +51979,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -49584,6 +52462,9 @@
       "plan_id": "GLO812623MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -49599,6 +52480,9 @@
       "plan_id": "GLO812624MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -49614,6 +52498,9 @@
       "plan_id": "GLO764993MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -49690,6 +52577,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -49766,6 +52656,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -50276,6 +53169,9 @@
       "plan_id": "NEX811674SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -50291,6 +53187,10 @@
       "plan_id": "NEX811675SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "block_tiers"
       ]
     },
     {
@@ -50306,6 +53206,9 @@
       "plan_id": "NEX811677SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -50336,6 +53239,9 @@
       "plan_id": "NEX811708SR",
       "plan_types": [
         "Single Rate"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -50489,6 +53395,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -50535,6 +53444,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -50641,6 +53553,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -50747,6 +53662,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -50837,6 +53755,9 @@
       "plan_id": "OR2812421MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -50852,6 +53773,9 @@
       "plan_id": "OR2816156MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -51873,6 +54797,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -51889,6 +54816,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -51980,6 +54910,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -52445,6 +55378,9 @@
       "plan_id": "GLO812627MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -52460,6 +55396,9 @@
       "plan_id": "GLO812628MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -52475,6 +55414,9 @@
       "plan_id": "GLO764995MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -52536,6 +55478,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -52597,6 +55542,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -53107,6 +56055,10 @@
       "plan_id": "NEX811681SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "block_tiers"
       ]
     },
     {
@@ -53122,6 +56074,9 @@
       "plan_id": "NEX811682SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -53290,6 +56245,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -53336,6 +56294,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -53442,6 +56403,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -53548,6 +56512,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -53638,6 +56605,9 @@
       "plan_id": "OR2812422MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -53653,6 +56623,9 @@
       "plan_id": "OR2816158MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -54674,6 +57647,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -54690,6 +57666,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -54781,6 +57760,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -55246,6 +58228,9 @@
       "plan_id": "GLO812639MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -55261,6 +58246,9 @@
       "plan_id": "GLO812640MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -55276,6 +58264,9 @@
       "plan_id": "GLO764997MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -55352,6 +58343,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -55428,6 +58422,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -55938,6 +58935,10 @@
       "plan_id": "NEX811685SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates",
+        "block_tiers"
       ]
     },
     {
@@ -55953,6 +58954,9 @@
       "plan_id": "NEX811686SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -56121,6 +59125,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -56167,6 +59174,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -56273,6 +59283,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -56379,6 +59392,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -56469,6 +59485,9 @@
       "plan_id": "OR2812425MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -56484,6 +59503,9 @@
       "plan_id": "OR2816160MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -57505,6 +60527,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -57521,6 +60546,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -57612,6 +60640,9 @@
       "plan_types": [
         "Time of Use",
         "EV Plan"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -58107,6 +61138,9 @@
       "plan_id": "GLO812647MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -58122,6 +61156,9 @@
       "plan_id": "GLO812648MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -58137,6 +61174,9 @@
       "plan_id": "GLO764999MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "block_tiers"
       ]
     },
     {
@@ -58167,6 +61207,9 @@
       "plan_id": "IND808437MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -58213,6 +61256,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -58229,6 +61275,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -58259,6 +61308,9 @@
       "plan_id": "IND808460MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -58305,6 +61357,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -58321,6 +61376,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -58831,6 +61889,9 @@
       "plan_id": "NEX811691SR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -58999,6 +62060,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -59045,6 +62109,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -59151,6 +62218,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -59257,6 +62327,9 @@
       "plan_types": [
         "Single Rate",
         "Demand"
+      ],
+      "limitations": [
+        "demand_charge"
       ]
     },
     {
@@ -59347,6 +62420,9 @@
       "plan_id": "OR2812427MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
@@ -59362,6 +62438,9 @@
       "plan_id": "OR2816162MR",
       "plan_types": [
         "Time of Use"
+      ],
+      "limitations": [
+        "weekend_rates"
       ]
     },
     {
