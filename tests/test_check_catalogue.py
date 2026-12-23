@@ -185,3 +185,21 @@ def test_excluded_postcodes_in_the_index(tariffs, value, expect):
     write(tariffs / "index.json", index)
     found = [e for e in errors(tariffs) if "excluded_postcodes" in e]
     assert (expect in found[0]) if expect else not found, found
+
+
+@pytest.mark.parametrize("value, expect", [
+    (["Time of Use", "EV Plan"], None),
+    (["Single Rate", "Demand"], None),
+    ([], "must be a list"),
+    (["Time of use"], "must be a list"),          # the library's old spelling
+    (["Controlled Load", "Single Rate"], "must be a list"),
+    (["EV Plan", "Time of Use"], "in the order"),
+    (["Demand"], "exactly one of Single Rate and Time of Use"),
+    (["Single Rate", "Time of Use"], "exactly one of Single Rate and Time of Use"),
+])
+def test_plan_types_in_the_index(tariffs, value, expect):
+    index = read(tariffs / "index.json")
+    index["plans"][0]["plan_types"] = value
+    write(tariffs / "index.json", index)
+    found = [e for e in errors(tariffs) if "plan_types" in e]
+    assert (expect in found[0]) if expect else not found, found

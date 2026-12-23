@@ -115,11 +115,19 @@ def hand_made(em_tariffs: Path) -> list[dict]:
             "plan_id": None,
             # The index's own list (import_uta.py writes it for Energy Manager's postcode filter)
             "excluded_postcodes": entry.get("excluded_postcodes") or [],
+            # The library's plan types (import_uta.py): the Plan Type filter. Hand-made plans have none.
+            "types": entry.get("plan_types") or [],
             "github_url": EM_UPSTREAM_URL + entry["file"],
             # The index's state and network are what EM filters on (some files spell the network differently)
             "doc": doc | {"state": entry.get("state") or doc.get("state"), "dnsp": entry.get("dnsp") or doc.get("dnsp")},
         })
     return plans
+
+
+def types_of(raw: dict) -> list[str]:
+    """The library's plan types (its engine; import_uta.py writes the same into index.json)."""
+    from engine.plan_types import plan_types
+    return plan_types(raw)
 
 
 def library_url(conv) -> str:
@@ -227,6 +235,7 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
             "plan_id": raw.get("plan_id"),
             # Energy Made Easy: not sold at these postcodes, though their network is (the Postcode box hides it)
             "excluded_postcodes": raw.get("excluded_postcodes") or [],
+            "types": types_of(raw),
             "uta_file": rel,
             "uta_url": library_url(conv) + rel,
             "source_url": (raw.get("source") or {}).get("url"),

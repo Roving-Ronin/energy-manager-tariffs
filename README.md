@@ -23,8 +23,9 @@ See [Tariff notes](TARIFF_NOTES.md) for plan-specific sources, assumptions and l
 The plan library shows the plans in this catalogue (`tariffs/index.json`), the list Energy Manager offers under
 *Available Electricity Plan*:
 
-- Filter by postcode, state, network, retailer and features (free window, grid charging, battery export window,
-  export cap), or search by plan name.
+- Filter by postcode, state, network, retailer, plan type (Single Rate, Time of Use, Demand, EV Plan, as the
+  library names them) and features (free window, grid charging, battery export window, export cap), or search by
+  plan name.
 - Each plan shows its peak, shoulder, off-peak, free and feed-in times on a 24-hour timeline, its rates, and the
   battery settings it starts with, with the label to choose in Energy Manager (Copy).
 - Every plan is checked against Energy Manager's rule that import and feed-in times each cover the whole day once.

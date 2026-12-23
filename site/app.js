@@ -71,7 +71,7 @@ async function library() {
 async function statePlans(state) {
   if (!cache.states[state]) {
     const data = await getJSON(`data/${encodeURIComponent(state)}.json`);
-    cache.states[state] = data.plans.map((p) => ({ ...p, sum: summarise(p.doc) }));
+    cache.states[state] = data.plans.map((p) => ({ ...p, types: p.types || [], sum: summarise(p.doc) }));
   }
   return cache.states[state];
 }
@@ -191,6 +191,43 @@ function exportSlots(e) {
 
 // When feed-in is paid (rate > 0): kind "all" (every minute), "limited" (some) or "none", the paid windows as
 // text, and the paid hours for sorting
+// Plan types, as the plan library names them (its engine's plan_types; the import puts them in index.json). Controlled
+// Load isn't here: those plans aren't in the catalogue. A plan can be several (Time of Use with Demand and EV Plan).
+const PLAN_TYPES = ["Single Rate", "Time of Use", "Demand", "EV Plan"];
+// Single Rate and Time of Use describe the import prices, so ticking both means either; the rest must all be there
+const PRICE_SHAPES = ["Single Rate", "Time of Use"];
+// In the heading: "Time of Use EV Electricity Plans"
+const TYPE_WORD = { "Single Rate": "Single Rate", "Time of Use": "Time of Use", Demand: "Demand", "EV Plan": "EV" };
+
+// A type from a link, whatever its case (the library's links before 2026-12-23 say "Time of use")
+function planType(name) {
+  return PLAN_TYPES.find((t) => t.toLowerCase() === name.trim().toLowerCase());
+}
+
+// As the library's browser: plans with none of the types (hand-made ones) only show when nothing is ticked
+function typesMatch(p, types) {
+  const shapes = types.filter((t) => PRICE_SHAPES.includes(t));
+  return (!shapes.length || shapes.some((t) => p.types.includes(t))) &&
+    types.filter((t) => !PRICE_SHAPES.includes(t)).every((t) => p.types.includes(t));
+}
+
+// A drop-down of tick boxes (as the library's browser); it stays open while ticking (the page re-renders each time)
+function typePicker(selected, options, onchange) {
+  const shown = [...new Set([...options, ...selected])].sort((a, b) => PLAN_TYPES.indexOf(a) - PLAN_TYPES.indexOf(b));
+  const details = h("details", { class: "multi", open: view.typePickerOpen },
+    h("summary", {}, selected.length ? selected.join(" + ") : "All Plan Types"),
+    h("div", { class: "multi-list" },
+      shown.map((t) => h("label", { class: "check" },
+        h("input", {
+          type: "checkbox", checked: selected.includes(t),
+          onchange: (e) => onchange(e.target.checked ? [...selected, t] : selected.filter((x) => x !== t)),
+        }), t)),
+      selected.length ? h("button", { type: "button", onclick: () => onchange([]) }, "Clear") : null));
+  details.addEventListener("toggle", () => { view.typePickerOpen = details.open; });
+  // Not a <label>: a click on the summary would tick the first box
+  return h("div", { class: "field" }, "Plan Type", details);
+}
+
 const FEED_IN_KINDS = { all: "All day", limited: "Limited hours", none: "None" };
 const FEED_IN_PHRASE = { all: "with All-day Feed-in", limited: "with Limited-hours Feed-in", none: "with no Feed-in" };
 
@@ -356,6 +393,8 @@ async function renderList(params) {
     conv: params.get("conv") || "",
     feature: params.get("feature") || "",
     fit: FEED_IN_KINDS[params.get("fit")] ? params.get("fit") : "",
+    types: (params.get("type") || "").split(",").map(planType).filter(Boolean)
+      .sort((a, b) => PLAN_TYPES.indexOf(a) - PLAN_TYPES.indexOf(b)),
     sort: params.get("sort") || "Plan",
     dir: params.get("dir") === "desc" ? -1 : 1,
   };
@@ -369,7 +408,7 @@ async function renderList(params) {
     go([], next);
   };
   // Any filter in use (sorting isn't a filter, so it's kept when clearing)
-  const filtered = !!(pc || chosen || f.dnsp || f.retailer || f.conv || f.feature || f.fit || f.q);
+  const filtered = !!(pc || chosen || f.dnsp || f.retailer || f.conv || f.feature || f.fit || f.types.length || f.q);
   const clearFilters = () => {
     savedPostcode("");
     const next = new URLSearchParams();
@@ -380,7 +419,10 @@ async function renderList(params) {
   // The heading says what's shown: "Electricity Plans for postcode 2580 on the Essential Energy network from GloBird
   // with a Free Window"
   const where = pc && pc.region ? `for postcode ${pc.code}` : chosen ? `in ${chosen}` : "in all states";
-  const heading = ["Electricity Plans", where,
+  // "Single Rate or Time of Use Demand", "Time of Use EV"
+  const typeWords = [f.types.filter((t) => PRICE_SHAPES.includes(t)).map((t) => TYPE_WORD[t]).join(" or "),
+    ...f.types.filter((t) => !PRICE_SHAPES.includes(t)).map((t) => TYPE_WORD[t])].filter(Boolean).join(" ");
+  const heading = [typeWords, "Electricity Plans", where,
     f.dnsp ? `on the ${f.dnsp} network` : "",
     f.retailer ? `from ${f.retailer}` : "",
     f.feature ? FEATURE_PHRASE[f.feature] : "",
@@ -396,6 +438,7 @@ async function renderList(params) {
     (!f.conv || (f.conv === "in_em" ? p.in_em : f.conv === "not_em" ? !p.in_em : p.status === f.conv)) &&
     (!f.feature || p.sum.features[f.feature]) &&
     (!f.fit || p.sum.feedIn.kind === f.fit) &&
+    (!f.types.length || typesMatch(p, f.types)) &&
     (!f.q || `${p.label} ${p.plan_id || ""}`.toLowerCase().includes(f.q)));
   const col = COLUMNS.find((c) => c[0] === f.sort) || COLUMNS[1];
   rows.sort((a, b) => {
@@ -436,6 +479,8 @@ async function renderList(params) {
       h("option", { value: "hand", selected: f.conv === "hand" }, "Hand-made"),
       h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: faithful"),
       h("option", { value: "loss", selected: f.conv === "loss" }, "Converted: simplified"))) : null,
+    typePicker(f.types, PLAN_TYPES.filter((t) => inNetwork.some((p) => p.types.includes(t))),
+      (types) => set("type", types.join(","))),
     h("label", {}, "Features", h("select", { onchange: (ev) => set("feature", ev.target.value) },
       h("option", { value: "" }, "All Features"),
       Object.entries(FEATURES).map(([k, v]) => h("option", { value: k, selected: f.feature === k }, v)))),
@@ -604,6 +649,9 @@ async function renderPlan(state, file, params) {
         : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
     p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ").replace(/\.$/, "")}.`) : null,
     availability(p, params.get("postcode") || ""),
+    p.types.length ? h("p", { class: "muted" }, h("b", {}, "Plan type: "), p.types.join(", "),
+      p.types.includes("Demand") ? ". It has a demand charge, which Energy Manager doesn't include, so its bills will " +
+        "be higher than Energy Manager shows." : "") : null,
     h("div", { class: "grid-2" },
       h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"), timeline(imp), legend(imp),
         h("table", {}, h("thead", {}, h("tr", {}, ["Period", "Rate", "Times", "Grid charging"].map((t) => h("th", {}, t)))), h("tbody", {}, importRows))),
@@ -704,6 +752,9 @@ async function renderAbout() {
       li(`No plans with a controlled load (${c.skipped_controlled_load} left out). Homes with solar and a battery are expected to heat ` +
         "water from solar, a solar-surplus diverter, or cheap or free import times rather than a controlled-load circuit."),
       li("Networks Energy Manager supports. Western Australia isn't included."),
+      li("Plan Type, as the library names it: Single Rate or Time of Use (one import price, or several), Demand (a " +
+        "demand charge, which Energy Manager doesn't include) and EV Plan (the plan's name says it's for electric " +
+        "vehicles). Hand-made plans have none, so they only show when no type is ticked."),
       li("Enter a postcode to see only its network's plans, without the plans Energy Made Easy says aren't sold there. " +
         "Energy Manager itself still lists every plan on your network. Postcodes and their networks are from the " +
         "AER's Energy Made Easy data, kept in this repository's postcodes.json.")),
