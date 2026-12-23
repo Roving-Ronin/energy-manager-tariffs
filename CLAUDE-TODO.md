@@ -33,6 +33,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   after-cap rate is converted; plan ID moved into the plan name (605 same-name offers). Catalogue **2,376**: 2,356
   from UTA + 20 hand-made (ACT 105, NSW 866, QLD 244, SA 204, TAS 21, VIC 936 files). Both validators: 0 errors.
   CovaU Solar Max matches. 71 tests.
+- 2026-12-23: branch `import-direct`: the import publishes to `main-v2` when the import's checks, `validate_tariffs.py`
+  and the tests pass; a failed check goes to the `import/uta` review PR and fails the run. Rehearsed locally: nothing
+  new, a week's changes, a failing validator, an import check error. `pytest.ini` keeps pytest out of `uta/`.
 - 2026-12-23: branch `plan-types`: the EM developer's Energex plans compared: 11 replaced by UTA's (9 identical,
   OVO Free 4 x2 without his estimated cap), Diamond x2 kept; 2,365 plans, 9 hand-made. Plan Type filter from the
   index's `plan_types` (UTA engine 0.6.0). 100 tests.

@@ -130,6 +130,8 @@ def main() -> int:
     ap.add_argument("--today", help="YYYY-MM-DD (default: today in Sydney)")
     ap.add_argument("--dry-run", action="store_true", help="report only; write nothing")
     ap.add_argument("--report", help="write a Markdown report (for the pull request)")
+    ap.add_argument("--write-on-error", action="store_true",
+                    help="write the result even if its checks fail (still exits 1): for a review branch, never main-v2")
     ap.add_argument("--allow-drop", action="store_true",
                     help="write even if UTA gives far fewer plans than the catalogue holds (see MAX_DROP)")
     a = ap.parse_args()
@@ -251,7 +253,7 @@ def main() -> int:
     print(report)
     if a.report:
         Path(a.report).write_text(report, encoding="utf-8")
-    if rep.errors:
+    if rep.errors and not a.write_on_error:
         return 1
     if a.dry_run:
         return 0
@@ -268,7 +270,7 @@ def main() -> int:
     dump(tariffs / "index.json", new_index)
     if postcodes_changed:
         dump(postcodes_path, postcodes)
-    return 0
+    return 1 if rep.errors else 0
 
 
 if __name__ == "__main__":
