@@ -95,9 +95,12 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
    under `replace`: they go once a converted plan with their retailer, plan, state and network is in. Plans under
    `keep` stay, and the UTA plan IDs in their `hide` stay out while the two disagree.
 4. A converted plan whose label or file name is already taken by a hand-made plan is left out.
-5. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
+5. Each converted plan's index entry gets `excluded_postcodes` (sorted, unique 4-digit strings, from the UTA plan's
+   own list; left out when empty): postcodes on its network where Energy Made Easy says it isn't sold. Not in the
+   plan file. Energy Manager's postcode input `input_text.postcode` (developer, 2026-12-23) hides the plan there.
+6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
    workflow sends it with the plans.
-6. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
+7. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
    written, the workflow fails). A run with nothing new changes only the index's `updated_at`, which the workflow
    ignores.
 - The browser reads the import's entries back from UTA by plan ID (`from_uta` in `build_em_catalogue.py`): UTA
@@ -147,11 +150,13 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   picks its networks and their states (`library.json` `networks`: network → states; 2620 is Essential Energy in
   NSW and Evoenergy in the ACT), and hides plans whose `excluded_postcodes` include it. The plan page says whether
   the plan is sold at the postcode. The last postcode typed is kept in the viewer's `localStorage`.
-- **Postcode filtering is the browser's only.** EM's plan files and index have no postcode fields, and EM's import
-  list filters by `input_select.electricity_distributor` alone, so in EM a user still sees every plan on their
-  network (at 2580, 124 Essential Energy plans that aren't sold there). `postcodes.json` is there for EM to use.
-  Extra keys in the index are ignored by EM's `Validate` and upstream's validator, so adding `excluded_postcodes`
-  there would be harmless, but EM would need a change to use them: asked of the developer first (CLAUDE-TODO).
+- **Postcodes in EM.** EM's list filters by `input_select.electricity_distributor`; the developer is adding a
+  postcode input, `input_text.postcode` (4 digits, pattern `^\d{4}$`; 2026-12-23), that hides plans whose index
+  entry's `excluded_postcodes` include it (557 converted
+  plans have one; at 2580, 124 aren't sold there). Hand-made plans have none, so they show everywhere on their
+  network. EM's `Validate` and upstream's validator ignore the extra key. The browser reads the same index lists
+  (UTA's only as a fallback), so both hide the same plans. `postcodes.json` is there too if EM wants to suggest the
+  distributor.
 - Pages: `#/` list, `#/plan/<STATE>/<file>`, `#/unsupported` (plans that couldn't be converted, with why), `#/about`
   (the rules in plain words; keep it in step with this file).
 - Data: `data/library.json` (states, counts, build time, month used), one `data/<STATE>.json` per state (each plan's
@@ -309,6 +314,7 @@ asking Justin.
 | 2026-12-23 | Claude | **The free window's rate after its cap is converted** (`other_free_excess_tariff` from the free period's second tier). | v2 holds it now; the converted values match the developer's hand-entered ones (CovaU SolarMax Essential 0.27478, Endeavour 0.3853, Solar Sharer Ausgrid 0.275). |
 | 2026-12-23 | Claude | **The 5 kept hand-made plans keep the fork's metadata fixes** (CovaU spelling, plan names, the later `source_checked`) over upstream's copies, with upstream's settings. The developer's 13 new Energex plans are kept as they are, beside UTA's versions (9 have one), until compared. | As the 2026-12-04 decisions. |
 | 2026-12-23 | Claude | **The `--convert` preview leaves out ended plans**, as the import does. | UTA has a few ended plans twice (old and new file names), which clashed. |
+| 2026-12-23 | Justin | **`excluded_postcodes` in index entries**, once the EM developer said he'd add a postcode input. | EM hides plans not sold at the user's postcode; the browser uses the same lists. |
 | 2026-12-23 | Justin | **The postcode table is copied into this repo** (`postcodes.json`) by the weekly import. | So the browser, and Energy Manager if it wants postcodes, read them from this repo, not from UTA. |
 
 ## Catalogue checks
@@ -325,6 +331,8 @@ asking Justin.
   valid, as upstream says).
 - **Template fillers:** `x`, `{provider}`-style placeholders, `x` in a date (`202x-10-03`) or time (`xx:xx:xx`).
 - **Dates:** real dates; `effective_from` from 2020 to next year; `source_checked` not in the future.
+- **Postcodes:** an index entry's optional `excluded_postcodes` is a non-empty, sorted list of unique 4-digit strings;
+  `postcodes.json` has the right format, 4-digit postcodes, EM network names, plan counts above 0 and its source.
 - **Names:** the file's `name` is the index label (EM's export writes the dropdown's selected item, e.g. "Refresh
   tariff catalogue"); the index entry's provider, plan, state, dnsp, effective_from and source_checked equal the
   file's; the file name is `{Retailer}-{…}-{STATE}-{Dnsp}-{YYYYMMDD}.json` (letters and digits per part); no orphan

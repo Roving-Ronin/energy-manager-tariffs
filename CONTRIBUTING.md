@@ -64,6 +64,8 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
 
 Note, follow the format of existing plan details if you are unsure what to add.
 
+Optional: `"excluded_postcodes": ["2580", "2581"]` lists postcodes on the plan's network where it isn't sold (sorted, 4-digit strings). Leave it out when the plan is sold across the whole network. Energy Manager hides the plan when its postcode setting (`input_text.postcode`) is one of them.
+
 ### Step 3: Create a new json file specifically for the electricity plan
 1) Create a new file in `tariffs/{state}/` named according to the following pattern: `{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json`. Use one uppercase state folder (`ACT`, `NSW`, `QLD`, `SA`, `TAS`, or `VIC`) matching the plan\u0027s `state` field. The index `file` value is the relative path from `tariffs/`, including the state folder, with no leading slash. Do not add flat plan files.
 2) Paste the content from Step 1 above, making sure that it matches the below format exactly: (replace all placeholders with real values; remove any export-only metadata).

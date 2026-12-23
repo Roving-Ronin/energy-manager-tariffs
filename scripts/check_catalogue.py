@@ -309,6 +309,13 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
             rep.error(where, f"same retailer, plan, state, network and start date as plan {seen_plans[same]} "
                              "(upstream's validator rejects it)")
         seen_plans.setdefault(same, i + 1)
+        # Optional: postcodes on the plan's network where it isn't sold (for Energy Manager's postcode filter)
+        if "excluded_postcodes" in entry:
+            codes = entry["excluded_postcodes"]
+            if not (isinstance(codes, list) and codes and all(isinstance(c, str) and POSTCODE.match(c) for c in codes)):
+                rep.error(where, '"excluded_postcodes" must be a non-empty list of 4-digit postcodes ("2580")')
+            elif codes != sorted(set(codes)):
+                rep.error(where, '"excluded_postcodes" must be sorted, each postcode once')
         if not file:
             continue
         if not SAFE_FILE.match(file):

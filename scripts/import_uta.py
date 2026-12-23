@@ -5,6 +5,8 @@ Converts UTA's residential, no-controlled-load plans with uta_to_em.py and rewri
 catalogue; hand-made and submitted plans are left as they are, except as scripts/handmade_plans.json says:
 
 - Plans UTA has ended (effective_to before today) are left out.
+- Index entries of converted plans carry "excluded_postcodes" (postcodes on the plan's network where Energy Made
+  Easy says it isn't sold), when there are any: for Energy Manager's postcode filter and the browser's Postcode box.
 - postcodes.json (repo root): the library's postcode table with Energy Manager's network names, rewritten when its
   data changes, so the browser and Energy Manager can read postcodes from this repo alone.
 - scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
@@ -74,6 +76,11 @@ def apply_overrides(doc, overrides) -> list[str]:
     return used
 
 
+def excluded_postcodes(raw: dict) -> list[str]:
+    """The library plan's excluded_postcodes as the index holds them: sorted, unique 4-digit postcodes."""
+    return sorted({str(p) for p in raw.get("excluded_postcodes") or [] if str(p).isdigit() and len(str(p)) == 4})
+
+
 def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
     """Converted docs (not ended, not hidden) and counts of what was left out."""
     docs, left_out, unsupported = [], Counter(), Counter()
@@ -97,6 +104,8 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
             left_out["hidden (a hand-made plan disagrees)"] += 1
             continue
         doc["_overrides"] = apply_overrides(doc, overrides)
+        # Postcodes on its network where Energy Made Easy says it isn't sold (index field, not in the plan file)
+        doc["_excluded"] = excluded_postcodes(raw)
         docs.append(doc)
     return docs, left_out, unsupported
 
@@ -156,10 +165,12 @@ def main() -> int:
         taken_labels.add(d["name"])
         taken_files.add(file)
         d.pop("_overrides")
+        excluded = d.pop("_excluded")
         files[file] = d
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
-                            "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)})
+                            "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)}
+                           | ({"excluded_postcodes": excluded} if excluded else {}))
 
     old_files = {e["file"] for e in own}
     # A sudden drop means something upstream changed (UTA's folders moved once, which made every plan vanish),
