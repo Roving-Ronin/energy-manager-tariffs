@@ -29677,16 +29677,6 @@
       "plan_id": "ALI1172603MRE1"
     },
     {
-      "provider": "Alinta Energy",
-      "plan": "HomeDeal Choice - Single Rate",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "Alinta Energy - HomeDeal Choice - Single Rate - QLD - Energex - 2026-10-01",
-      "file": "QLD/AlintaEnergy-HomeDealChoiceSingleRate-QLD-Energex-20261001.json"
-    },
-    {
       "label": "Alinta Energy - HomeDeal Choice - Single Rate (ALI1172601MRE1) - QLD - Energex - 2026-10-01",
       "file": "QLD/AlintaEnergy-HomeDealChoiceSingleRate-ALI1172601MRE1-QLD-Energex-20261001.json",
       "provider": "Alinta Energy",
@@ -29697,16 +29687,6 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ALI1172601MRE1"
-    },
-    {
-      "provider": "Alinta Energy",
-      "plan": "HomeDeal Choice - Time of Use",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-11-21",
-      "label": "Alinta Energy - HomeDeal Choice - Time of Use - QLD - Energex - 2026-10-01",
-      "file": "QLD/AlintaEnergy-HomeDealChoiceTimeofUse-QLD-Energex-20261001.json"
     },
     {
       "label": "Alinta Energy - HomeDeal Choice - Time of Use (ALI1172605MRE1) - QLD - Energex - 2026-10-01",
@@ -30567,16 +30547,6 @@
       "plan_id": "ELU1021358SRE7"
     },
     {
-      "provider": "EnergyAustralia",
-      "plan": "Solar Max",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "EnergyAustralia - Solar Max - QLD - Energex - 2026-10-01",
-      "file": "QLD/EnergyAustralia-SolarMax-QLD-Energex-20261001.json"
-    },
-    {
       "label": "EnergyAustralia - Solar Max (ENE360409MRE28) - QLD - Energex - 2026-10-01",
       "file": "QLD/EnergyAustralia-SolarMax-ENE360409MRE28-QLD-Energex-20261001.json",
       "provider": "EnergyAustralia",
@@ -30587,16 +30557,6 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENE360409MRE28"
-    },
-    {
-      "provider": "EnergyAustralia",
-      "plan": "Solar Max - 7 Day TOU",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "EnergyAustralia - Solar Max - 7 Day TOU - QLD - Energex - 2026-10-01",
-      "file": "QLD/EnergyAustralia-SolarMax7DayTOU-QLD-Energex-20261001.json"
     },
     {
       "label": "EnergyAustralia - Solar Max - 7 Day TOU (ENE976981MRE7) - QLD - Energex - 2026-10-01",
@@ -31295,16 +31255,6 @@
       "plan_id": "MOM1174209MRE1"
     },
     {
-      "provider": "Nectr",
-      "plan": "Battery Evening Export TOU - November 2026",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-11-25",
-      "source_checked": "2026-12-02",
-      "label": "Nectr - Battery Evening Export TOU - November 2026 - QLD - Energex - 2026-11-25",
-      "file": "QLD/Nectr-BatteryEveningExportTOUNovember2026-QLD-Energex-20261125.json"
-    },
-    {
       "label": "Nectr - Battery Evening Export TOU - November 2026 (NTR1042711MRE1) - QLD - Energex - 2026-11-25",
       "file": "QLD/Nectr-BatteryEveningExportTOUNovember2026-NTR1042711MRE1-QLD-Energex-20261125.json",
       "provider": "Nectr",
@@ -31461,26 +31411,6 @@
       "plan_id": "OVO723768MRE23"
     },
     {
-      "provider": "OVO Energy",
-      "plan": "The EV Plan (Single Rate + EV)",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "OVO Energy - The EV Plan (Single Rate + EV) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheEVPlanSingleRateEV-QLD-Energex-20261001.json"
-    },
-    {
-      "provider": "OVO Energy",
-      "plan": "The EV Plan (TOU)",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "OVO Energy - The EV Plan (TOU) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheEVPlanTOU-QLD-Energex-20261001.json"
-    },
-    {
       "label": "OVO Energy - The Free 4 Plan (OVO704460MRE26) - QLD - Energex - 2026-10-01",
       "file": "QLD/OVOEnergy-TheFree4Plan-OVO704460MRE26-QLD-Energex-20261001.json",
       "provider": "OVO Energy",
@@ -31505,26 +31435,6 @@
       "plan_id": "OVO704467MRE26"
     },
     {
-      "provider": "OVO Energy",
-      "plan": "The Free 4 Plan (Single Rate, estimated overage)",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "OVO Energy - The Free 4 Plan (Single Rate, estimated overage) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json"
-    },
-    {
-      "provider": "OVO Energy",
-      "plan": "The Free 4 Plan (TOU, estimated overage)",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "OVO Energy - The Free 4 Plan (TOU, estimated overage) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json"
-    },
-    {
       "label": "OVO Energy - The One Plan (OVO704504MRE25) - QLD - Energex - 2026-10-01",
       "file": "QLD/OVOEnergy-TheOnePlan-OVO704504MRE25-QLD-Energex-20261001.json",
       "provider": "OVO Energy",
@@ -31547,16 +31457,6 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "OVO704507MRE25"
-    },
-    {
-      "provider": "OVO Energy",
-      "plan": "The One Plan (TOU)",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
-      "label": "OVO Energy - The One Plan (TOU) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheOnePlanTOU-QLD-Energex-20261001.json"
     },
     {
       "label": "Origin Energy - Aff Var ePlus Ongoing -OBS- New & Move Cust Only (ORI1145480MRE2) - QLD - Energex - 2026-10-01",
@@ -31773,16 +31673,6 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "PSH1147940MRE2"
-    },
-    {
-      "provider": "Powershop",
-      "plan": "Solar Sharer",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-12-10",
-      "source_checked": "2026-12-10",
-      "label": "Powershop - Solar Sharer - QLD - Energex - 2026-12-10",
-      "file": "QLD/Powershop-SolarSharer-QLD-Energex-20261210.json"
     },
     {
       "label": "Powershop - Solar Sharer (PSH1221627MRE1) - QLD - Energex - 2026-12-10",
