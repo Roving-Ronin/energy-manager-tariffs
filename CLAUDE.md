@@ -273,7 +273,9 @@ Taken from the hand-made plans, then Justin's rules. The dollar and SoC values a
   `handmade_plans.json` match the plan without it. Labels must be unique across the whole index or EM rejects it.
 - `{plan}` is UTA's plan name tidied (`tidy_plan`): without the retailer, the state, the network (with its short
   forms, `NETWORK_WORDS`) and "Residential", whole words only. "SolarMax NSW Essential Residential TOU" →
-  "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)".
+  "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)". A "+" is
+  part of a word ("aurora+ on Time of Use" stays), and a leftover "_" or dash at either end goes ("NSW_ ENGIE
+  -GreenPower Elec" → "GreenPower Elec"; 14 plans fixed 2026-12-23).
 - Retailer: the AER's CDR brand for the UTA retailer (exact, case, or ignoring spaces/suffix, e.g. Globird Energy →
   GloBird Energy, Dodo → Dodo Power & Gas); not on the list → unsupported.
 - File name (`em_filename`): `{retailer}-{plan}-{plan ID}-{STATE}-{dnsp}-{YYYYMMDD}.json`, letters and digits per

@@ -402,16 +402,19 @@ def convert(raw, month, brands=None):
 def tidy_plan(name: str, retailer: str, uta_retailer: str, state: str, network: str) -> str:
     """The plan part of a label without what the label already says: the retailer, the state, the network and
     "Residential" (every EM plan is residential; Justin, 2026-12-05). "SolarMax NSW Essential Residential TOU"
-    → "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)"."""
+    → "SolarMax TOU"; "FOUR4FREE Residential (Flexible Rate)-Essential" → "FOUR4FREE (Flexible Rate)";
+    "aurora+ on Time of Use" stays; "NSW_ ENGIE -GreenPower Elec" → "GreenPower Elec"."""
     words = {retailer, uta_retailer, retailer.split()[0], uta_retailer.split()[0], "Residential",
              *STATE_WORDS.get(state, []), *NETWORK_WORDS.get(network, [])}
     out = name
     for w in sorted(words, key=len, reverse=True):  # longest first: "Essential Energy" before "Essential"
-        out = re.sub(rf"(?<![A-Za-z0-9]){re.escape(w)}(?![A-Za-z0-9])", " ", out, flags=re.IGNORECASE)
+        # "+" belongs to the word: "aurora+" is Aurora's product, not a repeat of the retailer
+        out = re.sub(rf"(?<![A-Za-z0-9+]){re.escape(w)}(?![A-Za-z0-9+])", " ", out, flags=re.IGNORECASE)
     out = re.sub(r"\s*[-–]\s*\)", ")", re.sub(r"\(\s*[-–]\s*", "(", out))  # "(Two Rate - )"
     out = re.sub(r"\(\s*\)", " ", out)                      # "()" left empty
     out = re.sub(r"\s*[-–]\s*(?=[-–]|$)", "", out)          # dangling or doubled dashes
-    out = re.sub(r"^\s*[-–]\s*", "", out)
+    out = re.sub(r"^[\s_]*[-–]?[\s_]*", "", out)              # left at the start: "NSW_ ENGIE -GreenPower" → "_ -"
+    out = re.sub(r"[\s_]+$", "", out)
     out = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", out))   # "(Two Rate )"
     out = re.sub(r"\s+", " ", out).strip(" -–")
     return out or name

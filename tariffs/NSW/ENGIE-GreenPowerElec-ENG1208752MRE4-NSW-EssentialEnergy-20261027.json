@@ -1,9 +1,9 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "ENGIE - _ -GreenPower Elec (ENG1208752MRE4) - NSW - Essential Energy - 2026-10-27",
+  "name": "ENGIE - GreenPower Elec (ENG1208752MRE4) - NSW - Essential Energy - 2026-10-27",
   "provider": "ENGIE",
-  "plan": "_ -GreenPower Elec (ENG1208752MRE4)",
+  "plan": "GreenPower Elec (ENG1208752MRE4)",
   "state": "NSW",
   "dnsp": "Essential Energy",
   "effective_from": "2026-10-27",

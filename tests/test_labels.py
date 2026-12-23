@@ -18,6 +18,9 @@ from uta_to_em import em_filename, em_path, split_plan, tidy_plan
     ("The EV Plan", "OVO Energy", "OVO Energy", "NSW", "Endeavour Energy", "The EV Plan"),
     ("Essentials Saver", "AGL", "AGL", "NSW", "Essential Energy", "Essentials Saver"),  # whole words only
     ("Residential", "AGL", "AGL", "NSW", "Ausgrid", "Residential"),  # never empty
+    ("aurora+ on Time of Use", "Aurora Energy", "Aurora Energy", "TAS", "TasNetworks",
+     "aurora+ on Time of Use"),  # "aurora+" is the product's name, not the retailer's
+    ("NSW_ ENGIE -GreenPower Elec", "ENGIE", "ENGIE", "NSW", "Ausgrid", "GreenPower Elec"),  # no "_ -" left
 ])
 def test_tidy_plan(plan, retailer, uta_retailer, state, network, expect):
     assert tidy_plan(plan, retailer, uta_retailer, state, network) == expect
