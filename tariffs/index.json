@@ -1,8 +1,308 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-18T06:23:14Z",
+  "updated_at": "2026-12-23T02:23:12Z",
   "plans": [
+    {
+      "label": "AGL - Solar Savers - QLD - Energex - 2026-07-01",
+      "file": "QLD/AGL-SolarSavers-QLD-Energex-20260701.json",
+      "provider": "AGL",
+      "plan": "Solar Savers",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "AGL - Night Saver EV - QLD - Energex - 2026-07-01",
+      "file": "QLD/AGL-NightSaverEV-QLD-Energex-20260701.json",
+      "provider": "AGL",
+      "plan": "Night Saver EV",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "AGL - Smart Saver - QLD - Energex - 2026-07-01",
+      "file": "QLD/AGL-SmartSaver-QLD-Energex-20260701.json",
+      "provider": "AGL",
+      "plan": "Smart Saver",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "AGL - Battery Rewards - QLD - Energex - 2026-07-01",
+      "file": "QLD/AGL-BatteryRewards-QLD-Energex-20260701.json",
+      "provider": "AGL",
+      "plan": "Battery Rewards",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-09-05"
+    },
+    {
+      "label": "AGL - Battery Rewards - NSW - Endeavour - 2026-07-01",
+      "file": "NSW/AGL-BatteryRewards-NSW-Endeavour-20260701.json",
+      "provider": "AGL",
+      "plan": "Battery Rewards",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "Covau - Basics TOU - NSW - Essential Energy - 2026-07-01",
+      "file": "NSW/Covau-BasicsTOU-NSW-EssentialEnergy-20260701.json",
+      "provider": "Covau",
+      "plan": "Basics Residential TOU",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "Covau - SolarMax TOU - NSW - Essential Energy - 2026-07-01",
+      "file": "NSW/Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json",
+      "provider": "Covau",
+      "plan": "SolarMax Residential TOU",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-25"
+    },
+    {
+      "label": "Covau - SolarMax TOU - NSW - Endeavour - 2026-07-01",
+      "file": "NSW/Covau-SolarMaxTOU-NSW-Endeavour-20260701.json",
+      "provider": "Covau",
+      "plan": "SolarMax Residential TOU",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "Covau - Solar Sharer TOU - NSW - Ausgrid - 2026-09-01",
+      "file": "NSW/Covau-SolarSharerTOU-NSW-Ausgrid-20260901.json",
+      "provider": "Covau",
+      "plan": "Solar Sharer TOU",
+      "state": "NSW",
+      "dnsp": "Ausgrid",
+      "effective_from": "2026-09-01",
+      "source_checked": "2026-08-09"
+    },
+    {
+      "label": "Covau - Solar Sharer TOU - NSW - Essential Energy - 2026-07-01",
+      "file": "NSW/Covau-SolarSharerTOU-NSW-EssentialEnergy-20260701.json",
+      "provider": "Covau",
+      "plan": "Solar Sharer Residential TOU",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "Covau - Basics - QLD - Energex - 2026-07-01",
+      "file": "QLD/Covau-Basics-QLD-Energex-20260701.json",
+      "provider": "Covau",
+      "plan": "Basics",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "Covau - Solar Sharer TOU - QLD - Energex - 2026-07-01",
+      "file": "QLD/Covau-SolarSharerTOU-QLD-Energex-20260701.json",
+      "provider": "Covau",
+      "plan": "Solar Sharer TOU",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-07"
+    },
+    {
+      "label": "GloBird - FOUR4FREE - QLD - Energex - 2026-07-23",
+      "file": "QLD/GloBird-FOUR4FREE-QLD-Energex-20260723.json",
+      "provider": "GloBird",
+      "plan": "FOUR4FREE",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-23",
+      "source_checked": "2026-08-06"
+    },
+    {
+      "label": "GloBird - FOUR4FREE - NSW - Essential Energy - 2026-07-01",
+      "file": "NSW/GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json",
+      "provider": "GloBird",
+      "plan": "FOUR4FREE",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-08"
+    },
+    {
+      "label": "GloBird - SOLARPLUS Flexible - QLD - Energex - 2026-07-23",
+      "file": "QLD/GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json",
+      "provider": "GloBird",
+      "plan": "SOLARPLUS Flexible",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-07-23",
+      "source_checked": "2026-08-06"
+    },
+    {
+      "label": "Ovo - Basic EV Plan - NSW - Endeavour - 2026-07-01",
+      "file": "NSW/Ovo-BasicEVPlan-NSW-Endeavour-20260701.json",
+      "provider": "Ovo",
+      "plan": "Basic EV Plan",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-07-01",
+      "source_checked": "2026-08-10"
+    },
+    {
+      "label": "Solstice Energy - Solstice Circle - TAS - TasNetworks - 2026-10-03",
+      "file": "TAS/SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json",
+      "provider": "Solstice Energy",
+      "plan": "Solstice Circl",
+      "state": "TAS",
+      "dnsp": "TasNetworks",
+      "effective_from": "2026-10-03",
+      "source_checked": "2026-10-03"
+    },
+    {
+      "provider": "Alinta Energy",
+      "plan": "HomeDeal Choice - Single Rate",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "Alinta Energy - HomeDeal Choice - Single Rate - QLD - Energex - 2026-10-01",
+      "file": "QLD/AlintaEnergy-HomeDealChoiceSingleRate-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "Alinta Energy",
+      "plan": "HomeDeal Choice - Time of Use",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-11-21",
+      "label": "Alinta Energy - HomeDeal Choice - Time of Use - QLD - Energex - 2026-10-01",
+      "file": "QLD/AlintaEnergy-HomeDealChoiceTimeofUse-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "EnergyAustralia",
+      "plan": "Solar Max",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "EnergyAustralia - Solar Max - QLD - Energex - 2026-10-01",
+      "file": "QLD/EnergyAustralia-SolarMax-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "EnergyAustralia",
+      "plan": "Solar Max - 7 Day TOU",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "EnergyAustralia - Solar Max - 7 Day TOU - QLD - Energex - 2026-10-01",
+      "file": "QLD/EnergyAustralia-SolarMax7DayTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The EV Plan (Single Rate + EV)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The EV Plan (Single Rate + EV) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheEVPlanSingleRateEV-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The EV Plan (TOU)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The EV Plan (TOU) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheEVPlanTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The One Plan (TOU)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The One Plan (TOU) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheOnePlanTOU-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "Nectr",
+      "plan": "Battery Evening Export TOU - November 2026",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-11-25",
+      "source_checked": "2026-12-02",
+      "label": "Nectr - Battery Evening Export TOU - November 2026 - QLD - Energex - 2026-11-25",
+      "file": "QLD/Nectr-BatteryEveningExportTOUNovember2026-QLD-Energex-20261125.json"
+    },
+    {
+      "provider": "Diamond Energy",
+      "plan": "Diamond Everyday - Daylight",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-08-07",
+      "source_checked": "2026-12-02",
+      "label": "Diamond Energy - Diamond Everyday - Daylight - QLD - Energex - 2026-08-07",
+      "file": "QLD/DiamondEnergy-DiamondEverydayDaylight-QLD-Energex-20260807.json"
+    },
+    {
+      "provider": "Diamond Energy",
+      "plan": "Diamond Everyday - Single Rate",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-08-07",
+      "source_checked": "2026-12-02",
+      "label": "Diamond Energy - Diamond Everyday - Single Rate - QLD - Energex - 2026-08-07",
+      "file": "QLD/DiamondEnergy-DiamondEverydaySingleRate-QLD-Energex-20260807.json"
+    },
+    {
+      "provider": "Powershop",
+      "plan": "Solar Sharer",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-10",
+      "source_checked": "2026-12-10",
+      "label": "Powershop - Solar Sharer - QLD - Energex - 2026-12-10",
+      "file": "QLD/Powershop-SolarSharer-QLD-Energex-20261210.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The Free 4 Plan (Single Rate, estimated overage)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The Free 4 Plan (Single Rate, estimated overage) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json"
+    },
+    {
+      "provider": "OVO Energy",
+      "plan": "The Free 4 Plan (TOU, estimated overage)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-02",
+      "label": "OVO Energy - The Free 4 Plan (TOU, estimated overage) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json"
+    },
     {
       "label": "1st Energy - Home Choice - ACT - Evoenergy - 2026-10-01 (LCL1116709MRE4)",
       "file": "1stEnergy-HomeChoice-LCL1116709MRE4-ACT-Evoenergy-20261001.json",
@@ -4480,16 +4780,6 @@
       "plan_id": "1ST1122870SRE1"
     },
     {
-      "label": "AGL - Battery Rewards - NSW - Endeavour - 2026-07-01",
-      "file": "AGL-BatteryRewards-NSW-Endeavour-20260701.json",
-      "provider": "AGL",
-      "plan": "Battery Rewards",
-      "state": "NSW",
-      "dnsp": "Endeavour",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-08-07"
-    },
-    {
       "label": "AGL - Netflix Plan - NSW - Endeavour - 2026-12-09 (AGL1189639MRE2)",
       "file": "AGL-NetflixPlan-AGL1189639MRE2-NSW-Endeavour-20261209.json",
       "provider": "AGL",
@@ -7298,16 +7588,6 @@
       "plan_id": "ORI1221937MRE1"
     },
     {
-      "label": "Ovo - Basic EV Plan - NSW - Endeavour - 2026-07-01",
-      "file": "Ovo-BasicEVPlan-NSW-Endeavour-20260701.json",
-      "provider": "Ovo",
-      "plan": "Basic EV Plan",
-      "state": "NSW",
-      "dnsp": "Endeavour",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-08-10"
-    },
-    {
       "label": "Powershop - Power House - NSW - Endeavour - 2026-10-01 (PSH1147926MRE2)",
       "file": "Powershop-PowerHouse-PSH1147926MRE2-NSW-Endeavour-20261001.json",
       "provider": "Powershop",
@@ -8638,16 +8918,6 @@
       "source_checked": "2026-11-21",
       "source": "uta",
       "plan_id": "COV757670SRE4"
-    },
-    {
-      "label": "CovaU - Basics TOU - NSW - Essential Energy - 2026-07-01",
-      "file": "CovaU-BasicsTOU-NSW-EssentialEnergy-20260701.json",
-      "provider": "CovaU",
-      "plan": "Basics TOU",
-      "state": "NSW",
-      "dnsp": "Essential Energy",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-08-08"
     },
     {
       "label": "CovaU - EVMax TOU - NSW - Essential Energy - 2026-10-01 (COV1117609MRE3)",
@@ -11638,16 +11908,6 @@
       "plan_id": "1ST1122768SRE1"
     },
     {
-      "label": "AGL - Battery Rewards - QLD - Energex - 2026-07-01",
-      "file": "AGL-BatteryRewards-QLD-Energex-20260701.json",
-      "provider": "AGL",
-      "plan": "Battery Rewards",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-09-05"
-    },
-    {
       "label": "AGL - Netflix Plan - QLD - Energex - 2026-12-09 (AGL1189578MRE3)",
       "file": "AGL-NetflixPlan-AGL1189578MRE3-QLD-Energex-20261209.json",
       "provider": "AGL",
@@ -11670,16 +11930,6 @@
       "source_checked": "2026-12-10",
       "source": "uta",
       "plan_id": "AGL1067119MRE5"
-    },
-    {
-      "label": "AGL - Night Saver EV - QLD - Energex - 2026-07-01",
-      "file": "AGL-NightSaverEV-QLD-Energex-20260701.json",
-      "provider": "AGL",
-      "plan": "Night Saver EV",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-09-06"
     },
     {
       "label": "AGL - Seniors - QLD - Energex - 2026-12-09 (AGL1189553MRE4)",
@@ -12148,16 +12398,6 @@
       "source_checked": "2026-11-21",
       "source": "uta",
       "plan_id": "AMB1126217SRE1"
-    },
-    {
-      "label": "CovaU - Basics - QLD - Energex - 2026-07-01",
-      "file": "CovaU-Basics-QLD-Energex-20260701.json",
-      "provider": "CovaU",
-      "plan": "Basics",
-      "state": "QLD",
-      "dnsp": "Energex",
-      "effective_from": "2026-07-01",
-      "source_checked": "2026-08-08"
     },
     {
       "label": "CovaU - Basics Single - QLD - Energex - 2026-07-01 (COV757752SRE4)",
@@ -16838,16 +17078,6 @@
       "source_checked": "2026-12-06",
       "source": "uta",
       "plan_id": "SOL1140178MRE1"
-    },
-    {
-      "label": "Solstice Energy - Solstice Circle - TAS - TasNetworks - 2026-10-03",
-      "file": "SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json",
-      "provider": "Solstice Energy",
-      "plan": "Solstice Circle",
-      "state": "TAS",
-      "dnsp": "TasNetworks",
-      "effective_from": "2026-10-03",
-      "source_checked": "2026-10-03"
     },
     {
       "label": "Solstice Energy - Standard Flat Rate - TAS - TasNetworks - 2026-07-14 (SOL1140278SRE1)",
