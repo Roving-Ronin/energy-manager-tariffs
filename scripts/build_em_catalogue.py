@@ -356,7 +356,8 @@ def main():
         # The battery rules the About page states (scripts/em_rules.json), so it never goes stale
         "rules": {"battery_export_min_rate": conv.BATTERY_EXPORT_MIN_RATE,
                   "grid_charge_min_spread": conv._RULES["grid_charging"]["min_spread"],
-                  "battery_floor": conv._RULES["battery_export"]["floor_when_on"]},
+                  "battery_floor": conv._RULES["battery_export"]["floor_when_on"],
+                  "charge_cost_from": conv.CHARGE_COST_FROM},
         "states": {s: len(p) for s, p in sorted(by_state.items())},
         "networks": {n: sorted(s) for n, s in sorted(networks.items())},
         "counts": {

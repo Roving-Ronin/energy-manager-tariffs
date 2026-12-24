@@ -243,3 +243,8 @@ def test_max_export_rate_in_the_index(tariffs, change, expect):
     change(index["plans"][0])
     write(tariffs / "index.json", index)
     assert any(expect in m for m in errors(tariffs))
+
+
+def test_em_rules_charge_cost_from():
+    import uta_to_em
+    assert uta_to_em.CHARGE_COST_FROM in ("grid", "solar", "solar_when_no_grid_charging")

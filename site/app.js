@@ -703,7 +703,8 @@ async function renderAbout() {
   const li = (...t) => h("li", {}, ...t);
   const month = new Date(2000, lib.month - 1, 1).toLocaleString("en-AU", { month: "long" });
   // From scripts/em_rules.json via library.json (older builds: the values when they were made)
-  const rules = lib.rules || { battery_export_min_rate: 0.2, grid_charge_min_spread: 0.15, battery_floor: 80 };
+  const rules = lib.rules || { battery_export_min_rate: 0.2, grid_charge_min_spread: 0.15, battery_floor: 80,
+    charge_cost_from: "solar_when_no_grid_charging" };
   const cents = (d) => `${Math.round(d * 100)}c`;
   const repo = "https://github.com/ha-energymanager/energy-manager-tariffs";
   const canHold = [h("h2", {}, "What Energy Manager can hold"),
@@ -774,7 +775,15 @@ async function renderAbout() {
       li("With a free window, the battery charges from the grid there and nowhere else."),
       li(`Without one, grid charging is allowed in the cheapest period when peak costs at least ${cents(rules.grid_charge_min_spread)} more.`),
       li(`Battery export is turned on only in a feed-in window that pays at least ${cents(rules.battery_export_min_rate)} a kWh ` +
-        `(and more than charging costs), down to ${rules.battery_floor}% charge. Elsewhere feed-in is from solar only, at whatever it pays.`),
+        `and more than the stored energy cost, after 10% battery losses and 5c a kWh for battery wear, down to ${rules.battery_floor}% charge. ` +
+        "Elsewhere feed-in is from solar only, at whatever it pays."),
+      li({
+        grid: "Stored energy is taken to cost the plan's cheapest import rate.",
+        solar: "Stored energy is taken to be solar, costing the feed-in it would otherwise have earned.",
+        solar_when_no_grid_charging: "Stored energy is taken to be solar, costing the feed-in it would otherwise have earned, " +
+          "unless the plan charges the battery from the grid: then it's taken to cost the cheapest import rate, so grid energy " +
+          "is never sold for less than it cost.",
+      }[rules.charge_cost_from || "grid"]),
       li("Feed-in that drops to a lower rate after so many kWh a day is a tiered feed-in: the first rate up to the allowance, then the lower " +
         "rate (or nothing), and exports go on."),
       li("Flat-rate plans are one all-day shoulder period.")),

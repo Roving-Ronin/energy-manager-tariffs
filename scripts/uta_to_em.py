@@ -95,6 +95,14 @@ GRID_CHARGE_MIN_SPREAD = _RULES["grid_charging"]["min_spread"]          # peak m
 BATTERY_EXPORT_MIN_RATE = _RULES["battery_export"]["min_rate"]          # feed-in rate before battery export (Justin: 0.30, 0.20 from 2026-12-24)
 ROUND_TRIP = _RULES["battery_export"]["round_trip_efficiency"]
 WEAR_COST = _RULES["battery_export"]["wear_cost"]
+# What a stored kWh is taken to have cost (Justin, 2026-12-24): "grid" = the cheapest import rate; "solar" = the
+# feed-in given up by storing solar instead of exporting it (the plan's lowest feed-in rate);
+# "solar_when_no_grid_charging" = solar's, unless the plan grid-charges (then the battery may hold grid energy, and
+# selling it for less than it cost would lose money). A free window makes it 0 in every case.
+CHARGE_COST_FROM = _RULES["battery_export"].get("charge_cost_from", "grid")
+if CHARGE_COST_FROM not in ("grid", "solar", "solar_when_no_grid_charging"):
+    raise SystemExit(f"em_rules.json: battery_export.charge_cost_from {CHARGE_COST_FROM!r} isn't "
+                     '"grid", "solar" or "solar_when_no_grid_charging"')
 # export_N_battery_limit is the SoC floor EM won't export the battery below (EM dev, 2026-12-04)
 BATTERY_EXPORT_SOC_LIMIT = _RULES["battery_export"]["floor_when_on"]
 NO_BATTERY_EXPORT_SOC_LIMIT = _RULES["battery_export"]["floor_when_off"]
@@ -301,7 +309,13 @@ def em_entities(plan, imp, exp):
     n("free_excess_tariff", (free.after_cap_rate or 0) if free and free.cap_kwh else 0)
     n("free_1_battery_restrict_under", FREE_RESTRICT_UNDER if free else 0)
 
-    charge_cost = 0.0 if free else cheapest.rate
+    solar_cost = min((s.rate for s in exp), default=0.0)  # the feed-in a stored solar kWh gave up
+    if free:
+        charge_cost = 0.0
+    elif CHARGE_COST_FROM == "solar" or (CHARGE_COST_FROM == "solar_when_no_grid_charging" and charge_bucket is None):
+        charge_cost = solar_cost
+    else:
+        charge_cost = cheapest.rate
     for i in range(1, 4):
         if i <= len(exp):
             s = exp[i - 1]
