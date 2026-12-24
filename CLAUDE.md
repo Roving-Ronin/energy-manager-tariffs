@@ -154,6 +154,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   charge out. Catalogue: Single Rate 920, Time of Use 1,436, Demand 205, EV Plan 47 (converted plans).
 - The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
   a postcode picks its own states. A plan page's back link returns to the list it was opened from.
+- Filter order (Justin, 2026-12-24): Postcode, State, Network, Retailer, Plan Type, Features, Feed-in, Status, Search.
 - Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: exact / Converted:
   simplified.
 - Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy, only when it's in EM), import and feed-in
