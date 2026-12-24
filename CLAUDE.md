@@ -122,7 +122,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   and Energy Made Easy links, `excluded_postcodes` for the Postcode box, and what was simplified.
 
 ## Plan browser
-- Same idea as UTA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
+- Same idea as UTA's plan browser: filter by state, network, retailer, conversion (exact / simplified) and
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
   columns (state, network, peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
 - **Plan ID column** (as UTA's browser, Justin, 2026-12-24): the list shows the plan name without its ` (PLANID)`
@@ -138,7 +138,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 - **Column alignment** (Justin, 2026-12-04): State to Supply /day (Plan ID included) are centred, headings and values (class `centre`
   in `COLUMNS`); Retailer, Plan and Status are left-aligned. The plan page's slot tables keep numbers right-aligned.
 - **Status column** shows status badges only: In Energy Manager, Fails 24-hour check, and with `--convert`
-  Hand-made / Faithful / Simplified. Feature badges are on the plan page only (Justin, 2026-12-04); in the list the
+  Hand-made / Exact / Simplified (Exact was "Faithful" until 2026-12-24, Justin; the status value stays `faithful`). Feature badges are on the plan page only (Justin, 2026-12-04); in the list the
   Features filter covers them.
 - **Feed-in paid** (Justin, 2026-12-04): from the enabled export slots with a rate above 0, the hours feed-in is
   paid: **All day** (every minute), the paid windows (e.g. "16:00–23:00", **Limited hours**) or **None**. A column
@@ -154,7 +154,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   charge out. Catalogue: Single Rate 920, Time of Use 1,436, Demand 205, EV Plan 47 (converted plans).
 - The list opens on **All states** (every state's file is loaded); the State filter has All states plus each state;
   a postcode picks its own states. A plan page's back link returns to the list it was opened from.
-- Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: faithful / Converted:
+- Status filter: In Energy Manager / Not in Energy Manager yet / Hand-made / Converted: exact / Converted:
   simplified.
 - Plan page: the exact **label** to pick in EM's *Available Electricity Plan* list (with Copy, only when it's in EM), import and feed-in
   timelines over 24 hours, slot tables, the battery settings in words, what was simplified, a download of the EM

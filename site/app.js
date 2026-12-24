@@ -31,7 +31,7 @@ const STATUS_PHRASE = {
   in_em: "in Energy Manager",
   not_em: "not in Energy Manager yet",
   hand: "hand-made",
-  faithful: "converted faithfully",
+  faithful: "converted exactly",
   loss: "converted with simplifications",
 };
 const PAGE = 200;
@@ -316,7 +316,7 @@ function badges(p, { features = false } = {}) {
     // Only worth saying beside converted plans
     if (cache.library && cache.library.converted) out.push(h("span", { class: "badge plain", title: "Entered by hand by Energy Manager users" }, "Hand-made"));
   }
-  else if (p.status === "faithful") out.push(h("span", { class: "badge ok", title: "Nothing that changes what Energy Manager does was lost" }, "Faithful"));
+  else if (p.status === "faithful") out.push(h("span", { class: "badge ok", title: "Every rate, time and allowance Energy Manager uses is in this file" }, "Exact"));
   else out.push(h("span", { class: "badge warn", title: p.losses.join("\n") }, "Simplified"));
   if (p.problems.length) out.push(h("span", { class: "badge err", title: p.problems.join("\n") }, "Fails 24-hour check"));
   if (features) {
@@ -487,7 +487,7 @@ async function renderList(params) {
       lib.extra ? h("option", { value: "in_em", selected: f.conv === "in_em" }, "In Energy Manager") : null,
       lib.extra ? h("option", { value: "not_em", selected: f.conv === "not_em" }, "Not in Energy Manager yet") : null,
       h("option", { value: "hand", selected: f.conv === "hand" }, "Hand-made"),
-      h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: faithful"),
+      h("option", { value: "faithful", selected: f.conv === "faithful" }, "Converted: exact"),
       h("option", { value: "loss", selected: f.conv === "loss" }, "Converted: simplified"))) : null,
     typePicker(f.types, PLAN_TYPES.filter((t) => inNetwork.some((p) => p.types.includes(t))),
       (types) => set("type", types.join(","))),
@@ -656,7 +656,8 @@ async function renderPlan(state, file, params) {
       : p.losses.length
         ? h("div", { class: "notice warn" }, h("b", {}, "Simplified for Energy Manager. "),
           "Energy Manager can't hold everything in this plan:", h("ul", {}, p.losses.map((t) => h("li", {}, t))))
-        : h("div", { class: "notice ok" }, h("b", {}, "Faithful. "), "Nothing that changes what Energy Manager does was lost."),
+        : h("div", { class: "notice ok" }, h("b", {}, "Exact conversion. "),
+          "Every rate, time window and allowance in this plan is in the Energy Manager file, as Energy Made Easy lists it."),
     p.notes.length ? h("p", { class: "muted small" }, `Also: ${p.notes.join("; ").replace(/\.$/, "")}.`) : null,
     availability(p, params.get("postcode") || ""),
     p.types.length ? h("p", { class: "muted" }, h("b", {}, "Plan type: "), p.types.join(", "),
@@ -748,7 +749,7 @@ async function renderAbout() {
     h("h1", {}, "How plans are converted"),
     h("p", {}, `The library holds ${c.hand} hand-made plans and plans converted automatically from the `,
       h("a", { href: src.url, rel: "noopener" }, src.name),
-      ` library: ${c.faithful} faithfully, ${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
+      ` library: ${c.faithful} exactly, ${c.loss} simplified, and ${c.unsupported} couldn't be converted.`),
     h("h2", {}, "Which plans are in Energy Manager"),
     lib.extra
       ? h("p", {}, "Energy Manager loads its Available Electricity Plan list from ",
