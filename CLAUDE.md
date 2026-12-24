@@ -69,7 +69,7 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
 | `scripts/catalogue_filters.json` | Which converted plans this branch's import leaves out: one set of true/false switches, `leave_out_plan_types`, over the library's plan types and the limitations (`import_uta.PLAN_KINDS`; Demand is one switch for the plan type and the `demand_charge` limitation, which always match), retailer and plan-ID lists, and plan IDs always let in (each with a reason). Hand-made plans are never filtered. Checked by `import_uta.load_filters` (an unknown or missing switch, or a non-boolean, stops the import) and `tests/test_filters.py`. `main-v2` leaves out every limitation (Justin, 2026-12-24); `main-v3` gets its own copy with them let in. |
 | `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan UTA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
-| `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` (its own `check_catalogue.py`), then `validate_tariffs.py` and `pytest tests`. It respects `main-v2`'s branch protection (EM developer, 2026-12-24): every import goes to the PR `import/uta` (opened or updated; Plan checks, Validate tariff catalogue, Tests, Security and Plan browser started on its branch). Repository variable `IMPORT_AUTOMERGE` = `true`: a passing import is set to auto-merge once the protection rules are met (needs *Allow auto-merge*). A check fails: the PR names it, is not set to merge, and the run fails (`--write-on-error` for the import's own errors). Over 20% fewer plans: refused. `IMPORT_MODE` = `push` commits a passing import straight to `main-v2` (only for a repo without protection on it). |
+| `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` (its own `check_catalogue.py`), then `validate_tariffs.py` and `pytest tests`. It respects `main-v2`'s branch protection (EM developer, 2026-12-24): every import goes to the PR `import/uta` (opened or updated; Plan checks, Validate tariff catalogue, Tests, Security and Plan browser started on its branch). Repository variable `IMPORT_AUTOMERGE` = `true`: a passing import is set to auto-merge once the protection rules are met (needs *Allow auto-merge*). A check fails: the PR names it, is not set to merge, and the run fails (`--write-on-error` for the import's own errors). Over 20% fewer plans: refused. `IMPORT_MODE` = `push` commits a passing import straight to `main-v2` (only for a repo without protection on it). Optional GitHub App (variable `IMPORT_APP_ID`, secret `IMPORT_APP_PRIVATE_KEY`, Contents and Pull requests read & write): the import pushes and opens its PR as the app, so the PR's own workflows run without a maintainer's approval and it starts no checks itself; without it, the built-in token's PR has its workflows held for approval (GitHub's rule for PRs a workflow opens), so the import starts the same checks on the branch and the held runs are duplicates. |
 | `tariffs/` | EM's catalogue, one folder per state: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
@@ -108,6 +108,10 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
    Then `catalogue_filters.json` decides whether the plan goes in at all (`import_uta.filtered_out`): on `main-v2`
    every plan with a limitation is left out (943 on 2026-12-24, leaving 1,619 converted plans), to come back in v3.
    Plans left out by the filters don't count towards the 20% drop guard, so switching a filter on isn't refused.
+   Every index entry, hand-made ones included, gets `max_export_rate` (EM developer, 2026-12-24): the best feed-in
+   rate in $/kWh (`check_catalogue.max_export_rate`: the highest rate of an enabled export slot, or a tiered slot's
+   rate after its allowance if higher; 0 when none pays), placed after `source_checked`. `submit_plan.py` writes it
+   too.
 6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
    workflow sends it with the plans.
 7. Rewrite only the import's own files and index entries; check the whole result first (any error: nothing is
@@ -350,6 +354,7 @@ asking Justin.
   0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each
   cover 24 hours with no overlap; index format, unique labels and file names, file `<STATE>/<safe name>.json` in
   the plan's state folder; one entry per retailer, plan, state, network and start date (as upstream's validator).
+- **Best feed-in rate:** every index entry has `max_export_rate`, equal to `max_export_rate` of its file (error).
 - **Free allowance:** warning when `other_free_excess_tariff` isn't 0 without an allowance.
 - **v2 feed-in limits:** the 9 v2 settings present; `limit_type` and `limit_reset` from the allowed values
   (`catalogue_rules.json` `select_values`); for an enabled slot `export_N_limit` is on exactly when the type is

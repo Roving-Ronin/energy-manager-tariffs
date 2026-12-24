@@ -75,7 +75,8 @@ def build(sub: dict, today: str):
     file = f"{fields['state']}/{cc.clean(fields['retailer'])}-{cc.clean(fields['plan'])}-{fields['state']}-{cc.clean(fields['dnsp'])}-{date}.json"
     entry = OrderedDict([("label", label), ("file", file), ("provider", fields["retailer"]), ("plan", fields["plan"]),
                          ("state", fields["state"]), ("dnsp", fields["dnsp"]),
-                         ("effective_from", fields["effective_from"]), ("source_checked", checked)])
+                         ("effective_from", fields["effective_from"]), ("source_checked", checked),
+                         ("max_export_rate", cc.max_export_rate(entities))])
     return plan, entry
 
 

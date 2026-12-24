@@ -80,6 +80,18 @@ def apply_overrides(doc, overrides) -> list[str]:
     return used
 
 
+def with_rate(entry: dict, rate: float) -> dict:
+    """The index entry with "max_export_rate" set, placed after "source_checked" as in converted entries."""
+    out = {}
+    for k, v in entry.items():
+        if k != "max_export_rate":
+            out[k] = v
+        if k == "source_checked":
+            out["max_export_rate"] = rate
+    out.setdefault("max_export_rate", rate)
+    return out
+
+
 def excluded_postcodes(raw: dict) -> list[str]:
     """The library plan's excluded_postcodes as the index holds them: sorted, unique 4-digit postcodes."""
     return sorted({str(p) for p in raw.get("excluded_postcodes") or [] if str(p).isdigit() and len(str(p)) == 4})
@@ -223,7 +235,8 @@ def main() -> int:
     sys.path.insert(0, str(HERE))
     import uta_to_em as conv
     sys.path.insert(0, conv.engine_root(uta))
-    from check_catalogue import SYDNEY, check_catalogue, check_postcodes, load_brands
+    import check_catalogue
+    from check_catalogue import SYDNEY, check_postcodes, load_brands
 
     today = date.fromisoformat(a.today) if a.today else datetime.now(SYDNEY).date()
     tariffs = Path(a.tariffs)
@@ -249,7 +262,9 @@ def main() -> int:
         if r and key(r["retailer"], r["plan"], e["state"], e["dnsp"]) in converted_keys:
             replaced.append((e, r["why"]))
         else:
-            kept.append(e)
+            # Hand-made and submitted plans get the index's "max_export_rate" from their own file too
+            rate = check_catalogue.max_export_rate(load(tariffs / e["file"])["entities"])
+            kept.append(with_rate(e, rate))
 
     new_entries, files = [], {}
     taken_labels = {e["label"] for e in kept}
@@ -268,7 +283,9 @@ def main() -> int:
         files[file] = d
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
-                            "source_checked": d["source_checked"], "source": "uta", "plan_id": plan_id_of(d)}
+                            "source_checked": d["source_checked"],
+                            "max_export_rate": check_catalogue.max_export_rate(d["entities"]),
+                            "source": "uta", "plan_id": plan_id_of(d)}
                            | ({"plan_types": types} if types else {})
                            | ({"limitations": limits} if limits else {})
                            | ({"excluded_postcodes": excluded} if excluded else {}))
@@ -300,7 +317,7 @@ def main() -> int:
         for f, d in files.items():
             dump(scratch / f, d)
         dump(scratch / "index.json", new_index)
-        rep = check_catalogue(scratch, brands, today)
+        rep = check_catalogue.check_catalogue(scratch, brands, today)
         # The postcode table (postcode -> Energy Manager networks), copied so nothing has to read the library
         postcodes_path = Path(a.postcodes)
         library_table = uta / "plans" / "AU" / "postcodes.json"

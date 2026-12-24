@@ -219,3 +219,27 @@ def test_limitations_in_the_index(tariffs, value, expect):
     write(tariffs / "index.json", index)
     found = [e for e in errors(tariffs) if "limitations" in e]
     assert (expect in found[0]) if expect else not found, found
+
+
+def test_max_export_rate():
+    e = {f"input_boolean.other_export_{n}": False for n in (1, 2, 3)}
+    assert cc.max_export_rate(e) == 0
+    e |= {"input_boolean.other_export_1": True, "input_number.other_export_1_tariff": 0.29,
+          "input_select.other_export_1_limit_type": "none", "input_number.other_export_1_excess_tariff": 0,
+          "input_boolean.other_export_2": True, "input_number.other_export_2_tariff": 0.03,
+          "input_number.other_export_3_tariff": 0.5}  # slot 3 is off, so its rate doesn't count
+    assert cc.max_export_rate(e) == 0.29
+    e |= {"input_select.other_export_2_limit_type": "tiered", "input_number.other_export_2_excess_tariff": 0.31}
+    assert cc.max_export_rate(e) == 0.31
+
+
+@pytest.mark.parametrize("change, expect", [
+    (lambda e: e.pop("max_export_rate"), 'no "max_export_rate"'),
+    (lambda e: e.update(max_export_rate=0.99), "isn't the plan's best feed-in rate"),
+    (lambda e: e.update(max_export_rate="0.15"), "isn't the plan's best feed-in rate"),
+])
+def test_max_export_rate_in_the_index(tariffs, change, expect):
+    index = read(tariffs / "index.json")
+    change(index["plans"][0])
+    write(tariffs / "index.json", index)
+    assert any(expect in m for m in errors(tariffs))

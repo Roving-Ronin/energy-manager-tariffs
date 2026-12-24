@@ -58,9 +58,12 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
       "state": "{state}",
       "dnsp": "{dnsp}",
       "effective_from": "{start_date}",
-      "source_checked": "{date_now}"
+      "source_checked": "{date_now}",
+      "max_export_rate": {best_feed_in}
     }
 ```
+
+`max_export_rate` is the best feed-in rate the plan pays, in $/kWh: the highest rate of an enabled export slot (or the rate after a tiered allowance, if that's higher), 0 when none pays. The checks compare it with the plan file.
 
 Note, follow the format of existing plan details if you are unsure what to add.
 

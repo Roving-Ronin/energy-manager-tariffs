@@ -353,6 +353,13 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
             for key in ("provider", "plan", "state", "dnsp", "effective_from", "source_checked"):
                 if entry.get(key) != doc.get(key):
                     rep.error(file, f'index "{key}" {entry.get(key)!r} differs from the file\'s {doc.get(key)!r}')
+            # The best feed-in rate, for Energy Manager to show or sort by without opening every file
+            if isinstance(doc.get("entities"), dict):
+                want, got = max_export_rate(doc["entities"]), entry.get("max_export_rate")
+                if "max_export_rate" not in entry:
+                    rep.error(file, f'index entry has no "max_export_rate" (the best feed-in rate: {want})')
+                elif type(got) not in (int, float) or got != want:
+                    rep.error(file, f'index "max_export_rate" {got!r} isn\'t the plan\'s best feed-in rate, {want}')
 
     listed = {e.get("file") for e in entries if isinstance(e, dict)}
     for path in sorted(tariffs.rglob("*.json")):
@@ -360,6 +367,19 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
         if rel != "index.json" and rel not in listed:
             rep.error(rel, "isn't in index.json, so Energy Manager won't list it")
     return rep
+
+
+def max_export_rate(entities: dict) -> float:
+    """The best feed-in rate the plan pays, in $/kWh: the highest rate of an enabled export slot (or the rate after a
+    tiered allowance, if that's higher), 0 when no enabled slot pays. Every index entry carries it as
+    "max_export_rate" (the EM developer, 2026-12-24)."""
+    rates = [0.0]
+    for n in (1, 2, 3):
+        if entities.get(f"input_boolean.other_export_{n}") is True:
+            rates.append(entities.get(f"input_number.other_export_{n}_tariff") or 0)
+            if entities.get(f"input_select.other_export_{n}_limit_type") == "tiered":
+                rates.append(entities.get(f"input_number.other_export_{n}_excess_tariff") or 0)
+    return round(max(float(r) for r in rates), 5)
 
 
 POSTCODE = re.compile(r"^\d{4}$")

@@ -3,6 +3,9 @@
 Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
 
 ## Status
+- 2026-12-24: `max_export_rate` in every index entry (EM developer's request); optional GitHub App token for the
+  import (no held PR workflows). Catalogue **1,688** (1,679 converted, 9 hand-made; 983 left out by the filters) with
+  the library as of 16afb706.
 - 2026-12-24: upstream PR #26 (from `main-v2-automated`) updated: merged upstream's `main-v2` (OVO Free 4 ×2: UTA's versions
   with his 24 kWh fair-use limit and excess 0 from `em_overrides.json`, identical to his files; the excess 0 is
   right: the limit is fair use, not billing); `catalogue_filters.json` leaves out the 943 plans with a limitation; the import
