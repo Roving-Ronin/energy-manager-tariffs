@@ -1,0 +1,146 @@
+{
+  "_comment": "What import_uta.py does with each hand-made (or submitted) plan in tariffs/ when UTA has the same plan. 'replace': removed once a converted plan with the same retailer, plan, state and network is in the catalogue (its Energy Manager choices are in em_overrides.json). 'keep': stays, and the converted plans listed in 'hide' (UTA plan IDs) stay out while the two disagree. Plans not listed here are kept. Keys are the index's 'file' (state folder first, upstream's spelling). From the comparison of the 17 hand-made plans with UTA, 2026-12-05, and of the EM developer's 13 Energex plans, 2026-12-23.",
+  "replace": {
+    "QLD/AGL-SolarSavers-QLD-Energex-20260701.json": {
+      "retailer": "AGL",
+      "plan": "Solar Savers",
+      "why": "Same rates and times; its battery choices are an override."
+    },
+    "QLD/AGL-SmartSaver-QLD-Energex-20260701.json": {
+      "retailer": "AGL",
+      "plan": "Smart Saver",
+      "why": "Superseded by the 2026-11-10 version (feed-in 3c)."
+    },
+    "NSW/Covau-SolarMaxTOU-NSW-EssentialEnergy-20260701.json": {
+      "retailer": "CovaU",
+      "plan": "SolarMax TOU",
+      "why": "Same plan, same settings."
+    },
+    "NSW/Covau-SolarMaxTOU-NSW-Endeavour-20260701.json": {
+      "retailer": "CovaU",
+      "plan": "SolarMax TOU",
+      "why": "Same settings; superseded by the 2026-10-01 version."
+    },
+    "NSW/Covau-SolarSharerTOU-NSW-Ausgrid-20260901.json": {
+      "retailer": "CovaU",
+      "plan": "Solar Sharer Offer TOU",
+      "why": "Superseded by the 2026-09-09 version, which has the 15:00-21:00 peak this one lacks."
+    },
+    "NSW/Covau-SolarSharerTOU-NSW-EssentialEnergy-20260701.json": {
+      "retailer": "CovaU",
+      "plan": "Solar Sharer Offer TOU",
+      "why": "Same settings; superseded by the 2026-09-09 version."
+    },
+    "QLD/Covau-SolarSharerTOU-QLD-Energex-20260701.json": {
+      "retailer": "CovaU",
+      "plan": "Solar Sharer Offer TOU",
+      "why": "Same settings; superseded by the 2026-09-09 version."
+    },
+    "QLD/GloBird-FOUR4FREE-QLD-Energex-20260723.json": {
+      "retailer": "GloBird Energy",
+      "plan": "FOUR4FREE (Flexible Rate)",
+      "why": "Superseded by the 2026-11 versions (new rates, 30 kWh free cap)."
+    },
+    "NSW/GloBird-FOUR4FREE-NSW-EssentialEnergy-20260701.json": {
+      "retailer": "GloBird Energy",
+      "plan": "FOUR4FREE (Flexible Rate)",
+      "why": "Superseded by the 2026-11 versions (new rates, 30 kWh free cap)."
+    },
+    "QLD/GloBird-SOLARPLUSFlexible-QLD-Energex-20260723.json": {
+      "retailer": "GloBird Energy",
+      "plan": "SOLARPLUS (Flexible Energy)",
+      "why": "Superseded by the 2026-11 versions; its choices are an override."
+    },
+    "QLD/AlintaEnergy-HomeDealChoiceSingleRate-QLD-Energex-20261001.json": {
+      "retailer": "Alinta Energy",
+      "plan": "HomeDeal Choice - Single Rate",
+      "why": "Same settings as UTA's ALI1172601MRE1."
+    },
+    "QLD/AlintaEnergy-HomeDealChoiceTimeofUse-QLD-Energex-20261001.json": {
+      "retailer": "Alinta Energy",
+      "plan": "HomeDeal Choice - Time of Use",
+      "why": "Same settings as UTA's ALI1172605MRE1."
+    },
+    "QLD/EnergyAustralia-SolarMax-QLD-Energex-20261001.json": {
+      "retailer": "EnergyAustralia",
+      "plan": "Solar Max",
+      "why": "Same settings as UTA's ENE360409MRE28."
+    },
+    "QLD/EnergyAustralia-SolarMax7DayTOU-QLD-Energex-20261001.json": {
+      "retailer": "EnergyAustralia",
+      "plan": "Solar Max - 7 Day TOU",
+      "why": "Same settings as UTA's ENE976981MRE7."
+    },
+    "QLD/Nectr-BatteryEveningExportTOUNovember2026-QLD-Energex-20261125.json": {
+      "retailer": "Nectr",
+      "plan": "Battery Evening Export TOU - November 2026",
+      "why": "Same settings as UTA's NTR1042711MRE1."
+    },
+    "QLD/OVOEnergy-TheEVPlanSingleRateEV-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The EV Plan",
+      "why": "Same settings as UTA's OVO723742MRE22."
+    },
+    "QLD/OVOEnergy-TheEVPlanTOU-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The EV Plan",
+      "why": "Same settings as UTA's OVO723768MRE23."
+    },
+    "QLD/OVOEnergy-TheOnePlanTOU-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The One Plan",
+      "why": "Same settings as UTA's OVO704504MRE25."
+    },
+    "QLD/Powershop-SolarSharer-QLD-Energex-20261210.json": {
+      "retailer": "Powershop",
+      "plan": "Solar Sharer",
+      "why": "Same settings as UTA's PSH1221627MRE1."
+    },
+    "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The Free 4 Plan",
+      "why": "UTA's OVO704460MRE26 has the same rates; the 24 kWh fair-use limit (free after it too) comes from em_overrides.json, as the EM developer set it in upstream PR #25 (2026-12-24)."
+    },
+    "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The Free 4 Plan",
+      "why": "UTA's OVO704467MRE26 has the same rates; the 24 kWh fair-use limit (free after it too) comes from em_overrides.json, as the EM developer set it in upstream PR #25 (2026-12-24)."
+    }
+  },
+  "keep": {
+    "NSW/CovaU-BasicsTOU-NSW-EssentialEnergy-20260701.json": {
+      "why": "Same date as UTA but the feed-in differs ($0 here, 5.5c in UTA): check the fact sheet.",
+      "hide": [
+        "COV1118747SRE1",
+        "COV940735SRE2"
+      ]
+    },
+    "QLD/CovaU-Basics-QLD-Energex-20260701.json": {
+      "why": "Same date as UTA but every rate differs (these match AGL Smart Saver): check the fact sheet.",
+      "hide": [
+        "COV961465SRE2"
+      ]
+    },
+    "NSW/Ovo-BasicEVPlan-NSW-Endeavour-20260701.json": {
+      "why": "Not in UTA (UTA's OVO 'The EV Plan' is a different plan)."
+    },
+    "QLD/AGL-NightSaverEV-QLD-Energex-20260701.json": {
+      "why": "Not in UTA."
+    },
+    "QLD/AGL-BatteryRewards-QLD-Energex-20260701.json": {
+      "why": "Not in UTA."
+    },
+    "NSW/AGL-BatteryRewards-NSW-Endeavour-20260701.json": {
+      "why": "Not in UTA."
+    },
+    "TAS/SolsticeEnergy-SolsticeCircle-TAS-TasNetworks-20261003.json": {
+      "why": "Not in UTA (UTA has only Solstice's business plans)."
+    },
+    "QLD/DiamondEnergy-DiamondEverydayDaylight-QLD-Energex-20260807.json": {
+      "why": "Not in UTA (EM developer's Energex plan, 2026-12-23)."
+    },
+    "QLD/DiamondEnergy-DiamondEverydaySingleRate-QLD-Energex-20260807.json": {
+      "why": "Not in UTA (EM developer's Energex plan, 2026-12-23)."
+    }
+  }
+}

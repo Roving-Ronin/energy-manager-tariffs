@@ -1,0 +1,74 @@
+name: Plan browser
+
+# Builds the plan browser for Energy Manager's catalogue (tariffs/index.json and its plan files) with
+# scripts/build_em_catalogue.py and publishes it to GitHub Pages. The Utility Tariff Assistant library is checked
+# out for its postcode table only (converting its plans, --convert, isn't switched on yet).
+# Runs when the plans, the page or the scripts change on main, daily (the postcode table changes), and by hand.
+# On a pull request it only builds, as a check. Pages must be set to Source: GitHub Actions (Settings -> Pages).
+
+permissions: {}
+
+on:
+  push:
+    branches: [main-v2]
+    paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
+  pull_request:
+    paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
+  schedule:
+    - cron: "41 18 * * *"  # 05:41 Sydney (AEDT)
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Which plan library (scripts/source_library.json)
+        id: library
+        run: |
+          echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+      - name: Check out the Utility Tariff Assistant library (postcode table)
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.library.outputs.repository }}
+          ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
+          path: uta
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install UTA's pricing engine  # utility-tariff-engine, pinned by the UTA checkout
+        run: if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
+      - name: Check the page script  # Node is on the runner image
+        run: node --check site/app.js
+      - name: Build the plan browser
+        run: python scripts/build_em_catalogue.py --uta-repo uta --out _build
+      - uses: actions/configure-pages@v6
+        if: github.ref_name == 'main-v2'  # publish only the catalogue branch
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref_name == 'main-v2'  # publish only the catalogue branch
+        with:
+          path: _build/site
+
+  deploy:
+    # Publish only the catalogue branch: a PR, or a run started on an import or submission branch, only builds
+    if: github.ref_name == 'main-v2'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

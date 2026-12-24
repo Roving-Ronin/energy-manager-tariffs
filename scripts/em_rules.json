@@ -1,0 +1,26 @@
+{
+  "_about": "Energy Manager battery and grid-charging settings the converter (uta_to_em.py) gives every plan converted from the Utility Tariff Assistant library. Edit a value here and the next UTA import (import-uta.yaml, weekly or run by hand) applies it to every converted plan. Rates are $/kWh including GST; floors are battery state of charge in %. Hand-made plans aren't changed. Energy Manager has no per-slot switch to stop solar export, so solar always exports at whatever a feed-in slot pays.",
+  "battery_export": {
+    "_about": "Battery export (input_boolean.other_export_N_export) is on in a feed-in slot only when its rate is at least min_rate and above what a stored kWh cost (charge_cost_from, explained below) / round_trip_efficiency + wear_cost. Below that the slot exports solar only.",
+    "min_rate": 0.20,
+    "round_trip_efficiency": 0.9,
+    "wear_cost": 0.05,
+    "_charge_cost_from_options": {
+      "_about": "What a kWh stored in the battery is taken to have cost, for the test above (stored cost / round_trip_efficiency + wear_cost). Set charge_cost_from to one of these. With a free window the cost is 0 whichever is chosen.",
+      "solar_when_no_grid_charging": "The default and the safer choice. If the plan doesn't charge the battery from the grid (no free window and its peak is less than grid_charging.min_spread above its cheapest rate), the battery can only hold solar, so a stored kWh costs the feed-in it gave up (the plan's lowest feed-in rate). If the plan does grid-charge, the battery may hold grid energy, so a stored kWh costs the cheapest import rate, and grid energy is never sold for less than it cost.",
+      "grid": "Always the cheapest import rate, as if every stored kWh came from the grid. The most cautious: battery export only where feed-in beats buying from the grid.",
+      "solar": "Always the feed-in given up (the plan's lowest feed-in rate), as if every stored kWh came from solar. Turns battery export on for the most plans, but on a plan that also grid-charges the battery could be filled from the grid and sold for less than it cost, unless Energy Manager only exports solar-charged energy."
+    },
+    "charge_cost_from": "solar_when_no_grid_charging",
+    "floor_when_on": 80,
+    "floor_when_off": 100
+  },
+  "grid_charging": {
+    "_about": "Without a free window, the battery may charge from the grid in the cheapest import period when the peak rate is at least min_spread more. With a free window it charges only there.",
+    "min_spread": 0.15
+  },
+  "free_window": {
+    "_about": "input_number.other_free_1_battery_restrict_under when the plan has a free window.",
+    "battery_restrict_under": 100
+  }
+}
