@@ -126,7 +126,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
   columns (state, network, peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
 - Header: Energy Manager's logo (the ha-energymanager GitHub organisation's avatar, loaded from
-  `avatars.githubusercontent.com`, also the favicon) and **Energy Manager - Tariff Plan Library** (Justin).
+  `avatars.githubusercontent.com`, also the favicon) and **Energy Manager - Tariff Plan Library** (Justin). Same size as UTA's header (Justin, 2026-12-24): logo 40 px, title 22 px bold (32 px / 18 px on a phone, where the links wrap to a second row).
 - The list's heading says what's shown, built from the filters (Justin): "Electricity Plans for postcode 2580 on
   the Essential Energy network from CovaU with a Free Window"; the browser tab title follows it. Feature names are
   capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
