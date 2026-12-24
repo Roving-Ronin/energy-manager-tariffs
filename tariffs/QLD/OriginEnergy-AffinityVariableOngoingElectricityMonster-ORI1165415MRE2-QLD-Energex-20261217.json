@@ -1,13 +1,13 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "Origin Energy - Affinity Variable Ongoing - Compare Club (ORI1133289MRE3) - QLD - Energex - 2026-10-01",
+  "name": "Origin Energy - Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE2) - QLD - Energex - 2026-12-17",
   "provider": "Origin Energy",
-  "plan": "Affinity Variable Ongoing - Compare Club (ORI1133289MRE3)",
+  "plan": "Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE2)",
   "state": "QLD",
   "dnsp": "Energex",
-  "effective_from": "2026-10-01",
-  "source_checked": "2026-12-02",
+  "effective_from": "2026-12-17",
+  "source_checked": "2026-12-23",
   "entities": {
     "input_number.other_peak_tariff": 0.4587,
     "input_number.other_offpeak_tariff": 0.0671,

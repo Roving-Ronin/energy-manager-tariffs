@@ -1,17 +1,17 @@
 {
   "format": "energy_manager_custom_tariff",
   "version": 2,
-  "name": "Origin Energy - Affinity Variable Ongoing - Comparable (ORI1133223MRE3) - QLD - Energex - 2026-10-01",
-  "provider": "Origin Energy",
-  "plan": "Affinity Variable Ongoing - Comparable (ORI1133223MRE3)",
+  "name": "Red Energy - Wildlife (TOU Interval V2) (RED552635MRE17) - QLD - Energex - 2026-12-15",
+  "provider": "Red Energy",
+  "plan": "Wildlife (TOU Interval V2) (RED552635MRE17)",
   "state": "QLD",
   "dnsp": "Energex",
-  "effective_from": "2026-10-01",
-  "source_checked": "2026-12-02",
+  "effective_from": "2026-12-15",
+  "source_checked": "2026-12-23",
   "entities": {
-    "input_number.other_peak_tariff": 0.4587,
-    "input_number.other_offpeak_tariff": 0.0671,
-    "input_number.other_shoulder_tariff": 0.24288,
+    "input_number.other_peak_tariff": 0.47785,
+    "input_number.other_offpeak_tariff": 0.06984,
+    "input_number.other_shoulder_tariff": 0.25296,
     "input_number.other_additional_tariff": 0,
     "input_datetime.other_peak_1_start": "16:00:00",
     "input_datetime.other_peak_1_end": "21:00:00",
@@ -72,7 +72,7 @@
     "input_number.other_free_kwh": 0,
     "input_number.other_free_excess_tariff": 0,
     "input_number.other_free_1_battery_restrict_under": 0,
-    "input_number.other_export_1_tariff": 0.03,
+    "input_number.other_export_1_tariff": 0.05,
     "input_number.other_export_1_kwh": 0,
     "input_boolean.other_export_1_limit": false,
     "input_select.other_export_1_limit_type": "none",
@@ -105,6 +105,6 @@
     "input_select.other_export_3_limit_reset": "local_day",
     "input_datetime.other_export_3_start": "00:00:00",
     "input_datetime.other_export_3_end": "00:00:00",
-    "input_number.electricity_provider_daily_charge": 1.70709
+    "input_number.electricity_provider_daily_charge": 1.77848
   }
 }

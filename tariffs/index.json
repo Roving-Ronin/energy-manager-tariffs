@@ -1,7 +1,7 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-24T01:53:42Z",
+  "updated_at": "2026-12-24T02:14:02Z",
   "plans": [
     {
       "label": "1st Energy - Home Choice (LCL1116710MRE4) - ACT - Evoenergy - 2026-10-01",
@@ -1593,6 +1593,63 @@
       "plan_id": "ENE360342MRE28",
       "plan_types": [
         "Single Rate"
+      ],
+      "excluded_postcodes": [
+        "2109",
+        "2314"
+      ]
+    },
+    {
+      "label": "Ezi Power - Basic (SLV1228225MRE1) - NSW - Ausgrid - 2026-12-15",
+      "file": "NSW/EziPower-Basic-SLV1228225MRE1-NSW-Ausgrid-20261215.json",
+      "provider": "Ezi Power",
+      "plan": "Basic (SLV1228225MRE1)",
+      "state": "NSW",
+      "dnsp": "Ausgrid",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1228225MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "2109",
+        "2314"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1213507MRE1) - NSW - Ausgrid - 2026-10-22",
+      "file": "NSW/EziPower-Peak-SLV1213507MRE1-NSW-Ausgrid-20261022.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1213507MRE1)",
+      "state": "NSW",
+      "dnsp": "Ausgrid",
+      "effective_from": "2026-10-22",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "SLV1213507MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "2109",
+        "2314"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1230745MRE1) - NSW - Ausgrid - 2026-12-18",
+      "file": "NSW/EziPower-Peak-SLV1230745MRE1-NSW-Ausgrid-20261218.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1230745MRE1)",
+      "state": "NSW",
+      "dnsp": "Ausgrid",
+      "effective_from": "2026-12-18",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1230745MRE1",
+      "plan_types": [
+        "Time of Use"
       ],
       "excluded_postcodes": [
         "2109",
@@ -4134,6 +4191,51 @@
       "plan_id": "ENE360353MRE29",
       "plan_types": [
         "Single Rate"
+      ]
+    },
+    {
+      "label": "Ezi Power - Basic (SLV1228223MRE1) - NSW - Endeavour - 2026-12-15",
+      "file": "NSW/EziPower-Basic-SLV1228223MRE1-NSW-Endeavour-20261215.json",
+      "provider": "Ezi Power",
+      "plan": "Basic (SLV1228223MRE1)",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1228223MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1213509MRE1) - NSW - Endeavour - 2026-10-22",
+      "file": "NSW/EziPower-Peak-SLV1213509MRE1-NSW-Endeavour-20261022.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1213509MRE1)",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-10-22",
+      "source_checked": "2026-11-21",
+      "source": "uta",
+      "plan_id": "SLV1213509MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1230747MRE1) - NSW - Endeavour - 2026-12-18",
+      "file": "NSW/EziPower-Peak-SLV1230747MRE1-NSW-Endeavour-20261218.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1230747MRE1)",
+      "state": "NSW",
+      "dnsp": "Endeavour",
+      "effective_from": "2026-12-18",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1230747MRE1",
+      "plan_types": [
+        "Time of Use"
       ]
     },
     {
@@ -11084,6 +11186,51 @@
       "plan_id": "ENE360365MRE28",
       "plan_types": [
         "Single Rate"
+      ]
+    },
+    {
+      "label": "Ezi Power - Basic (SLV1228224MRE1) - NSW - Essential Energy - 2026-12-15",
+      "file": "NSW/EziPower-Basic-SLV1228224MRE1-NSW-EssentialEnergy-20261215.json",
+      "provider": "Ezi Power",
+      "plan": "Basic (SLV1228224MRE1)",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1228224MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1213511MRE1) - NSW - Essential Energy - 2026-10-22",
+      "file": "NSW/EziPower-Peak-SLV1213511MRE1-NSW-EssentialEnergy-20261022.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1213511MRE1)",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-10-22",
+      "source_checked": "2026-11-21",
+      "source": "uta",
+      "plan_id": "SLV1213511MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1230749MRE1) - NSW - Essential Energy - 2026-12-18",
+      "file": "NSW/EziPower-Peak-SLV1230749MRE1-NSW-EssentialEnergy-20261218.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1230749MRE1)",
+      "state": "NSW",
+      "dnsp": "Essential Energy",
+      "effective_from": "2026-12-18",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1230749MRE1",
+      "plan_types": [
+        "Time of Use"
       ]
     },
     {
@@ -19510,6 +19657,21 @@
       ]
     },
     {
+      "label": "ENGIE - Everyday Elec (ENG1228662MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-EverydayElec-ENG1228662MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Everyday Elec (ENG1228662MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228662MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "ENGIE - GreenPower Elec (ENG1214673MRE1) - QLD - Energex - 2026-10-27",
       "file": "QLD/ENGIE-GreenPowerElec-ENG1214673MRE1-QLD-Energex-20261027.json",
       "provider": "ENGIE",
@@ -19520,6 +19682,21 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENG1214673MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "ENGIE - GreenPower Elec (ENG1228789MRE2) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-GreenPowerElec-ENG1228789MRE2-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "GreenPower Elec (ENG1228789MRE2)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228789MRE2",
       "plan_types": [
         "Time of Use"
       ]
@@ -19540,6 +19717,21 @@
       ]
     },
     {
+      "label": "ENGIE - Home Business Everyday Elec (ENG1228674MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-HomeBusinessEverydayElec-ENG1228674MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business Everyday Elec (ENG1228674MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228674MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "ENGIE - Home Business GreenPower Elec (ENG1214646MRE1) - QLD - Energex - 2026-10-27",
       "file": "QLD/ENGIE-HomeBusinessGreenPowerElec-ENG1214646MRE1-QLD-Energex-20261027.json",
       "provider": "ENGIE",
@@ -19550,6 +19742,21 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENG1214646MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business GreenPower Elec (ENG1228686MRE2) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-HomeBusinessGreenPowerElec-ENG1228686MRE2-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business GreenPower Elec (ENG1228686MRE2)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228686MRE2",
       "plan_types": [
         "Time of Use"
       ]
@@ -19570,6 +19777,21 @@
       ]
     },
     {
+      "label": "ENGIE - Home Business Movers Elec (ENG1228741MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-HomeBusinessMoversElec-ENG1228741MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business Movers Elec (ENG1228741MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228741MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "ENGIE - Movers Elec (ENG1214682MRE1) - QLD - Energex - 2026-10-27",
       "file": "QLD/ENGIE-MoversElec-ENG1214682MRE1-QLD-Energex-20261027.json",
       "provider": "ENGIE",
@@ -19580,6 +19802,21 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENG1214682MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "ENGIE - Movers Elec (ENG1228861MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-MoversElec-ENG1228861MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Movers Elec (ENG1228861MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228861MRE1",
       "plan_types": [
         "Time of Use"
       ]
@@ -19600,6 +19837,21 @@
       ]
     },
     {
+      "label": "ENGIE - Movie Perks Elec (ENG1228757MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-MoviePerksElec-ENG1228757MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Movie Perks Elec (ENG1228757MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228757MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "ENGIE - Perks Elec (ENG1207914MRE2) - QLD - Energex - 2026-10-27",
       "file": "QLD/ENGIE-PerksElec-ENG1207914MRE2-QLD-Energex-20261027.json",
       "provider": "ENGIE",
@@ -19610,6 +19862,21 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENG1207914MRE2",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "ENGIE - Perks Elec (ENG1228877MRE1) - QLD - Energex - 2026-12-23",
+      "file": "QLD/ENGIE-PerksElec-ENG1228877MRE1-QLD-Energex-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Perks Elec (ENG1228877MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ENG1228877MRE1",
       "plan_types": [
         "Time of Use"
       ]
@@ -19730,6 +19997,51 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "ENE976981MRE7",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Basic (SLV1228221MRE1) - QLD - Energex - 2026-12-15",
+      "file": "QLD/EziPower-Basic-SLV1228221MRE1-QLD-Energex-20261215.json",
+      "provider": "Ezi Power",
+      "plan": "Basic (SLV1228221MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1228221MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1213513MRE1) - QLD - Energex - 2026-10-22",
+      "file": "QLD/EziPower-Peak-SLV1213513MRE1-QLD-Energex-20261022.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1213513MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-10-22",
+      "source_checked": "2026-11-21",
+      "source": "uta",
+      "plan_id": "SLV1213513MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1230751MRE1) - QLD - Energex - 2026-12-18",
+      "file": "QLD/EziPower-Peak-SLV1230751MRE1-QLD-Energex-20261218.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1230751MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-18",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SLV1230751MRE1",
       "plan_types": [
         "Time of Use"
       ]
@@ -19960,16 +20272,16 @@
       ]
     },
     {
-      "label": "GloBird Energy - FREELUNCH Resi (Flexible Rate) (GLO1176088MRE2) - QLD - Energex - 2026-10-01",
-      "file": "QLD/GloBirdEnergy-FREELUNCHResiFlexibleRate-GLO1176088MRE2-QLD-Energex-20261001.json",
+      "label": "GloBird Energy - FREELUNCH Resi (Flexible Rate) (GLO1176088MRE3) - QLD - Energex - 2026-12-15",
+      "file": "QLD/GloBirdEnergy-FREELUNCHResiFlexibleRate-GLO1176088MRE3-QLD-Energex-20261215.json",
       "provider": "GloBird Energy",
-      "plan": "FREELUNCH Resi (Flexible Rate) (GLO1176088MRE2)",
+      "plan": "FREELUNCH Resi (Flexible Rate) (GLO1176088MRE3)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "GLO1176088MRE2",
+      "plan_id": "GLO1176088MRE3",
       "plan_types": [
         "Time of Use"
       ]
@@ -20652,123 +20964,183 @@
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Cheap Bills (ORI1202326MRE1) - QLD - Energex - 2026-10-05",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingCheapBills-ORI1202326MRE1-QLD-Energex-20261005.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Cheap Bills (ORI1202326MRE2) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingCheapBills-ORI1202326MRE2-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Cheap Bills (ORI1202326MRE1)",
+      "plan": "Affinity Variable Ongoing - Cheap Bills (ORI1202326MRE2)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1202326MRE1",
+      "plan_id": "ORI1202326MRE2",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Cheap Bills (ORI1202357MRE1) - QLD - Energex - 2026-10-05",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingCheapBills-ORI1202357MRE1-QLD-Energex-20261005.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Cheap Bills (ORI1202357MRE2) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingCheapBills-ORI1202357MRE2-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Cheap Bills (ORI1202357MRE1)",
+      "plan": "Affinity Variable Ongoing - Cheap Bills (ORI1202357MRE2)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1202357MRE1",
+      "plan_id": "ORI1202357MRE2",
       "plan_types": [
         "Single Rate"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Comparable (ORI1133223MRE3) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingComparable-ORI1133223MRE3-QLD-Energex-20261001.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Comparable (ORI1133211MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingComparable-ORI1133211MRE4-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Comparable (ORI1133223MRE3)",
+      "plan": "Affinity Variable Ongoing - Comparable (ORI1133211MRE4)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1133223MRE3",
+      "plan_id": "ORI1133211MRE4",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Origin Energy - Affinity Variable Ongoing - Comparable (ORI1133223MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingComparable-ORI1133223MRE4-QLD-Energex-20261217.json",
+      "provider": "Origin Energy",
+      "plan": "Affinity Variable Ongoing - Comparable (ORI1133223MRE4)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1133223MRE4",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Compare Club (ORI1133257MRE3) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingCompareClub-ORI1133257MRE3-QLD-Energex-20261001.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Compare Club (ORI1133257MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingCompareClub-ORI1133257MRE4-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Compare Club (ORI1133257MRE3)",
+      "plan": "Affinity Variable Ongoing - Compare Club (ORI1133257MRE4)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1133257MRE3",
+      "plan_id": "ORI1133257MRE4",
       "plan_types": [
         "Single Rate"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Compare Club (ORI1133289MRE3) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingCompareClub-ORI1133289MRE3-QLD-Energex-20261001.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Compare Club (ORI1133289MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingCompareClub-ORI1133289MRE4-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Compare Club (ORI1133289MRE3)",
+      "plan": "Affinity Variable Ongoing - Compare Club (ORI1133289MRE4)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1133289MRE3",
+      "plan_id": "ORI1133289MRE4",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE1) - QLD - Energex - 2026-10-05",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingElectricityMonster-ORI1165415MRE1-QLD-Energex-20261005.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Compare the Market (ORI1133310MRE6) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingComparetheMarket-ORI1133310MRE6-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE1)",
+      "plan": "Affinity Variable Ongoing - Compare the Market (ORI1133310MRE6)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1165415MRE1",
+      "plan_id": "ORI1133310MRE6",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Origin Energy - Affinity Variable Ongoing - Compare the Market (ORI1133346MRE6) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingComparetheMarket-ORI1133346MRE6-QLD-Energex-20261217.json",
+      "provider": "Origin Energy",
+      "plan": "Affinity Variable Ongoing - Compare the Market (ORI1133346MRE6)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1133346MRE6",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Electricity Monster (ORI1202408MRE1) - QLD - Energex - 2026-10-05",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingElectricityMonster-ORI1202408MRE1-QLD-Energex-20261005.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE2) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingElectricityMonster-ORI1165415MRE2-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Electricity Monster (ORI1202408MRE1)",
+      "plan": "Affinity Variable Ongoing - Electricity Monster (ORI1165415MRE2)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1202408MRE1",
+      "plan_id": "ORI1165415MRE2",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Origin Energy - Affinity Variable Ongoing - Electricity Monster (ORI1202408MRE2) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingElectricityMonster-ORI1202408MRE2-QLD-Energex-20261217.json",
+      "provider": "Origin Energy",
+      "plan": "Affinity Variable Ongoing - Electricity Monster (ORI1202408MRE2)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1202408MRE2",
       "plan_types": [
         "Single Rate"
       ]
     },
     {
-      "label": "Origin Energy - Affinity Variable Ongoing - Go Switch (ORI1133430MRE3) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OriginEnergy-AffinityVariableOngoingGoSwitch-ORI1133430MRE3-QLD-Energex-20261001.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - Go Switch (ORI1133430MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingGoSwitch-ORI1133430MRE4-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Go Switch (ORI1133430MRE3)",
+      "plan": "Affinity Variable Ongoing - Go Switch (ORI1133430MRE4)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1133430MRE3",
+      "plan_id": "ORI1133430MRE4",
       "plan_types": [
         "Single Rate"
+      ]
+    },
+    {
+      "label": "Origin Energy - Affinity Variable Ongoing - Go Switch (ORI1133464MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingGoSwitch-ORI1133464MRE4-QLD-Energex-20261217.json",
+      "provider": "Origin Energy",
+      "plan": "Affinity Variable Ongoing - Go Switch (ORI1133464MRE4)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1133464MRE4",
+      "plan_types": [
+        "Time of Use"
       ]
     },
     {
@@ -20802,31 +21174,61 @@
       ]
     },
     {
-      "label": "Origin Energy - Battery Charge (ORI1202131MRE2) - QLD - Energex - 2026-10-05",
-      "file": "QLD/OriginEnergy-BatteryCharge-ORI1202131MRE2-QLD-Energex-20261005.json",
+      "label": "Origin Energy - Affinity Variable Ongoing - One Click Switch (ORI1133631MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingOneClickSwitch-ORI1133631MRE4-QLD-Energex-20261217.json",
       "provider": "Origin Energy",
-      "plan": "Battery Charge (ORI1202131MRE2)",
+      "plan": "Affinity Variable Ongoing - One Click Switch (ORI1133631MRE4)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1202131MRE2",
+      "plan_id": "ORI1133631MRE4",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Origin Energy - Affinity Variable Ongoing - One Click Switch (ORI1133639MRE4) - QLD - Energex - 2026-12-17",
+      "file": "QLD/OriginEnergy-AffinityVariableOngoingOneClickSwitch-ORI1133639MRE4-QLD-Energex-20261217.json",
+      "provider": "Origin Energy",
+      "plan": "Affinity Variable Ongoing - One Click Switch (ORI1133639MRE4)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-17",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1133639MRE4",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Origin Energy - Battery Earner (ORI1206303MRE1) - QLD - Energex - 2026-10-27",
-      "file": "QLD/OriginEnergy-BatteryEarner-ORI1206303MRE1-QLD-Energex-20261027.json",
+      "label": "Origin Energy - Battery Charge (ORI1202131MRE3) - QLD - Energex - 2026-12-21",
+      "file": "QLD/OriginEnergy-BatteryCharge-ORI1202131MRE3-QLD-Energex-20261221.json",
       "provider": "Origin Energy",
-      "plan": "Battery Earner (ORI1206303MRE1)",
+      "plan": "Battery Charge (ORI1202131MRE3)",
       "state": "QLD",
       "dnsp": "Energex",
-      "effective_from": "2026-10-27",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-21",
+      "source_checked": "2026-12-23",
       "source": "uta",
-      "plan_id": "ORI1206303MRE1",
+      "plan_id": "ORI1202131MRE3",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Origin Energy - Battery Earner (ORI1206303MRE2) - QLD - Energex - 2026-12-21",
+      "file": "QLD/OriginEnergy-BatteryEarner-ORI1206303MRE2-QLD-Energex-20261221.json",
+      "provider": "Origin Energy",
+      "plan": "Battery Earner (ORI1206303MRE2)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-21",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "ORI1206303MRE2",
       "plan_types": [
         "Time of Use"
       ]
@@ -20967,6 +21369,246 @@
       ]
     },
     {
+      "label": "Red Energy - BCNA (RED552711MRE18) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-BCNA-RED552711MRE18-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "BCNA (RED552711MRE18)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552711MRE18",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Living Energy Solar (RED636161MRE15) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-LivingEnergySolar-RED636161MRE15-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Living Energy Solar (RED636161MRE15)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED636161MRE15",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Living Energy Solar (TOU Interval V2) (RED636160MRE15) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-LivingEnergySolarTOUIntervalV2-RED636160MRE15-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Living Energy Solar (TOU Interval V2) (RED636160MRE15)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED636160MRE15",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Plan (RED552334MRE18) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasPlan-RED552334MRE18-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Plan (RED552334MRE18)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552334MRE18",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Plan (TOU Interval V2) (RED552298MRE18) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasPlanTOUIntervalV2-RED552298MRE18-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Plan (TOU Interval V2) (RED552298MRE18)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552298MRE18",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Plan Bundled (RED552416MRE18) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasPlanBundled-RED552416MRE18-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Plan Bundled (RED552416MRE18)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552416MRE18",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Plan Bundled(TOU Interval V2) (RED552382MRE18) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasPlanBundledTOUIntervalV2-RED552382MRE18-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Plan Bundled(TOU Interval V2) (RED552382MRE18)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552382MRE18",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Solar (RED689582MRE13) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasSolar-RED689582MRE13-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Solar (RED689582MRE13)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED689582MRE13",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Solar (TOU Interval V2) (RED689600MRE13) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasSolarTOUIntervalV2-RED689600MRE13-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Solar (TOU Interval V2) (RED689600MRE13)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED689600MRE13",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Solar Bundled (RED689575MRE13) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasSolarBundled-RED689575MRE13-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Solar Bundled (RED689575MRE13)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED689575MRE13",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Qantas Solar Bundled(TOU Interval V2) (RED689573MRE13) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-QantasSolarBundledTOUIntervalV2-RED689573MRE13-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Qantas Solar Bundled(TOU Interval V2) (RED689573MRE13)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED689573MRE13",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Rotary D9815 (RED899420MRE5) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-RotaryD9815-RED899420MRE5-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Rotary D9815 (RED899420MRE5)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED899420MRE5",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Rotary D9815 (TOU Interval V2) (RED899382MRE6) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-RotaryD9815TOUIntervalV2-RED899382MRE6-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Rotary D9815 (TOU Interval V2) (RED899382MRE6)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED899382MRE6",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Solar Sharer Offer (Flexible Ref: SR) (RED1116671SRE2) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-SolarSharerOfferFlexibleRefSR-RED1116671SRE2-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Solar Sharer Offer (Flexible Ref: SR) (RED1116671SRE2)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED1116671SRE2",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Red Energy - Wildlife (RED552697MRE17) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-Wildlife-RED552697MRE17-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Wildlife (RED552697MRE17)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552697MRE17",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Red Energy - Wildlife (TOU Interval V2) (RED552635MRE17) - QLD - Energex - 2026-12-15",
+      "file": "QLD/RedEnergy-WildlifeTOUIntervalV2-RED552635MRE17-QLD-Energex-20261215.json",
+      "provider": "Red Energy",
+      "plan": "Wildlife (TOU Interval V2) (RED552635MRE17)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "RED552635MRE17",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "Sumo - Solar Sharer (SUM1125535SRE3) - QLD - Energex - 2026-11-18",
       "file": "QLD/Sumo-SolarSharer-SUM1125535SRE3-QLD-Energex-20261118.json",
       "provider": "Sumo",
@@ -21037,6 +21679,21 @@
       "source_checked": "2026-12-02",
       "source": "uta",
       "plan_id": "SUM1212550MRE2",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Summer Saver (SUM1228253MRE1) - QLD - Energex - 2026-12-16",
+      "file": "QLD/Sumo-SummerSaver-SUM1228253MRE1-QLD-Energex-20261216.json",
+      "provider": "Sumo",
+      "plan": "Summer Saver (SUM1228253MRE1)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "effective_from": "2026-12-16",
+      "source_checked": "2026-12-23",
+      "source": "uta",
+      "plan_id": "SUM1228253MRE1",
       "plan_types": [
         "Time of Use"
       ]
@@ -22432,6 +23089,36 @@
       "source_checked": "2026-12-04",
       "source": "uta",
       "plan_id": "ENE1147744SRE3",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Basic (SLV1228222MRE1) - SA - SA Power Networks - 2026-12-15",
+      "file": "SA/EziPower-Basic-SLV1228222MRE1-SA-SAPowerNetworks-20261215.json",
+      "provider": "Ezi Power",
+      "plan": "Basic (SLV1228222MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-15",
+      "source_checked": "2026-12-18",
+      "source": "uta",
+      "plan_id": "SLV1228222MRE1",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Ezi Power - Peak (SLV1230753MRE1) - SA - SA Power Networks - 2026-12-18",
+      "file": "SA/EziPower-Peak-SLV1230753MRE1-SA-SAPowerNetworks-20261218.json",
+      "provider": "Ezi Power",
+      "plan": "Peak (SLV1230753MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-18",
+      "source_checked": "2026-12-18",
+      "source": "uta",
+      "plan_id": "SLV1230753MRE1",
       "plan_types": [
         "Time of Use"
       ]
@@ -24714,6 +25401,21 @@
       ]
     },
     {
+      "label": "CovaU - SolarMax TOU (COV803337MR) - VIC - Ausnet - 2026-08-12",
+      "file": "VIC/CovaU-SolarMaxTOU-COV803337MR-VIC-Ausnet-20260812.json",
+      "provider": "CovaU",
+      "plan": "SolarMax TOU (COV803337MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-08-12",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "COV803337MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
       "label": "Diamond Energy - Everyday - Daylight (DIA789730MR) - VIC - Ausnet - 2026-09-30",
       "file": "VIC/DiamondEnergy-EverydayDaylight-DIA789730MR-VIC-Ausnet-20260930.json",
       "provider": "Diamond Energy",
@@ -25961,6 +26663,36 @@
       ]
     },
     {
+      "label": "Sumo - Sunrise Plus (SPA808788MR) - VIC - Ausnet - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808788MR-VIC-Ausnet-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808788MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808788MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808798MR) - VIC - Ausnet - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808798MR-VIC-Ausnet-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808798MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808798MR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
       "label": "Tango Energy - Midday Power Saver Offer (TAN806553SR) - VIC - Ausnet - 2026-09-30",
       "file": "VIC/TangoEnergy-MiddayPowerSaverOffer-TAN806553SR-VIC-Ausnet-20260930.json",
       "provider": "Tango Energy",
@@ -26721,6 +27453,21 @@
       "source_checked": "2026-12-04",
       "source": "uta",
       "plan_id": "COV801952SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "CovaU - SolarMax TOU (COV803338MR) - VIC - CitiPower - 2026-08-12",
+      "file": "VIC/CovaU-SolarMaxTOU-COV803338MR-VIC-CitiPower-20260812.json",
+      "provider": "CovaU",
+      "plan": "SolarMax TOU (COV803338MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-08-12",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "COV803338MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -28528,6 +29275,36 @@
       ]
     },
     {
+      "label": "Sumo - Sunrise Plus (SPA808790MR) - VIC - CitiPower - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808790MR-VIC-CitiPower-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808790MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808790MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808800MR) - VIC - CitiPower - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808800MR-VIC-CitiPower-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808800MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808800MR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
       "label": "Tango Energy - Back to Basics (TAN803075MR) - VIC - CitiPower - 2026-09-30",
       "file": "VIC/TangoEnergy-BacktoBasics-TAN803075MR-VIC-CitiPower-20260930.json",
       "provider": "Tango Energy",
@@ -29318,6 +30095,21 @@
       "source_checked": "2026-12-04",
       "source": "uta",
       "plan_id": "COV801954SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "CovaU - SolarMax TOU (COV803339MR) - VIC - Jemena - 2026-08-12",
+      "file": "VIC/CovaU-SolarMaxTOU-COV803339MR-VIC-Jemena-20260812.json",
+      "provider": "CovaU",
+      "plan": "SolarMax TOU (COV803339MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-08-12",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "COV803339MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -31080,6 +31872,36 @@
       ]
     },
     {
+      "label": "Sumo - Sunrise Plus (SPA808792MR) - VIC - Jemena - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808792MR-VIC-Jemena-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808792MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808792MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808802MR) - VIC - Jemena - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808802MR-VIC-Jemena-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808802MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808802MR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
       "label": "Tango Energy - Back to Basics (TAN803077MR) - VIC - Jemena - 2026-09-30",
       "file": "VIC/TangoEnergy-BacktoBasics-TAN803077MR-VIC-Jemena-20260930.json",
       "provider": "Tango Energy",
@@ -31870,6 +32692,21 @@
       "source_checked": "2026-12-04",
       "source": "uta",
       "plan_id": "COV801956SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "CovaU - SolarMax TOU (COV803340MR) - VIC - Powercor - 2026-08-12",
+      "file": "VIC/CovaU-SolarMaxTOU-COV803340MR-VIC-Powercor-20260812.json",
+      "provider": "CovaU",
+      "plan": "SolarMax TOU (COV803340MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-08-12",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "COV803340MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -33662,6 +34499,36 @@
       ]
     },
     {
+      "label": "Sumo - Sunrise Plus (SPA808794MR) - VIC - Powercor - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808794MR-VIC-Powercor-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808794MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808794MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808804MR) - VIC - Powercor - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808804MR-VIC-Powercor-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808804MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808804MR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
       "label": "Tango Energy - Back to Basics (TAN803080MR) - VIC - Powercor - 2026-09-30",
       "file": "VIC/TangoEnergy-BacktoBasics-TAN803080MR-VIC-Powercor-20260930.json",
       "provider": "Tango Energy",
@@ -34452,6 +35319,21 @@
       "source_checked": "2026-12-04",
       "source": "uta",
       "plan_id": "COV801958SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "CovaU - SolarMax TOU (COV803341MR) - VIC - United Energy - 2026-08-12",
+      "file": "VIC/CovaU-SolarMaxTOU-COV803341MR-VIC-UnitedEnergy-20260812.json",
+      "provider": "CovaU",
+      "plan": "SolarMax TOU (COV803341MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-08-12",
+      "source_checked": "2026-12-02",
+      "source": "uta",
+      "plan_id": "COV803341MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -36256,6 +37138,36 @@
       "plan_id": "SPA811642MR",
       "plan_types": [
         "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808796MR) - VIC - United Energy - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808796MR-VIC-UnitedEnergy-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808796MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808796MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Sunrise Plus (SPA808806MR) - VIC - United Energy - 2026-08-05",
+      "file": "VIC/Sumo-SunrisePlus-SPA808806MR-VIC-UnitedEnergy-20260805.json",
+      "provider": "Sumo",
+      "plan": "Sunrise Plus (SPA808806MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-08-05",
+      "source_checked": "2026-12-04",
+      "source": "uta",
+      "plan_id": "SPA808806MR",
+      "plan_types": [
+        "Single Rate"
       ]
     },
     {
