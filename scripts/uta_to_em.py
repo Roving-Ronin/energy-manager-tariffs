@@ -359,6 +359,8 @@ def aer_brand(retailer: str, brands) -> str:
 
 def convert(raw, month, brands=None):
     """`brands`: the AER CDR brand names; when given, the plan's retailer becomes its AER name."""
+    if raw.get("controlled_load"):  # EM has nowhere to put it: converting the rest would hide the controlled load
+        raise Unsupported("controlled load: Energy Manager has no controlled-load setting")
     from engine.model import load_plan
     plan = load_plan(raw)
     issues = []

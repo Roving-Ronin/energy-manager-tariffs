@@ -120,21 +120,32 @@ PLAN_KINDS = {
     "Block Tiers": ("limitation", "block_tiers"),
     "Shared Feed-in Cap": ("limitation", "shared_feed_in_cap"),
     "Free Cap Rate Unknown": ("limitation", "free_cap_rate_unknown"),
+    # Decided before conversion, from the library plan itself (Justin, 2026-12-04: residential only, no controlled
+    # load). A controlled-load plan let in still isn't converted: uta_to_em.convert refuses it (EM can't hold it).
+    "Business": ("plan", "business"),
+    "Controlled Load": ("plan", "controlled_load"),
 }
 SAME_AS = {"demand_charge": "Demand"}  # limitations named by a plan type above
 
 
-def kinds_of(types: list[str], limits: list[str]) -> set[str]:
-    """The PLAN_KINDS names that describe a plan, from its plan types and limitations."""
-    names = {n for n, (what, v) in PLAN_KINDS.items() if (v in types if what == "type" else v in limits)}
-    return names | {SAME_AS[lim] for lim in limits if lim in SAME_AS}
+def plan_kinds(raw: dict) -> set[str]:
+    """The PLAN_KINDS names known from the library plan before converting it: Business, Controlled Load."""
+    return ({"Business"} if raw.get("customer_type") != "residential" else set()) \
+        | ({"Controlled Load"} if raw.get("controlled_load") else set())
+
+
+def kinds_of(types: list[str], limits: list[str], before: set[str] = frozenset()) -> set[str]:
+    """The PLAN_KINDS names that describe a plan, from its plan types and limitations (and plan_kinds)."""
+    names = {n for n, (what, v) in PLAN_KINDS.items()
+             if (what == "type" and v in types) or (what == "limitation" and v in limits)}
+    return names | {SAME_AS[lim] for lim in limits if lim in SAME_AS} | set(before)
 
 
 def load_filters(path: Path, limitations, plan_types) -> dict:
     """catalogue_filters.json, checked: "leave_out_plan_types" has a true/false switch for every plan type and
     limitation (no more, no less), and the lists map plan IDs or retailers to a reason. A mistake stops the import
     rather than letting plans in or out by surprise."""
-    covered = {v for what, v in PLAN_KINDS.values()} | set(SAME_AS)
+    covered = {v for what, v in PLAN_KINDS.values() if what != "plan"} | set(SAME_AS)
     missing = [x for x in [*plan_types, *limitations] if x not in covered]
     if missing:  # catalogue_rules.json gained a type or limitation: give it a switch in PLAN_KINDS
         raise SystemExit(f"import_uta.PLAN_KINDS has no switch for {', '.join(missing)}")
@@ -163,7 +174,8 @@ def load_filters(path: Path, limitations, plan_types) -> dict:
     return f
 
 
-def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits: list[str]) -> str | None:
+def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits: list[str],
+                 before: set[str] = frozenset()) -> str | None:
     """Why the filters leave the plan out, or None."""
     if plan_id in f["always_include_plan_ids"]["list"]:
         return None
@@ -171,7 +183,7 @@ def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits:
         return "plan ID"
     if retailer in f["leave_out_retailers"]["list"]:
         return "retailer"
-    kinds = kinds_of(types, limits)
+    kinds = kinds_of(types, limits, before)
     for name in PLAN_KINDS:  # in PLAN_KINDS' order, so the report names the same reason each run
         if name in kinds and f["leave_out_plan_types"].get(name) is True:
             return name
@@ -180,14 +192,13 @@ def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits:
 
 def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides, filters):
     """Converted docs (not ended, not hidden, not filtered) and counts of what was left out (and filtered)."""
-    docs, left_out, unsupported, filtered = [], Counter(), Counter(), Counter()
+    docs, left_out, unsupported, filtered, filtered_ids = [], Counter(), Counter(), Counter(), set()
     for path in sorted((uta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
         raw = load(path)
-        if raw.get("customer_type") != "residential":
-            left_out["not residential"] += 1
-            continue
-        if raw.get("controlled_load"):
-            left_out["controlled load"] += 1
+        # Business and controlled-load plans: the filters decide before converting (most are never convertible)
+        why = filtered_out(filters, raw.get("plan_id") or "", "", [], [], plan_kinds(raw))
+        if why in ("Business", "Controlled Load"):
+            filtered[why] += 1
             continue
         if raw.get("effective_to") and raw["effective_to"] < today.isoformat():
             left_out["ended"] += 1
@@ -205,12 +216,13 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
         doc["_excluded"] = excluded_postcodes(raw)
         doc["_types"] = types_of(raw)
         doc["_limits"] = conv.limitations(raw, issues)
-        why = filtered_out(filters, plan_id_of(doc), doc["provider"], doc["_types"], doc["_limits"])
+        why = filtered_out(filters, plan_id_of(doc), doc["provider"], doc["_types"], doc["_limits"], plan_kinds(raw))
         if why:
             filtered[why] += 1
+            filtered_ids.add(plan_id_of(doc))
             continue
         docs.append(doc)
-    return docs, left_out, unsupported, filtered
+    return docs, left_out, unsupported, filtered, filtered_ids
 
 
 def main() -> int:
@@ -253,7 +265,7 @@ def main() -> int:
     own = [e for e in index["plans"] if e.get("source") in OWN]
     others = [e for e in index["plans"] if e.get("source") not in OWN]
 
-    docs, left_out, unsupported, filtered = convert_all(uta, a.month, conv, brands, today, hidden, overrides, filters)
+    docs, left_out, unsupported, filtered, filtered_ids = convert_all(uta, a.month, conv, brands, today, hidden, overrides, filters)
     converted_keys = {key(d["provider"], base_plan(d), d["state"], d["dnsp"]) for d in docs}
 
     kept, replaced = [], []
@@ -293,8 +305,10 @@ def main() -> int:
     old_files = {e["file"] for e in own}
     # A sudden drop means something upstream changed (UTA's folders moved once, which made every plan vanish),
     # not that most plans ended: refuse rather than empty the catalogue.
-    # Plans the filters leave out count as present here: switching a filter on is a choice, not a sudden drop.
-    if own and len(new_entries) + sum(filtered.values()) < len(own) * (1 - MAX_DROP) and not a.allow_drop:
+    # Catalogue plans the filters now leave out count as present here: switching a filter on is a choice, not a
+    # sudden drop. (Plans that were never in the catalogue, like business ones, don't count.)
+    still_there = len(new_entries) + len(filtered_ids & {e.get("plan_id") for e in own})
+    if own and still_there < len(own) * (1 - MAX_DROP) and not a.allow_drop:
         print(f"UTA gave {len(new_entries)} plans; the catalogue has {len(own)} from UTA. Over {MAX_DROP:.0%} fewer, "
               "so nothing was written: check the UTA checkout (or pass --allow-drop).")
         return 1

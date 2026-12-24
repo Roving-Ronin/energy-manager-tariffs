@@ -31,7 +31,7 @@ def filters(tmp_path):
     (lambda d: d.pop("leave_out_plan_types"), "leave_out_plan_types is missing"),
     (lambda d: d["leave_out_plan_types"].update({"Weekend Rate": True}), "isn't one of"),
     (lambda d: d["leave_out_plan_types"].update({"Weekend Rates": "yes"}), "true or false"),
-    (lambda d: d["leave_out_plan_types"].update({"Controlled Load": True}), "isn't one of"),
+    (lambda d: d["leave_out_plan_types"].update({"Controlled load": True}), "isn't one of"),
     (lambda d: d["leave_out_plan_types"].update({"demand_charge": True}), "isn't one of"),
     (lambda d: d["leave_out_plan_types"].pop("Block Tiers"), "Block Tiers is missing"),
     (lambda d: d["leave_out_plan_ids"].update(list=["ABC1"]), "reason"),
@@ -91,3 +91,25 @@ def test_every_type_and_limitation_has_a_switch():
     from import_uta import PLAN_KINDS, SAME_AS
     covered = {v for _, v in PLAN_KINDS.values()} | set(SAME_AS)
     assert set(TYPES) | set(LIMITS) <= covered
+
+
+def test_business_and_controlled_load(filters):
+    """Decided from the library plan before converting it: on main-v2 both stay out."""
+    from import_uta import plan_kinds
+    f = load(filters)
+    business = plan_kinds({"customer_type": "business"})
+    controlled = plan_kinds({"customer_type": "residential", "controlled_load": [{"rate": 0.15}]})
+    assert business == {"Business"} and controlled == {"Controlled Load"}
+    assert plan_kinds({"customer_type": "residential", "controlled_load": []}) == set()
+    assert filtered_out(f, "P1", "", [], [], business) == "Business"
+    assert filtered_out(f, "P1", "", [], [], controlled) == "Controlled Load"
+    doc = read(filters)
+    doc["leave_out_plan_types"]["Business"] = False
+    write(filters, doc)
+    assert filtered_out(load(filters), "P1", "", [], [], business) is None
+
+
+def test_controlled_load_is_never_converted():
+    import uta_to_em
+    with pytest.raises(uta_to_em.Unsupported, match="controlled load"):
+        uta_to_em.convert({"controlled_load": [{"rate": 0.15}]}, 12)

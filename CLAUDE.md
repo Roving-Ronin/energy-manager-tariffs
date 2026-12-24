@@ -67,7 +67,7 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `scripts/import_uta.py` | Brings UTA's plans into `tariffs/` and `index.json` (see UTA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
 | `scripts/source_library.json` | The plan library's name, repository and branch. The workflows check it out from here, and the browser and import report name and link it. Change it if the library is renamed or moves again. |
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
-| `scripts/catalogue_filters.json` | Which converted plans this branch's import leaves out: one set of true/false switches, `leave_out_plan_types`, over the library's plan types and the limitations (`import_uta.PLAN_KINDS`; Demand is one switch for the plan type and the `demand_charge` limitation, which always match), retailer and plan-ID lists, and plan IDs always let in (each with a reason). Hand-made plans are never filtered. Checked by `import_uta.load_filters` (an unknown or missing switch, or a non-boolean, stops the import) and `tests/test_filters.py`. `main-v2` leaves out every limitation (Justin, 2026-12-24); `main-v3` gets its own copy with them let in. |
+| `scripts/catalogue_filters.json` | Which converted plans this branch's import leaves out: one set of true/false switches, `leave_out_plan_types`, over the library's plan types and the limitations (`import_uta.PLAN_KINDS`; Demand is one switch for the plan type and the `demand_charge` limitation, which always match), retailer and plan-ID lists, and plan IDs always let in (each with a reason). Hand-made plans are never filtered. Checked by `import_uta.load_filters` (an unknown or missing switch, or a non-boolean, stops the import) and `tests/test_filters.py`. `main-v2` leaves out every limitation (Justin, 2026-12-24); `main-v3` gets its own copy with them let in. It also holds `Business` and `Controlled Load` (true: the 2026-12-04 decisions), decided from the library plan before converting (`import_uta.plan_kinds`). |
 | `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan UTA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
 | `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` (its own `check_catalogue.py`), then `validate_tariffs.py` and `pytest tests`. It respects `main-v2`'s branch protection (EM developer, 2026-12-24): every import goes to the PR `import/uta` (opened or updated; Plan checks, Validate tariff catalogue, Tests, Security and Plan browser started on its branch). Repository variable `IMPORT_AUTOMERGE` = `true`: a passing import is set to auto-merge once the protection rules are met (needs *Allow auto-merge*). A check fails: the PR names it, is not set to merge, and the run fails (`--write-on-error` for the import's own errors). Over 20% fewer plans: refused. `IMPORT_MODE` = `push` commits a passing import straight to `main-v2` (only for a repo without protection on it). Optional GitHub App (variable `IMPORT_APP_ID`, secret `IMPORT_APP_PRIVATE_KEY`, Contents and Pull requests read & write): the import pushes and opens its PR as the app, so the PR's own workflows run without a maintainer's approval and it starts no checks itself; without it, the built-in token's PR has its workflows held for approval (GitHub's rule for PRs a workflow opens), so the import starts the same checks on the branch and the held runs are duplicates. |
 | `tariffs/` | EM's catalogue, one folder per state: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
@@ -88,8 +88,9 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 `import-uta.yaml` (2026-12-05); `--convert` stays for previewing conversion changes before they're imported.
 
 ## UTA import (`import_uta.py`)
-1. Convert every UTA plan under the conversion rules below. Left out: business, controlled load, unsupported, and
-   plans UTA has ended (`effective_to` before today). A newer version of a plan is a separate UTA plan; the old one
+1. Convert every UTA plan under the conversion rules below. Left out: business and controlled-load plans (by the
+   `Business` and `Controlled Load` switches in `catalogue_filters.json`, decided before converting), unsupported,
+   and plans UTA has ended (`effective_to` before today). A newer version of a plan is a separate UTA plan; the old one
    goes when UTA ends it.
 2. Apply `em_overrides.json` to every converted plan with the same retailer, plan (tidied), state and network.
 3. Hand-made and submitted plans (no `"source": "uta"` in the index) stay, except those `handmade_plans.json` lists
@@ -224,8 +225,9 @@ Checked 2026-12-04 against `ha-energymanager/ha-energymanager` and `ha-energyman
 ## Conversion rules
 
 ### Which plans
-- `customer_type == "residential"` only.
-- No controlled load: a plan with any `controlled_load` entry is skipped (not reported). See Decisions.
+- `customer_type == "residential"` only: the import's `Business` switch in `catalogue_filters.json` (true).
+- No controlled load: the `Controlled Load` switch (true). `convert()` itself refuses a plan with a `controlled_load`
+  entry (unsupported), so it stays out even if the switch is set to false. See Decisions.
 - DNSP must map to an EM distributor (table `EM_DNSP`): `Endeavour Energy` → `Endeavour`, `AusNet Services` →
   `Ausnet`, others by the same name. Horizon Power and Western Power (WA) have no EM option: unsupported.
 
@@ -345,6 +347,7 @@ asking Justin.
 | 2026-12-23 | Justin | **`excluded_postcodes` in index entries**, once the EM developer said he'd add a postcode input. | EM hides plans not sold at the user's postcode; the browser uses the same lists. |
 | 2026-12-24 | Justin | **`main-v2` leaves out every plan with a limitation** (weekend rates 366, block tiers 256, seasonal 216, demand 105: 943), via `scripts/catalogue_filters.json`, so EM 2.2 users only see plans it holds exactly; they come back on `main-v3` once v3 holds days and months. Replaces "flagged but kept" (2026-12-23) on `main-v2`. | The EM developer listed the 943 as a concern on upstream PR #26. One file of switches lets him or Justin let a kind back in without code. |
 | 2026-12-24 | EM developer, Justin | **OVO The Free 4 Plan ×2 (Energex): UTA's versions replace the hand-made ones, with his 24 kWh fair-use limit from `em_overrides.json`** (`other_free_import_limit` on, `other_free_kwh` 24, `other_free_excess_tariff` 0). Identical to his files in all 97 settings. | The limit is fair use, not billing: energy past 24 kWh is still free, but going over often can trigger a review, so EM stops force-importing there. Energy Made Easy doesn't list it, so it lives in the overrides. |
+| 2026-12-24 | Justin | **Business and controlled-load plans are left out by switches in `catalogue_filters.json`** (`Business`, `Controlled Load`, both true), not by code; `convert()` refuses controlled load itself. Keeps the 2026-12-04 decisions. | One file decides what's in the catalogue; a switch, not a code change, if EM ever takes business plans (controlled load needs EM to hold it first). |
 | 2026-12-23 | Justin | **The postcode table is copied into this repo** (`postcodes.json`) by the weekly import. | So the browser, and Energy Manager if it wants postcodes, read them from this repo, not from UTA. |
 
 ## Catalogue checks
