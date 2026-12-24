@@ -326,9 +326,19 @@ function badges(p, { features = false } = {}) {
 }
 
 // ---------- plan list ----------
+// A converted plan's name ends with its plan ID, "SolarMax TOU (COV1117612MRE3)" (and a feed-in option, "... FiT A"),
+// so labels stay unique in Energy Manager. The page shows the name and the ID apart, as UTA's plan browser does.
+const PLAN_ID_TAIL = / \(([A-Z0-9]*\d[A-Z0-9]*)(?: FiT (\w+))?\)$/;
+function planParts(p) {
+  const m = p.doc.plan.match(PLAN_ID_TAIL);
+  if (!m) return { name: p.doc.plan, id: p.plan_id || "" };
+  return { name: p.doc.plan.slice(0, m.index) + (m[2] ? ` (FiT ${m[2]})` : ""), id: p.plan_id || m[1] };
+}
+
 const COLUMNS = [
   ["Retailer", (p) => p.doc.provider, (p) => p.doc.provider],
-  ["Plan", (p) => p.doc.plan, (p) => h("a", { href: planHref(p) }, p.doc.plan)],
+  ["Plan", (p) => planParts(p).name, (p) => h("a", { href: planHref(p) }, planParts(p).name), "plan"],
+  ["Plan ID", (p) => planParts(p).id, (p) => planParts(p).id || "–", "nowrap centre"],
   // State to Supply /day are centred, headings and values (Justin, 2026-12-04)
   ["State", (p) => p.doc.state, (p) => p.doc.state, "centre"],
   ["Network", (p) => p.doc.dnsp, (p) => p.doc.dnsp, "centre"],
@@ -439,7 +449,7 @@ async function renderList(params) {
     (!f.feature || p.sum.features[f.feature]) &&
     (!f.fit || p.sum.feedIn.kind === f.fit) &&
     (!f.types.length || typesMatch(p, f.types)) &&
-    (!f.q || `${p.label} ${p.plan_id || ""}`.toLowerCase().includes(f.q)));
+    (!f.q || `${p.label} ${planParts(p).id}`.toLowerCase().includes(f.q)));
   const col = COLUMNS.find((c) => c[0] === f.sort) || COLUMNS[1];
   rows.sort((a, b) => {
     const x = col[1](a), y = col[1](b);
@@ -580,7 +590,7 @@ async function renderPlan(state, file, params) {
     return;
   }
   // The plan ID is in the plan name (so same-name offers stay apart) and shown below as Plan ID
-  const planName = p.doc.plan.replace(/ \([A-Z0-9]*\d[A-Z0-9]*(?: FiT \w+)?\)$/, "");
+  const planName = planParts(p).name;
   document.title = `${p.doc.provider}: ${planName} - Energy Manager`;
   const e = p.doc.entities;
   const imp = importSlots(e);
@@ -627,7 +637,7 @@ async function renderPlan(state, file, params) {
         h("div", {}, h("span", {}, "State"), p.doc.state),
         h("div", {}, h("span", {}, "Network"), p.doc.dnsp),
         h("div", {}, h("span", {}, "Effective from"), p.doc.effective_from),
-        h("div", {}, h("span", {}, "Plan ID"), p.plan_id || "–"),
+        h("div", {}, h("span", {}, "Plan ID"), planParts(p).id || "–"),
         h("div", {}, h("span", {}, "Supply charge"), `${dollars(p.sum.supply)} a day`),
         h("div", {}, h("span", {}, "Checked against source"), p.doc.source_checked || "–"))),
     p.in_em ? null : h("div", { class: "notice warn" }, h("b", {}, "Not in Energy Manager's plan list yet. "),

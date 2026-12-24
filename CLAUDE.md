@@ -125,13 +125,17 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
 - Same idea as UTA's plan browser: filter by state, network, retailer, conversion (faithful / simplified) and
   feature (free window, grid charging, battery export window, export cap); search by name or plan ID; sortable
   columns (state, network, peak, shoulder, off-peak, free window, best feed-in, supply). 200 rows at a time.
+- **Plan ID column** (as UTA's browser, Justin, 2026-12-24): the list shows the plan name without its ` (PLANID)`
+  tail (`planParts()` in `app.js`; a ` FiT A` option stays, as "(FiT A)") and the ID in its own centred column
+  right after Plan; the plan page's heading drops it too. The label in the index and EM keeps the ID (upstream's
+  validator needs it). Plan column `min-width` 11em so names wrap to two or three lines and the table fits 1664 px.
 - Header: Energy Manager's logo (the ha-energymanager GitHub organisation's avatar, loaded from
   `avatars.githubusercontent.com`, also the favicon) and **Energy Manager - Tariff Plan Library** (Justin). Same size as UTA's header (Justin, 2026-12-24): logo 40 px, title 22 px bold (32 px / 18 px on a phone, where the links wrap to a second row).
 - The list's heading says what's shown, built from the filters (Justin): "Electricity Plans for postcode 2580 on
   the Essential Energy network from CovaU with a Free Window"; the browser tab title follows it. Feature names are
   capitalised (Free Window, Grid Charging, Battery Export Window, Export Cap); the filter is **Features**.
   **Clear filters** resets every filter and the saved postcode (keeps the sort), disabled when nothing is filtered.
-- **Column alignment** (Justin, 2026-12-04): State to Supply /day are centred, headings and values (class `centre`
+- **Column alignment** (Justin, 2026-12-04): State to Supply /day (Plan ID included) are centred, headings and values (class `centre`
   in `COLUMNS`); Retailer, Plan and Status are left-aligned. The plan page's slot tables keep numbers right-aligned.
 - **Status column** shows status badges only: In Energy Manager, Fails 24-hour check, and with `--convert`
   Hand-made / Faithful / Simplified. Feature badges are on the plan page only (Justin, 2026-12-04); in the list the

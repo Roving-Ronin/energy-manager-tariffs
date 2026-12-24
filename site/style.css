@@ -165,3 +165,7 @@ details summary { cursor: pointer; color: var(--accent); margin: 8px 0; }
 .more-row { text-align: center; padding: 12px; }
 .prose { max-width: 900px; }
 .prose li { margin: 4px 0; }
+
+/* Plan names get room to read on a line or two now the plan ID has its own column */
+td.plan, th.plan { min-width: 11em; }
+@media (max-width: 640px) { td.plan, th.plan { min-width: 0; } }
