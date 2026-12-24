@@ -702,6 +702,9 @@ async function renderAbout() {
   const c = lib.counts;
   const li = (...t) => h("li", {}, ...t);
   const month = new Date(2000, lib.month - 1, 1).toLocaleString("en-AU", { month: "long" });
+  // From scripts/em_rules.json via library.json (older builds: the values when they were made)
+  const rules = lib.rules || { battery_export_min_rate: 0.2, grid_charge_min_spread: 0.15, battery_floor: 80 };
+  const cents = (d) => `${Math.round(d * 100)}c`;
   const repo = "https://github.com/ha-energymanager/energy-manager-tariffs";
   const canHold = [h("h2", {}, "What Energy Manager can hold"),
     h("ul", {},
@@ -769,11 +772,11 @@ async function renderAbout() {
     h("h2", {}, "Battery settings"),
     h("ul", {},
       li("With a free window, the battery charges from the grid there and nowhere else."),
-      li("Without one, grid charging is allowed in the cheapest period when peak costs at least 15c more."),
-      li("Battery export is turned on only in a feed-in window that pays at least 30c a kWh (and more than charging costs), down to 80% charge. " +
-        "Elsewhere feed-in is from solar only, at whatever it pays."),
+      li(`Without one, grid charging is allowed in the cheapest period when peak costs at least ${cents(rules.grid_charge_min_spread)} more.`),
+      li(`Battery export is turned on only in a feed-in window that pays at least ${cents(rules.battery_export_min_rate)} a kWh ` +
+        `(and more than charging costs), down to ${rules.battery_floor}% charge. Elsewhere feed-in is from solar only, at whatever it pays.`),
       li("Feed-in that drops to a lower rate after so many kWh a day is a tiered feed-in: the first rate up to the allowance, then the lower " +
-        "rate, and exports go on. Where nothing is paid after a cap, exports stop there."),
+        "rate (or nothing), and exports go on."),
       li("Flat-rate plans are one all-day shoulder period.")),
     h("p", { class: "muted" }, "These are starting settings. Change them in Energy Manager to suit your battery and house.")));
 }

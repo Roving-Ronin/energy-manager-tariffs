@@ -284,7 +284,7 @@ Taken from the hand-made plans, then Justin's rules. The dollar and SoC values a
 | `other_free_import_limit`, `other_free_kwh` | on, and the cap, when the free window is capped |
 | Grid charging (`offpeak_bat_N`, `shoulder_bat_N`, `additional_bat_1`) | With a free window: off everywhere (charge free instead). Without: on for every window of the **cheapest** priced group when peak − cheapest ≥ `GRID_CHARGE_MIN_SPREAD` ($0.15). Never for a flat plan. |
 | `offpeak_N_restrict`, `shoulder_N_restrict`, their `_battery_restrict_under` | off, 0 (every hand-made plan) |
-| Battery export (`export_N_export`) | on only for a slot whose (first) rate is ≥ `battery_export.min_rate` ($0.30) and ≥ the charge cost / `round_trip_efficiency` (0.9) + `wear_cost` ($0.05) (charge cost 0 with a free window, else the cheapest import rate). Otherwise off: the slot exports solar only, at whatever it pays. No UTA plan pays $0.30 today, so no converted plan exports from the battery. |
+| Battery export (`export_N_export`) | on only for a slot whose (first) rate is ≥ `battery_export.min_rate` ($0.20; $0.30 until 2026-12-24) and ≥ the charge cost / `round_trip_efficiency` (0.9) + `wear_cost` ($0.05) (charge cost 0 with a free window, else the cheapest import rate). Otherwise off: the slot exports solar only, at whatever it pays. |
 | `export_N_battery_limit` (export floor) | `BATTERY_EXPORT_SOC_LIMIT` (80) when battery export is on, keeping charge for the evening; `NO_BATTERY_EXPORT_SOC_LIMIT` (100) otherwise, so the battery never exports |
 
 ### Names, labels and files
@@ -330,6 +330,7 @@ asking Justin.
 | 2026-12-15 | Justin | **v2 only, on `main-v2`.** Converted plans, checks, submissions and the browser are v2; upstream's `main` (v1) stays the 17 legacy plans. | EM 2.2 moves to v2; upstream asks for contributions to `main-v2`. |
 | 2026-12-15 | Justin | **A feed-in that pays less after its allowance is `tiered`, battery-export windows included** (the EM developer's example). | v2 holds the rate after the allowance, so stepped feed-ins convert exactly (189 slots). |
 | 2026-12-15 | Justin | **Battery export only where feed-in pays at least $0.30/kWh**; below that, exports are solar only. | Selling stored energy for less isn't worth the battery wear and the evening import. Replaces the $0.12 premium-window rule. |
+| 2026-12-24 | Justin | **Battery export from $0.20/kWh** (`em_rules.json` `battery_export.min_rate` 0.30 → 0.20); the charge-cost test still applies. The About page reads the rules from `library.json` (`rules`), so it follows `em_rules.json`. | |
 | 2026-12-15 | Justin | **The control values live in `scripts/em_rules.json`** so the EM developer can change them without code; the next import applies them. | |
 | 2026-12-15 | Claude | **AGL Solar Savers' hand-made override (sell 8 kWh a day from the battery at 8c) dropped**; GloBird SOLARPLUS keeps only "no grid charging" (its 8 kWh cap is now tiered from UTA's data). | Below the $0.30 battery rule; a fixed 8 kWh cap without battery export would only stop paid solar exports. |
 | 2026-12-04 | Claude | **WA networks (Horizon Power, Western Power) aren't converted.** | Not in EM's distributor list. |
@@ -399,5 +400,5 @@ asking Justin.
   - The converted `NSW/CovaU-SolarMaxTOU-COV1117612MRE3-NSW-EssentialEnergy-20260701.json` matches the hand-made
     `CovaU-SolarMaxTOU-NSW-EssentialEnergy-20260701.json` (v1, upstream `main`) in every enabled import slot and
     in the feed-in times and rates. By design it differs in export 1: `tiered` (30 kWh, then $0.05) with battery
-    export off (15c < $0.30), where the hand-made file has a fixed 30 kWh cap with battery export on. Free import:
+    export off (15c < $0.20), where the hand-made file has a fixed 30 kWh cap with battery export on. Free import:
     50 kWh, then 0.27478 (as the developer's v2 hand-made file).

@@ -92,7 +92,7 @@ SOURCE = json.loads((Path(__file__).resolve().parent / "source_library.json").re
 
 _RULES = json.loads((Path(__file__).resolve().parent / "em_rules.json").read_text(encoding="utf-8"))
 GRID_CHARGE_MIN_SPREAD = _RULES["grid_charging"]["min_spread"]          # peak minus cheapest rate before grid charging
-BATTERY_EXPORT_MIN_RATE = _RULES["battery_export"]["min_rate"]          # feed-in rate before battery export (Justin, 0.30)
+BATTERY_EXPORT_MIN_RATE = _RULES["battery_export"]["min_rate"]          # feed-in rate before battery export (Justin: 0.30, 0.20 from 2026-12-24)
 ROUND_TRIP = _RULES["battery_export"]["round_trip_efficiency"]
 WEAR_COST = _RULES["battery_export"]["wear_cost"]
 # export_N_battery_limit is the SoC floor EM won't export the battery below (EM dev, 2026-12-04)

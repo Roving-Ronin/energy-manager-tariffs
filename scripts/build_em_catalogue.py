@@ -353,6 +353,10 @@ def main():
         "source": {"name": conv.SOURCE["name"], "url": f"https://github.com/{conv.SOURCE['repository']}",
                    "files": library_url(conv)},
         "postcodes": bool(table),
+        # The battery rules the About page states (scripts/em_rules.json), so it never goes stale
+        "rules": {"battery_export_min_rate": conv.BATTERY_EXPORT_MIN_RATE,
+                  "grid_charge_min_spread": conv._RULES["grid_charging"]["min_spread"],
+                  "battery_floor": conv._RULES["battery_export"]["floor_when_on"]},
         "states": {s: len(p) for s, p in sorted(by_state.items())},
         "networks": {n: sorted(s) for n, s in sorted(networks.items())},
         "counts": {
