@@ -2,18 +2,20 @@ name: Import UTA plans
 
 # Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/, tariffs/index.json and
 # postcodes.json) with scripts/import_uta.py, weekly after UTA's own state imports, and by hand. No one has to
-# approve anything (Justin, 2026-12-23):
-#   - every check passes (check_catalogue.py inside the import, upstream's validate_tariffs.py, the tests): the
-#     result is committed straight to main-v2, and the Plan browser (which publishes it), Plan checks and Validate
-#     tariff catalogue are started there (a push by a workflow starts no workflows by itself);
-#   - a check fails: nothing goes to main-v2; the result goes to the pull request "import/uta" for review, with
-#     the failing check named, and the run fails (GitHub emails the repository's owner).
+# run checks first. It respects main-v2's branch protection rules:
+#   - by default every import goes to the pull request "import/uta" (opened or updated), and Plan checks, Validate
+#     tariff catalogue, Tests, Security and Plan browser are started on its branch, so their results show on it;
+#   - with the repository variable IMPORT_AUTOMERGE = "true", an import that passed every check is set to merge by
+#     itself (GitHub auto-merge) once the branch protection rules are met (required checks, reviews); it never
+#     goes round them;
+#   - a check fails (check_catalogue.py inside the import, upstream's validate_tariffs.py, the tests): the PR says
+#     which, is not set to merge, and the run fails (GitHub emails the repository's owner);
+#   - the repository variable IMPORT_MODE = "push" commits a passing import straight to main-v2 instead, for a
+#     repository without branch protection on main-v2 (the push fails if main-v2 is protected).
 # A run that would remove over 20% of the catalogue's plans is refused outright (import_uta.py MAX_DROP).
-# A repository variable IMPORT_MODE = "pr" keeps the review pull request every week (for a repository whose
-# maintainer wants to review each import).
 #
-# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests" (for the
-# review pull request).
+# Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests"; for
+# IMPORT_AUTOMERGE, Settings -> General -> "Allow auto-merge".
 
 on:
   schedule:
@@ -96,7 +98,7 @@ jobs:
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
       - name: Publish to main-v2
-        if: steps.check.outputs.changed == 'true' && steps.check.outputs.failed == '' && vars.IMPORT_MODE != 'pr'
+        if: steps.check.outputs.changed == 'true' && steps.check.outputs.failed == '' && vars.IMPORT_MODE == 'push'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
@@ -121,12 +123,13 @@ jobs:
           gh workflow run validate-tariffs.yml --repo "$REPO" --ref main-v2
 
       - name: Open or update the review pull request
-        if: steps.check.outputs.changed == 'true' && (steps.check.outputs.failed != '' || vars.IMPORT_MODE == 'pr')
+        if: steps.check.outputs.changed == 'true' && (steps.check.outputs.failed != '' || vars.IMPORT_MODE != 'push')
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT_BRANCH: main-v2
           REPO: ${{ github.repository }}
           FAILED: ${{ steps.check.outputs.failed }}
+          AUTOMERGE: ${{ vars.IMPORT_AUTOMERGE }}
         run: |
           branch="import/uta"
           git switch -c "$branch"
@@ -150,6 +153,13 @@ jobs:
           else
             gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
           fi
+          # Merge by itself once main-v2's protection rules are met; never for an import that failed a check
+          if [ -z "$FAILED" ] && [ "$AUTOMERGE" = "true" ]; then
+            gh pr merge "$branch" --repo "$REPO" --auto --squash \
+              || echo "::warning::Auto-merge not set: turn on Settings -> General -> Allow auto-merge."
+          elif [ -n "$FAILED" ]; then
+            gh pr merge "$branch" --repo "$REPO" --disable-auto 2>/dev/null || true
+          fi
           # GitHub holds pull_request workflows on a PR opened with GITHUB_TOKEN until a maintainer approves them:
           # start them on the branch instead (their results show on the PR's commit)
           gh workflow run check-plans.yaml --repo "$REPO" --ref "$branch"
@@ -163,7 +173,7 @@ jobs:
         env:
           FAILED: ${{ steps.check.outputs.failed }}
         run: |
-          echo "::error title=Import not published::$FAILED failed; the result is in the import/uta pull request."
+          echo "::error title=Import not published::$FAILED failed; the result is in the import/uta pull request, not set to merge."
           exit 1
 
       - name: Nothing new
