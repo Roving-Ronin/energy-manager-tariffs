@@ -83,14 +83,57 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 - **Free-period cap:** does EM stop force-importing once `other_free_kwh` is used? (The rate after it is
   `other_free_excess_tariff` since 2026-12-23.)
 - **Is `export_N_kwh` ignored when `export_N_limit` is off?** The converter writes 0 there to be safe.
-- **Weekend and seasonal plans:** would EM take more than one file per plan (e.g. "…- Summer", "…- Winter"), or a
-  weekday/weekend split in a future format version?
+- **Weekend and seasonal plans:** proposed as plan-file v3 with `days`/`months` on each period (2026-12-24); see
+  Planned → v3.
 - **Catalogue size:** about 500-650 residential plans per network in NSW and QLD land in one dropdown. Is that
   workable in EM, or should the index be split (by retailer) or trimmed (current plans only)?
 - **Grid-charge spread ($0.15) and battery-export minimum ($0.12):** sensible defaults, or does EM's server already
   apply its own thresholds so these should be set more permissively?
 
 ## Planned
+
+### v3: rates by weekday and month (branch `main-v3`)
+Upstream is adding a `main-v3` branch for plan-file v3 (Justin, 2026-12-24). The fork's v3 work goes on a branch
+made from upstream's `main-v3` once it exists, as `main-v2` was. `main-v2` (v2, EM 2.2) keeps running unchanged
+until EM moves over. Proposal sent to the EM developer: `EM-day-and-season-periods-proposal.md` (2026-12-24).
+- **Format (developer to agree):**
+  - periods carried in the file (`import_periods`, `export_periods`), each with optional `days` (`mon`…`sun`) and
+    `months` (1–12);
+  - em_plan matches each projection step by minute, weekday and month;
+  - daily allowances reset at each midnight in the 72-hour projection;
+  - v2 files keep working.
+  Open decisions are listed in the proposal, §7.
+- **The data is already in the library** (checked 2026-12-24 across all UTA electricity plans):
+  - windows' `days` is `all` (12,952), `weekdays` (8,730) or `weekends` (846), which map to no field,
+    `[mon…fri]` or `[sat, sun]`;
+  - 2,812 plans have a `seasons` table, name → months (e.g. `nov_mar: [11, 12, 1, 2, 3]`), and windows list
+    season names, so `months` is the union of their months;
+  - 451 feed-in windows are seasonal, so `months` goes on export periods too;
+  - holidays: every plan says `treat_as: none`, so there's nothing to convert; holidays are a later step and
+    need another source.
+- **Converter (`uta_to_em.py`):**
+  - lay out each day type (weekday, Saturday, Sunday) in each season with the engine, instead of one Wednesday
+    in `--month`;
+  - write each run as a period with its `days`/`months`;
+  - expand the catch-all (`default`) period into explicit windows for every day and season;
+  - merge identical runs across day types and seasons to keep the period count down;
+  - drop the `weekend_rates` and `seasonal_rates` limitations for v3 files;
+  - no 3/3/3/1/1 window limits, so recheck the 122 plans refused for more than 3 export windows.
+- **Checks:** `check_catalogue.py` and `catalogue_rules.json` check v3, with 24-hour coverage for every
+  weekday × month and no overlaps, and an error message that names the day or month. Upstream's validator gets
+  his own v3 rules. Add tests: Origin Weekend Shift (ORI1221934MRE1: 33.22c weekdays, 16.61c weekends), a
+  seasonal plan, a wrapping window across a day change, and a gap on Sundays only.
+- **Import, index and browser:**
+  - `import_uta.py` writes v3 on `main-v3`;
+  - the index carries a per-entry `version` or a separate v3 index (developer's choice);
+  - the browser shows a timeline per day type and season, and the plan page says which days and months each
+    rate applies to.
+- **Workflows:** `import-uta.yaml`, `pages.yaml`, `check-plans.yaml` and the submission form gain `main-v3`
+  without breaking `main-v2`. One import that writes both catalogues, or one run per branch: decide when the
+  format is agreed.
+- **Later:** shared allowances (`allowance_group`, proposal §3.4) and public holidays (§3.5).
+- **Developer's note to check:** `excessTariff: -1` shows in em_plan for non-tiered export periods; make sure
+  it can't be read as a real −$1/kWh (proposal §4.5).
 
 - **UTA data: a few plans are in the library twice** (an older file name without the plan ID and a newer one with
   it, e.g. Red Energy Living Energy Saver RED552169MRE20). Both ended, so nothing is imported twice; clean up in UTA.
