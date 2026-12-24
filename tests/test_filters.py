@@ -29,9 +29,11 @@ def filters(tmp_path):
 @pytest.mark.parametrize("change, expect", [
     (lambda d: d.update(version=2), "version 1"),
     (lambda d: d.pop("leave_out_plan_types"), "leave_out_plan_types is missing"),
-    (lambda d: d["leave_out_limitations"].update(weekend_rate=True), "isn't one of"),
-    (lambda d: d["leave_out_limitations"].update(weekend_rates="yes"), "true or false"),
+    (lambda d: d["leave_out_plan_types"].update({"Weekend Rate": True}), "isn't one of"),
+    (lambda d: d["leave_out_plan_types"].update({"Weekend Rates": "yes"}), "true or false"),
     (lambda d: d["leave_out_plan_types"].update({"Controlled Load": True}), "isn't one of"),
+    (lambda d: d["leave_out_plan_types"].update({"demand_charge": True}), "isn't one of"),
+    (lambda d: d["leave_out_plan_types"].pop("Block Tiers"), "Block Tiers is missing"),
     (lambda d: d["leave_out_plan_ids"].update(list=["ABC1"]), "reason"),
 ])
 def test_mistakes_stop_the_import(filters, change, expect):
@@ -44,7 +46,7 @@ def test_mistakes_stop_the_import(filters, change, expect):
 
 def test_what_is_left_out(filters):
     doc = read(filters)
-    doc["leave_out_limitations"]["block_tiers"] = False
+    doc["leave_out_plan_types"]["Block Tiers"] = False
     doc["leave_out_plan_types"]["EV Plan"] = True
     doc["leave_out_retailers"]["list"] = {"Example Energy": "test"}
     doc["leave_out_plan_ids"]["list"] = {"OUT1": "test"}
@@ -53,9 +55,9 @@ def test_what_is_left_out(filters):
     f = load(filters)
     plain = ("P1", "AGL", ["Time of Use"], [])
     assert filtered_out(f, *plain) is None
-    assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["weekend_rates"]) == "weekend rates"
+    assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["weekend_rates"]) == "Weekend Rates"
     assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["block_tiers"]) is None  # switched off above
-    assert filtered_out(f, "P1", "AGL", ["Time of Use", "EV Plan"], []) == "plan type EV Plan"
+    assert filtered_out(f, "P1", "AGL", ["Time of Use", "EV Plan"], []) == "EV Plan"
     assert filtered_out(f, "P1", "Example Energy", ["Single Rate"], []) == "retailer"
     assert filtered_out(f, "OUT1", "AGL", ["Single Rate"], []) == "plan ID"
     assert filtered_out(f, "IN1", "AGL", ["Time of Use"], ["weekend_rates", "demand_charge"]) is None
@@ -69,3 +71,23 @@ def test_catalogue_matches_the_filters():
         if e.get("source") == "uta":
             why = filtered_out(f, e["plan_id"], e["provider"], e.get("plan_types", []), e.get("limitations", []))
             assert why is None, f"{e['file']} should have been left out ({why})"
+
+
+def test_demand_is_one_switch(filters):
+    """The Demand plan type and the demand_charge limitation are the same plans: one switch covers both."""
+    doc = read(filters)
+    doc["leave_out_plan_types"]["Demand"] = True
+    write(filters, doc)
+    f = load(filters)
+    assert filtered_out(f, "P1", "AGL", ["Time of Use", "Demand"], ["demand_charge"]) == "Demand"
+    assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["demand_charge"]) == "Demand"
+    doc["leave_out_plan_types"]["Demand"] = False
+    write(filters, doc)
+    f = load(filters)
+    assert filtered_out(f, "P1", "AGL", ["Time of Use", "Demand"], ["demand_charge"]) is None
+
+
+def test_every_type_and_limitation_has_a_switch():
+    from import_uta import PLAN_KINDS, SAME_AS
+    covered = {v for _, v in PLAN_KINDS.values()} | set(SAME_AS)
+    assert set(TYPES) | set(LIMITS) <= covered

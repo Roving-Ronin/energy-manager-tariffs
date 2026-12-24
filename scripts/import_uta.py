@@ -14,8 +14,8 @@ catalogue; hand-made and submitted plans are left as they are, except as scripts
 - scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
 - handmade_plans.json "replace": the hand-made plan goes once a converted plan with its retailer, plan, state and
   network is in; "keep": it stays, and the converted plans it lists in "hide" stay out.
-- scripts/catalogue_filters.json: which converted plans this branch leaves out (by limitation, plan type, retailer or
-  plan ID, with plan IDs that are always let in). main-v2 leaves out the plans plan-file v2 can't hold exactly.
+- scripts/catalogue_filters.json: which converted plans this branch leaves out (by plan type, which includes what
+  Energy Manager can't hold exactly, by retailer or by plan ID, with plan IDs that are always let in). main-v2 leaves out the plans plan-file v2 can't hold exactly.
 - Converted plans are marked in the index with "source": "uta" and their "plan_id" (Energy Manager ignores extra
   index keys), so the next run knows which entries are its own.
 
@@ -93,14 +93,39 @@ def types_of(raw: dict) -> list[str]:
     return plan_types(raw)
 
 
-FILTER_SECTIONS = ("leave_out_limitations", "leave_out_plan_types", "leave_out_retailers", "leave_out_plan_ids",
-                   "always_include_plan_ids")
+FILTER_SECTIONS = ("leave_out_plan_types", "leave_out_retailers", "leave_out_plan_ids", "always_include_plan_ids")
+
+# The switches in catalogue_filters.json "leave_out_plan_types": the library's plan types and what Energy Manager can't
+# hold exactly (uta_to_em.LIMITATIONS), one name each. "Demand" is both the plan type and the demand_charge limitation:
+# the library sets both from the plan's demand charges, so they always pick out the same plans.
+PLAN_KINDS = {
+    "Single Rate": ("type", "Single Rate"),
+    "Time of Use": ("type", "Time of Use"),
+    "Demand": ("type", "Demand"),
+    "EV Plan": ("type", "EV Plan"),
+    "Weekend Rates": ("limitation", "weekend_rates"),
+    "Seasonal Rates": ("limitation", "seasonal_rates"),
+    "Block Tiers": ("limitation", "block_tiers"),
+    "Shared Feed-in Cap": ("limitation", "shared_feed_in_cap"),
+    "Free Cap Rate Unknown": ("limitation", "free_cap_rate_unknown"),
+}
+SAME_AS = {"demand_charge": "Demand"}  # limitations named by a plan type above
+
+
+def kinds_of(types: list[str], limits: list[str]) -> set[str]:
+    """The PLAN_KINDS names that describe a plan, from its plan types and limitations."""
+    names = {n for n, (what, v) in PLAN_KINDS.items() if (v in types if what == "type" else v in limits)}
+    return names | {SAME_AS[lim] for lim in limits if lim in SAME_AS}
 
 
 def load_filters(path: Path, limitations, plan_types) -> dict:
-    """catalogue_filters.json, checked: every switch is a known limitation or plan type with a true/false value, and
-    the lists map plan IDs or retailers to a reason. A mistake stops the import rather than letting plans in or out
-    by surprise."""
+    """catalogue_filters.json, checked: "leave_out_plan_types" has a true/false switch for every plan type and
+    limitation (no more, no less), and the lists map plan IDs or retailers to a reason. A mistake stops the import
+    rather than letting plans in or out by surprise."""
+    covered = {v for what, v in PLAN_KINDS.values()} | set(SAME_AS)
+    missing = [x for x in [*plan_types, *limitations] if x not in covered]
+    if missing:  # catalogue_rules.json gained a type or limitation: give it a switch in PLAN_KINDS
+        raise SystemExit(f"import_uta.PLAN_KINDS has no switch for {', '.join(missing)}")
     f = load(path)
     problems = []
     if f.get("format") != "em_catalogue_filters" or f.get("version") != 1:
@@ -108,15 +133,16 @@ def load_filters(path: Path, limitations, plan_types) -> dict:
     for section in FILTER_SECTIONS:
         if not isinstance(f.get(section), dict):
             problems.append(f"{section} is missing")
-    for section, allowed in (("leave_out_limitations", limitations), ("leave_out_plan_types", plan_types)):
-        for k, v in (f.get(section) or {}).items():
-            if k == "about":
-                continue
-            if k not in allowed:
-                problems.append(f"{section}: {k!r} isn't one of {', '.join(allowed)}")
-            elif not isinstance(v, bool):
-                problems.append(f"{section}: {k} must be true or false")
-    for section in FILTER_SECTIONS[2:]:
+    switches = {k: v for k, v in (f.get("leave_out_plan_types") or {}).items() if k != "about"}
+    for k, v in switches.items():
+        if k not in PLAN_KINDS:
+            problems.append(f"leave_out_plan_types: {k!r} isn't one of {', '.join(PLAN_KINDS)}")
+        elif not isinstance(v, bool):
+            problems.append(f"leave_out_plan_types: {k} must be true or false")
+    for k in PLAN_KINDS:
+        if k not in switches:
+            problems.append(f"leave_out_plan_types: {k} is missing (true or false)")
+    for section in FILTER_SECTIONS[1:]:
         lst = (f.get(section) or {}).get("list")
         if not isinstance(lst, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in lst.items()):
             problems.append(f'{section}: "list" must map names or plan IDs to a reason')
@@ -133,12 +159,10 @@ def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits:
         return "plan ID"
     if retailer in f["leave_out_retailers"]["list"]:
         return "retailer"
-    for lim in limits:
-        if f["leave_out_limitations"].get(lim) is True:
-            return lim.replace("_", " ")
-    for t in types:
-        if f["leave_out_plan_types"].get(t) is True:
-            return f"plan type {t}"
+    kinds = kinds_of(types, limits)
+    for name in PLAN_KINDS:  # in PLAN_KINDS' order, so the report names the same reason each run
+        if name in kinds and f["leave_out_plan_types"].get(name) is True:
+            return name
     return None
 
 

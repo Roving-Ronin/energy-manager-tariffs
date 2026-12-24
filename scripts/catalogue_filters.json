@@ -2,21 +2,17 @@
   "format": "em_catalogue_filters",
   "version": 1,
   "about": "Which converted plans the weekly import (import_uta.py) leaves out of this branch's catalogue. Set a value to true to leave those plans out, false to let them in; the next import applies it. Hand-made and submitted plans are never filtered. Each branch has its own copy: main-v2 leaves out what plan-file v2 can't hold exactly, and main-v3 will let those plans in once v3 can hold them.",
-  "leave_out_limitations": {
-    "about": "Plans whose index entry would carry this limitation (uta_to_em.LIMITATIONS): weekend_rates = weekend rates differ from weekdays; seasonal_rates = rates change with the season; block_tiers = the price changes after so many kWh a day; demand_charge = a demand charge EM doesn't model; shared_feed_in_cap = one feed-in allowance split over two windows; free_cap_rate_unknown = a free-window allowance with no published rate after it.",
-    "weekend_rates": true,
-    "seasonal_rates": true,
-    "block_tiers": true,
-    "demand_charge": true,
-    "shared_feed_in_cap": true,
-    "free_cap_rate_unknown": true
-  },
   "leave_out_plan_types": {
-    "about": "Plans of this type (the library's plan_types). A plan is left out if it has any type set to true.",
+    "about": "A plan is left out if any of its types is set to true. Single Rate, Time of Use, Demand and EV Plan are the library's plan types. The rest are what Energy Manager can't hold exactly: Weekend Rates = weekend rates differ from weekdays; Seasonal Rates = rates change with the season; Block Tiers = the price changes after so many kWh a day; Shared Feed-in Cap = one feed-in allowance split over two windows; Free Cap Rate Unknown = a free-window allowance with no published rate after it. Demand covers the demand charge EM doesn't model.",
     "Single Rate": false,
     "Time of Use": false,
-    "Demand": false,
-    "EV Plan": false
+    "Demand": true,
+    "EV Plan": false,
+    "Weekend Rates": true,
+    "Seasonal Rates": true,
+    "Block Tiers": true,
+    "Shared Feed-in Cap": true,
+    "Free Cap Rate Unknown": true
   },
   "leave_out_retailers": {
     "about": "Retailers (the AER's brand name, as in the plan label) whose converted plans are left out, e.g. \"Example Energy\": \"why\".",
@@ -27,7 +23,7 @@
     "list": {}
   },
   "always_include_plan_ids": {
-    "about": "Plans let in by plan ID even when a filter above would leave them out, e.g. a plan whose weekend rates are close enough. \"ABC123456MRE1\": \"why\".",
+    "about": "Plans let in by plan ID even when a switch above would leave them out, e.g. a plan whose weekend rates are close enough. \"ABC123456MRE1\": \"why\".",
     "list": {}
   }
 }
