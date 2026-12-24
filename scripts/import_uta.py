@@ -14,6 +14,8 @@ catalogue; hand-made and submitted plans are left as they are, except as scripts
 - scripts/em_overrides.json: Energy Manager choices from hand-made plans, applied to every converted version.
 - handmade_plans.json "replace": the hand-made plan goes once a converted plan with its retailer, plan, state and
   network is in; "keep": it stays, and the converted plans it lists in "hide" stay out.
+- scripts/catalogue_filters.json: which converted plans this branch leaves out (by limitation, plan type, retailer or
+  plan ID, with plan IDs that are always let in). main-v2 leaves out the plans plan-file v2 can't hold exactly.
 - Converted plans are marked in the index with "source": "uta" and their "plan_id" (Energy Manager ignores extra
   index keys), so the next run knows which entries are its own.
 
@@ -91,9 +93,58 @@ def types_of(raw: dict) -> list[str]:
     return plan_types(raw)
 
 
-def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides):
-    """Converted docs (not ended, not hidden) and counts of what was left out."""
-    docs, left_out, unsupported = [], Counter(), Counter()
+FILTER_SECTIONS = ("leave_out_limitations", "leave_out_plan_types", "leave_out_retailers", "leave_out_plan_ids",
+                   "always_include_plan_ids")
+
+
+def load_filters(path: Path, limitations, plan_types) -> dict:
+    """catalogue_filters.json, checked: every switch is a known limitation or plan type with a true/false value, and
+    the lists map plan IDs or retailers to a reason. A mistake stops the import rather than letting plans in or out
+    by surprise."""
+    f = load(path)
+    problems = []
+    if f.get("format") != "em_catalogue_filters" or f.get("version") != 1:
+        problems.append('format must be "em_catalogue_filters", version 1')
+    for section in FILTER_SECTIONS:
+        if not isinstance(f.get(section), dict):
+            problems.append(f"{section} is missing")
+    for section, allowed in (("leave_out_limitations", limitations), ("leave_out_plan_types", plan_types)):
+        for k, v in (f.get(section) or {}).items():
+            if k == "about":
+                continue
+            if k not in allowed:
+                problems.append(f"{section}: {k!r} isn't one of {', '.join(allowed)}")
+            elif not isinstance(v, bool):
+                problems.append(f"{section}: {k} must be true or false")
+    for section in FILTER_SECTIONS[2:]:
+        lst = (f.get(section) or {}).get("list")
+        if not isinstance(lst, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in lst.items()):
+            problems.append(f'{section}: "list" must map names or plan IDs to a reason')
+    if problems:
+        raise SystemExit(f"{path.name}: " + "; ".join(problems))
+    return f
+
+
+def filtered_out(f: dict, plan_id: str, retailer: str, types: list[str], limits: list[str]) -> str | None:
+    """Why the filters leave the plan out, or None."""
+    if plan_id in f["always_include_plan_ids"]["list"]:
+        return None
+    if plan_id in f["leave_out_plan_ids"]["list"]:
+        return "plan ID"
+    if retailer in f["leave_out_retailers"]["list"]:
+        return "retailer"
+    for lim in limits:
+        if f["leave_out_limitations"].get(lim) is True:
+            return lim.replace("_", " ")
+    for t in types:
+        if f["leave_out_plan_types"].get(t) is True:
+            return f"plan type {t}"
+    return None
+
+
+def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[str], overrides, filters):
+    """Converted docs (not ended, not hidden, not filtered) and counts of what was left out (and filtered)."""
+    docs, left_out, unsupported, filtered = [], Counter(), Counter(), Counter()
     for path in sorted((uta / "plans" / "AU" / "Electricity").glob("*/*/*.json")):
         raw = load(path)
         if raw.get("customer_type") != "residential":
@@ -118,8 +169,12 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
         doc["_excluded"] = excluded_postcodes(raw)
         doc["_types"] = types_of(raw)
         doc["_limits"] = conv.limitations(raw, issues)
+        why = filtered_out(filters, plan_id_of(doc), doc["provider"], doc["_types"], doc["_limits"])
+        if why:
+            filtered[why] += 1
+            continue
         docs.append(doc)
-    return docs, left_out, unsupported
+    return docs, left_out, unsupported, filtered
 
 
 def main() -> int:
@@ -134,6 +189,8 @@ def main() -> int:
     ap.add_argument("--report", help="write a Markdown report (for the pull request)")
     ap.add_argument("--write-on-error", action="store_true",
                     help="write the result even if its checks fail (still exits 1): for a review branch, never main-v2")
+    ap.add_argument("--filters", default=str(HERE / "catalogue_filters.json"),
+                    help="which converted plans to leave out (default scripts/catalogue_filters.json)")
     ap.add_argument("--allow-drop", action="store_true",
                     help="write even if UTA gives far fewer plans than the catalogue holds (see MAX_DROP)")
     a = ap.parse_args()
@@ -152,12 +209,14 @@ def main() -> int:
     overrides = load(HERE / "em_overrides.json")["overrides"]
     handmade = load(HERE / "handmade_plans.json")
     hidden = {pid for k in handmade["keep"].values() for pid in k.get("hide", [])}
+    rules = load(HERE / "catalogue_rules.json")
+    filters = load_filters(Path(a.filters), rules["limitations"]["values"], rules["plan_types"]["values"])
 
     index = load(tariffs / "index.json")
     own = [e for e in index["plans"] if e.get("source") in OWN]
     others = [e for e in index["plans"] if e.get("source") not in OWN]
 
-    docs, left_out, unsupported = convert_all(uta, a.month, conv, brands, today, hidden, overrides)
+    docs, left_out, unsupported, filtered = convert_all(uta, a.month, conv, brands, today, hidden, overrides, filters)
     converted_keys = {key(d["provider"], base_plan(d), d["state"], d["dnsp"]) for d in docs}
 
     kept, replaced = [], []
@@ -193,7 +252,8 @@ def main() -> int:
     old_files = {e["file"] for e in own}
     # A sudden drop means something upstream changed (UTA's folders moved once, which made every plan vanish),
     # not that most plans ended: refuse rather than empty the catalogue.
-    if own and len(new_entries) < len(own) * (1 - MAX_DROP) and not a.allow_drop:
+    # Plans the filters leave out count as present here: switching a filter on is a choice, not a sudden drop.
+    if own and len(new_entries) + sum(filtered.values()) < len(own) * (1 - MAX_DROP) and not a.allow_drop:
         print(f"UTA gave {len(new_entries)} plans; the catalogue has {len(own)} from UTA. Over {MAX_DROP:.0%} fewer, "
               "so nothing was written: check the UTA checkout (or pass --allow-drop).")
         return 1
@@ -232,6 +292,7 @@ def main() -> int:
         f"## {conv.SOURCE['name']} → Energy Manager catalogue",
         "",
         f"- **{len(new_index['plans'])}** plans in the catalogue: {len(new_entries)} from UTA, {len(kept)} hand-made",
+        f"- Left out by `catalogue_filters.json`: **{sum(filtered.values())}**",
         f"- From UTA: **{len(added)}** added, **{len(changed)}** updated, **{len(removed)}** removed",
         f"- Hand-made plans replaced by their UTA version: **{len(replaced)}**",
         "- Postcode table: " + ("not in the library checkout, left as it was" if postcodes is None else
@@ -241,6 +302,8 @@ def main() -> int:
         "",
         "### Plans per network", "", "| State | Network | Plans |", "|---|---|---|",
         *[f"| {s} | {n} | {c} |" for (s, n), c in sorted(per_network.items())],
+        "", "### Left out by catalogue_filters.json", "",
+        *([f"- {why}: {c}" for why, c in filtered.most_common()] or ["- none"]),
         "", "### Left out", "",
         *[f"- {why}: {c}" for why, c in left_out.most_common()],
         *[f"- unsupported, {why}: {c}" for why, c in unsupported.most_common()],

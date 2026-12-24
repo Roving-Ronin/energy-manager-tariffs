@@ -1,0 +1,71 @@
+"""catalogue_filters.json: which converted plans the import leaves out, and the checks on the file itself."""
+import json
+
+import pytest
+from conftest import REPO, read, write
+
+from import_uta import filtered_out, load_filters
+
+RULES = json.loads((REPO / "scripts" / "catalogue_rules.json").read_text(encoding="utf-8"))
+LIMITS = RULES["limitations"]["values"]
+TYPES = RULES["plan_types"]["values"]
+
+
+def load(path):
+    return load_filters(path, LIMITS, TYPES)
+
+
+def test_real_file_loads():
+    load(REPO / "scripts" / "catalogue_filters.json")
+
+
+@pytest.fixture
+def filters(tmp_path):
+    path = tmp_path / "catalogue_filters.json"
+    write(path, read(REPO / "scripts" / "catalogue_filters.json"))
+    return path
+
+
+@pytest.mark.parametrize("change, expect", [
+    (lambda d: d.update(version=2), "version 1"),
+    (lambda d: d.pop("leave_out_plan_types"), "leave_out_plan_types is missing"),
+    (lambda d: d["leave_out_limitations"].update(weekend_rate=True), "isn't one of"),
+    (lambda d: d["leave_out_limitations"].update(weekend_rates="yes"), "true or false"),
+    (lambda d: d["leave_out_plan_types"].update({"Controlled Load": True}), "isn't one of"),
+    (lambda d: d["leave_out_plan_ids"].update(list=["ABC1"]), "reason"),
+])
+def test_mistakes_stop_the_import(filters, change, expect):
+    doc = read(filters)
+    change(doc)
+    write(filters, doc)
+    with pytest.raises(SystemExit, match=expect):
+        load(filters)
+
+
+def test_what_is_left_out(filters):
+    doc = read(filters)
+    doc["leave_out_limitations"]["block_tiers"] = False
+    doc["leave_out_plan_types"]["EV Plan"] = True
+    doc["leave_out_retailers"]["list"] = {"Example Energy": "test"}
+    doc["leave_out_plan_ids"]["list"] = {"OUT1": "test"}
+    doc["always_include_plan_ids"]["list"] = {"IN1": "test"}
+    write(filters, doc)
+    f = load(filters)
+    plain = ("P1", "AGL", ["Time of Use"], [])
+    assert filtered_out(f, *plain) is None
+    assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["weekend_rates"]) == "weekend rates"
+    assert filtered_out(f, "P1", "AGL", ["Time of Use"], ["block_tiers"]) is None  # switched off above
+    assert filtered_out(f, "P1", "AGL", ["Time of Use", "EV Plan"], []) == "plan type EV Plan"
+    assert filtered_out(f, "P1", "Example Energy", ["Single Rate"], []) == "retailer"
+    assert filtered_out(f, "OUT1", "AGL", ["Single Rate"], []) == "plan ID"
+    assert filtered_out(f, "IN1", "AGL", ["Time of Use"], ["weekend_rates", "demand_charge"]) is None
+
+
+def test_catalogue_matches_the_filters():
+    """No converted plan in tariffs/ carries a limitation or type the committed filters leave out."""
+    f = load(REPO / "scripts" / "catalogue_filters.json")
+    index = read(REPO / "tariffs" / "index.json")
+    for e in index["plans"]:
+        if e.get("source") == "uta":
+            why = filtered_out(f, e["plan_id"], e["provider"], e.get("plan_types", []), e.get("limitations", []))
+            assert why is None, f"{e['file']} should have been left out ({why})"

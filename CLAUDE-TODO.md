@@ -3,6 +3,10 @@
 Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
 
 ## Status
+- 2026-12-24: upstream PR #26 (from `main-v2-automated`) updated: merged upstream's `main-v2` (OVO Free 4 ×2 with a
+  24 kWh allowance, kept hand-made; his `other_free_excess_tariff` is 0, so energy past the 24 kWh is priced free:
+  ask whether he means the plan's normal rate there); `catalogue_filters.json` leaves out the 943 plans with a limitation; the import
+  goes through the `import/uta` PR (branch protection). Catalogue **1,628** (1,617 converted, 11 hand-made).
 - 2026-12-04: prototype `uta_to_em.py` runs over the whole library. Residential plans without a controlled load:
   **1,586** (2,889 controlled-load plans skipped). Faithful **673**, converted with a real loss **760**, unsupported
   **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; CovaU Solar Max (Essential) matches
@@ -93,7 +97,7 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 ## Planned
 
 ### v3: rates by weekday and month (branch `main-v3`)
-Upstream is adding a `main-v3` branch for plan-file v3 (Justin, 2026-12-24). The fork's v3 work goes on a branch
+Upstream has a `main-v3` branch for plan-file v3 (created 2026-12-24). The fork's v3 work goes on a branch
 made from upstream's `main-v3` once it exists, as `main-v2` was. `main-v2` (v2, EM 2.2) keeps running unchanged
 until EM moves over. Proposal sent to the EM developer: `EM-day-and-season-periods-proposal.md` (2026-12-24).
 - **Format (developer to agree):**
@@ -131,6 +135,8 @@ until EM moves over. Proposal sent to the EM developer: `EM-day-and-season-perio
 - **Workflows:** `import-uta.yaml`, `pages.yaml`, `check-plans.yaml` and the submission form gain `main-v3`
   without breaking `main-v2`. One import that writes both catalogues, or one run per branch: decide when the
   format is agreed.
+- **Filters:** `main-v3`'s copy of `scripts/catalogue_filters.json` sets `weekend_rates` and `seasonal_rates` to
+  false (they're what v3 holds), and the others as v3 allows; `main-v2` keeps them all true.
 - **Later:** shared allowances (`allowance_group`, proposal §3.4) and public holidays (§3.5).
 - **Developer's note to check:** `excessTariff: -1` shows in em_plan for non-tiered export periods; make sure
   it can't be read as a real −$1/kWh (proposal §4.5).

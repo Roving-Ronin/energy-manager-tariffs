@@ -64,7 +64,7 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
 
 Note, follow the format of existing plan details if you are unsure what to add.
 
-Optional: `"limitations": ["weekend_rates", "demand_charge"]` lists what Energy Manager can't hold exactly in the plan (`weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`, `free_cap_rate_unknown`). Leave it out when there's nothing.
+Optional: `"limitations": ["weekend_rates", "demand_charge"]` lists what Energy Manager can't hold exactly in the plan (`weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`, `free_cap_rate_unknown`). Leave it out when there's nothing. On `main-v2` the weekly import leaves out converted plans with any limitation (`scripts/catalogue_filters.json`); hand-made plans are never filtered.
 
 Optional: `"excluded_postcodes": ["2580", "2581"]` lists postcodes on the plan's network where it isn't sold (sorted, 4-digit strings). Leave it out when the plan is sold across the whole network. Energy Manager hides the plan when its postcode setting (`input_text.postcode`) is one of them.
 

@@ -1,0 +1,33 @@
+{
+  "format": "em_catalogue_filters",
+  "version": 1,
+  "about": "Which converted plans the weekly import (import_uta.py) leaves out of this branch's catalogue. Set a value to true to leave those plans out, false to let them in; the next import applies it. Hand-made and submitted plans are never filtered. Each branch has its own copy: main-v2 leaves out what plan-file v2 can't hold exactly, and main-v3 will let those plans in once v3 can hold them.",
+  "leave_out_limitations": {
+    "about": "Plans whose index entry would carry this limitation (uta_to_em.LIMITATIONS): weekend_rates = weekend rates differ from weekdays; seasonal_rates = rates change with the season; block_tiers = the price changes after so many kWh a day; demand_charge = a demand charge EM doesn't model; shared_feed_in_cap = one feed-in allowance split over two windows; free_cap_rate_unknown = a free-window allowance with no published rate after it.",
+    "weekend_rates": true,
+    "seasonal_rates": true,
+    "block_tiers": true,
+    "demand_charge": true,
+    "shared_feed_in_cap": true,
+    "free_cap_rate_unknown": true
+  },
+  "leave_out_plan_types": {
+    "about": "Plans of this type (the library's plan_types). A plan is left out if it has any type set to true.",
+    "Single Rate": false,
+    "Time of Use": false,
+    "Demand": false,
+    "EV Plan": false
+  },
+  "leave_out_retailers": {
+    "about": "Retailers (the AER's brand name, as in the plan label) whose converted plans are left out, e.g. \"Example Energy\": \"why\".",
+    "list": {}
+  },
+  "leave_out_plan_ids": {
+    "about": "Single plans left out by plan ID, e.g. \"ABC123456MRE1\": \"why\".",
+    "list": {}
+  },
+  "always_include_plan_ids": {
+    "about": "Plans let in by plan ID even when a filter above would leave them out, e.g. a plan whose weekend rates are close enough. \"ABC123456MRE1\": \"why\".",
+    "list": {}
+  }
+}
