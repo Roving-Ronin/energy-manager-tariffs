@@ -1,7 +1,7 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-24T01:41:52Z",
+  "updated_at": "2026-12-24T01:53:42Z",
   "plans": [
     {
       "label": "1st Energy - Home Choice (LCL1116710MRE4) - ACT - Evoenergy - 2026-10-01",
@@ -20577,24 +20577,34 @@
       ]
     },
     {
+      "label": "OVO Energy - The Free 4 Plan (OVO704460MRE26) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4Plan-OVO704460MRE26-QLD-Energex-20261001.json",
       "provider": "OVO Energy",
-      "plan": "The Free 4 Plan (Single Rate)",
+      "plan": "The Free 4 Plan (OVO704460MRE26)",
       "state": "QLD",
       "dnsp": "Energex",
       "effective_from": "2026-10-01",
       "source_checked": "2026-12-02",
-      "label": "OVO Energy - The Free 4 Plan (Single Rate) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json"
+      "source": "uta",
+      "plan_id": "OVO704460MRE26",
+      "plan_types": [
+        "Time of Use"
+      ]
     },
     {
+      "label": "OVO Energy - The Free 4 Plan (OVO704467MRE26) - QLD - Energex - 2026-10-01",
+      "file": "QLD/OVOEnergy-TheFree4Plan-OVO704467MRE26-QLD-Energex-20261001.json",
       "provider": "OVO Energy",
-      "plan": "The Free 4 Plan (TOU)",
+      "plan": "The Free 4 Plan (OVO704467MRE26)",
       "state": "QLD",
       "dnsp": "Energex",
       "effective_from": "2026-10-01",
       "source_checked": "2026-12-02",
-      "label": "OVO Energy - The Free 4 Plan (TOU) - QLD - Energex - 2026-10-01",
-      "file": "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json"
+      "source": "uta",
+      "plan_id": "OVO704467MRE26",
+      "plan_types": [
+        "Time of Use"
+      ]
     },
     {
       "label": "OVO Energy - The One Plan (OVO704504MRE25) - QLD - Energex - 2026-10-01",

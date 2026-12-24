@@ -106,7 +106,7 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
    It also gets `plan_types`, the library engine's `plan_types()` of the UTA plan (Single Rate or Time of Use,
    Demand, EV Plan; title case since engine 0.6.0), for the browser's Plan Type filter (`import_uta.types_of`).
    Then `catalogue_filters.json` decides whether the plan goes in at all (`import_uta.filtered_out`): on `main-v2`
-   every plan with a limitation is left out (943 on 2026-12-24, leaving 1,617 converted plans), to come back in v3.
+   every plan with a limitation is left out (943 on 2026-12-24, leaving 1,619 converted plans), to come back in v3.
    Plans left out by the filters don't count towards the 20% drop guard, so switching a filter on isn't refused.
 6. Write `postcodes.json` (`uta_to_em.em_postcodes` of UTA's `plans/AU/postcodes.json`) when its data changes; the
    workflow sends it with the plans.
@@ -340,7 +340,7 @@ asking Justin.
 | 2026-12-23 | Justin | **Plan types from the library** (`plan_types` in index entries, UTA's own function), for converted plans only; hand-made plans get none. | Hand-made plans are one-offs; the catalogue is meant to come from UTA, so types match UTA's browser. |
 | 2026-12-23 | Justin | **`excluded_postcodes` in index entries**, once the EM developer said he'd add a postcode input. | EM hides plans not sold at the user's postcode; the browser uses the same lists. |
 | 2026-12-24 | Justin | **`main-v2` leaves out every plan with a limitation** (weekend rates 366, block tiers 256, seasonal 216, demand 105: 943), via `scripts/catalogue_filters.json`, so EM 2.2 users only see plans it holds exactly; they come back on `main-v3` once v3 holds days and months. Replaces "flagged but kept" (2026-12-23) on `main-v2`. | The EM developer listed the 943 as a concern on upstream PR #26. One file of switches lets him or Justin let a kind back in without code. |
-| 2026-12-24 | EM developer, Justin | **OVO The Free 4 Plan ×2 (Energex) stay hand-made**, with his 24 kWh daily free allowance (upstream PR #25), and UTA's versions are hidden. Replaces their replacement on 2026-12-23. | He restored the allowance on purpose; Energy Made Easy doesn't list it. |
+| 2026-12-24 | EM developer, Justin | **OVO The Free 4 Plan ×2 (Energex): UTA's versions replace the hand-made ones, with his 24 kWh fair-use limit from `em_overrides.json`** (`other_free_import_limit` on, `other_free_kwh` 24, `other_free_excess_tariff` 0). Identical to his files in all 97 settings. | The limit is fair use, not billing: energy past 24 kWh is still free, but going over often can trigger a review, so EM stops force-importing there. Energy Made Easy doesn't list it, so it lives in the overrides. |
 | 2026-12-23 | Justin | **The postcode table is copied into this repo** (`postcodes.json`) by the weekly import. | So the browser, and Energy Manager if it wants postcodes, read them from this repo, not from UTA. |
 
 ## Catalogue checks

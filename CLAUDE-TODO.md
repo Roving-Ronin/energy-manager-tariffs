@@ -3,10 +3,10 @@
 Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
 
 ## Status
-- 2026-12-24: upstream PR #26 (from `main-v2-automated`) updated: merged upstream's `main-v2` (OVO Free 4 ×2 with a
-  24 kWh allowance, kept hand-made; his `other_free_excess_tariff` is 0, so energy past the 24 kWh is priced free:
-  ask whether he means the plan's normal rate there); `catalogue_filters.json` leaves out the 943 plans with a limitation; the import
-  goes through the `import/uta` PR (branch protection). Catalogue **1,628** (1,617 converted, 11 hand-made).
+- 2026-12-24: upstream PR #26 (from `main-v2-automated`) updated: merged upstream's `main-v2` (OVO Free 4 ×2: UTA's versions
+  with his 24 kWh fair-use limit and excess 0 from `em_overrides.json`, identical to his files; the excess 0 is
+  right: the limit is fair use, not billing); `catalogue_filters.json` leaves out the 943 plans with a limitation; the import
+  goes through the `import/uta` PR (branch protection). Catalogue **1,628** (1,619 converted, 9 hand-made).
 - 2026-12-04: prototype `uta_to_em.py` runs over the whole library. Residential plans without a controlled load:
   **1,586** (2,889 controlled-load plans skipped). Faithful **673**, converted with a real loss **760**, unsupported
   **153**. All 1,433 converted files pass EM's 24-hour check; labels unique; CovaU Solar Max (Essential) matches

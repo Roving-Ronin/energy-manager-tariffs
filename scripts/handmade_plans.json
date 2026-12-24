@@ -95,6 +95,16 @@
       "retailer": "Powershop",
       "plan": "Solar Sharer",
       "why": "Same settings as UTA's PSH1221627MRE1."
+    },
+    "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The Free 4 Plan",
+      "why": "UTA's OVO704460MRE26 has the same rates; the 24 kWh fair-use limit (free after it too) comes from em_overrides.json, as the EM developer set it in upstream PR #25 (2026-12-24)."
+    },
+    "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json": {
+      "retailer": "OVO Energy",
+      "plan": "The Free 4 Plan",
+      "why": "UTA's OVO704467MRE26 has the same rates; the 24 kWh fair-use limit (free after it too) comes from em_overrides.json, as the EM developer set it in upstream PR #25 (2026-12-24)."
     }
   },
   "keep": {
@@ -131,18 +141,6 @@
     },
     "QLD/DiamondEnergy-DiamondEverydaySingleRate-QLD-Energex-20260807.json": {
       "why": "Not in UTA (EM developer's Energex plan, 2026-12-23)."
-    },
-    "QLD/OVOEnergy-TheFree4PlanSingleRate-QLD-Energex-20261001.json": {
-      "why": "The EM developer keeps the 24 kWh daily free allowance here (fair use; upstream PR #25, 2026-12-24); UTA's OVO704460MRE26 has the same rates but Energy Made Easy lists no allowance. Kept, and UTA's version hidden, until the allowance is published.",
-      "hide": [
-        "OVO704460MRE26"
-      ]
-    },
-    "QLD/OVOEnergy-TheFree4PlanTOU-QLD-Energex-20261001.json": {
-      "why": "The EM developer keeps the 24 kWh daily free allowance here (fair use; upstream PR #25, 2026-12-24); UTA's OVO704467MRE26 has the same rates but Energy Made Easy lists no allowance. Kept, and UTA's version hidden, until the allowance is published.",
-      "hide": [
-        "OVO704467MRE26"
-      ]
     }
   }
 }
