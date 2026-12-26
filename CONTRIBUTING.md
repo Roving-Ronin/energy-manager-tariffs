@@ -1,4 +1,4 @@
-# Contribution guidelines — tariff format v2
+# Contribution guidelines — tariff formats v2 and v3
 This repository is strictly used to populate Energy Manager with a list of easily imported Electricity Plans from the Australian market.  It is important that the correct format is followed if you wish to contribute.
 
 Most plans in this catalogue are converted each week from the Utility Tariff Assistant library (Energy Made Easy
@@ -19,7 +19,7 @@ open the pull request.
 ## What every plan is checked for
 Every pull request and push that touches `tariffs/` runs `scripts/check_catalogue.py`:
 
-- The file is Energy Manager's format (`energy_manager_custom_tariff`, version 2) with exactly its 96 settings, each
+- A version 2 file is Energy Manager's format (`energy_manager_custom_tariff`, version 2) with exactly its 97 settings, each
   the right type and within Energy Manager's ranges (rates $0 to $1 per kWh including GST, kWh 0 to 100, battery
   0 to 100 %, supply $0 to $10 a day), times as `HH:MM:SS`.
 - Feed-in limits follow the v2 rules below: `fixed` has the limit switch on and a cap, `tiered` has it off with an
@@ -43,7 +43,9 @@ Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pul
 
 ## Requirements
 
-Use Energy Manager 2.2 or later and submit contributions to `main-v2`. `main-v3` holds plan file v3 (import and export periods with `days` and `months`, for weekday/weekend and seasonal rates); the weekly import fills it from the Utility Tariff Assistant library, and its hand-made plans stay version 2, which v3 still reads. Its index is version 3 and every entry carries its file's `"version"`. Both `tariffs/index.json` and individual tariff files must have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
+Use Energy Manager 2.2 or later and submit contributions to `main-v2`, where `tariffs/index.json` and every tariff file have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
+
+`main-v3` holds plan file version 3 (see [Plan file v3](#plan-file-v3)). The weekly import fills it from the Utility Tariff Assistant library; its hand-made plans stay version 2, which version 3 still reads. There, `tariffs/index.json` has `"version": 3` and every entry carries its file's version: `"version": 2` for a hand-made plan, `"version": 3` for a converted one.
 ### Step 1: Export your plan
 1) Create your plan in Energy Manager and then select **Export**.
 2) Copy the contents of the exported JSON file in `/config/www/energy-manager/tariffs/export/`.
@@ -63,11 +65,13 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. `main-v3`
     }
 ```
 
+On `main-v3`, add `"version": 2` (the export's version) to the entry.
+
 `max_export_rate` is the best feed-in rate the plan pays, in $/kWh: the highest rate of an enabled export slot (or the rate after a tiered allowance, if that's higher), 0 when none pays. The checks compare it with the plan file.
 
 Note, follow the format of existing plan details if you are unsure what to add.
 
-Optional: `"limitations": ["weekend_rates", "demand_charge"]` lists what Energy Manager can't hold exactly in the plan (`weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`, `free_cap_rate_unknown`). Leave it out when there's nothing. On `main-v2` the weekly import leaves out converted plans with any limitation (`scripts/catalogue_filters.json`); hand-made plans are never filtered.
+Optional: `"limitations": ["weekend_rates", "demand_charge"]` lists what Energy Manager can't hold exactly in the plan (`weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`, `free_cap_rate_unknown`). Leave it out when there's nothing. On `main-v2` the weekly import leaves out converted plans with any limitation; on `main-v3`, which holds weekend and seasonal rates, only plans with block rates, demand charges or an unknown rate after a free allowance (`scripts/catalogue_filters.json`). Hand-made plans are never filtered.
 
 Optional: `"excluded_postcodes": ["2580", "2581"]` lists postcodes on the plan's network where it isn't sold (sorted, 4-digit strings). Leave it out when the plan is sold across the whole network. Energy Manager hides the plan when its postcode setting (`input_text.postcode`) is one of them.
 
@@ -226,6 +230,34 @@ This is an excerpt of the required `entities` object, not a complete tariff file
 
 Daily allowances reset at local midnight. For the monthly-average method, the configured kWh value is a daily average: the billing-cycle allowance is that value multiplied by the actual number of days in the billing cycle, not a hard daily cap.  Use the machine-readable reset identifiers shown above, not the Home Assistant display labels.
 
+### Plan file v3
+
+`main-v3` only. A version 3 file has these top-level keys, and no others: `format` (`energy_manager_custom_tariff`), `version` (3), `name`, `provider`, `plan`, `state`, `dnsp`, `effective_from`, `source_checked` (as version 2), `supply_charge` (AUD a day, 0 to 10), `import_periods`, `export_periods` and `settings` (`{"free_force_import": true}` or `false`).
+
+Every **import period** has:
+
+| Field | Meaning |
+| --- | --- |
+| `id` | Unique in the file, e.g. `peak_1` |
+| `type` | `peak`, `shoulder`, `offpeak`, `additional` or `free` (a label: the tariff is what's priced) |
+| `start`, `end` | `HH:MM:SS`. Equal means all day; an end before the start runs past midnight |
+| `tariff` | AUD/kWh including GST, 0 to 1; 0 for a free period |
+| `allow_battery_charging` | Whether the battery may charge from the grid in this period |
+| `restrict_battery_discharge`, `battery_restrict_under_pct` | Hold the battery back while under this charge (%) |
+| `import_limit_kwh`, `excess_tariff` | Free periods only: the daily allowance (`null` for none, else above 0 to 100) and the rate once it's used (0 to 1) |
+
+Every **feed-in period** has `id`, `start`, `end`, `tariff` (0 to 1), `allow_battery_export`, `battery_limit_pct` (the battery floor for export, %), `limit_type` (`none`, `fixed` or `tiered`), `limit_kwh` (0 to 100; above 0 when tiered), `excess_tariff` (−1 to 1) and `limit_reset` (`local_day` or `billing_period_daily_average`), with the same meanings as version 2's export restrictions above.
+
+Any period may also have:
+
+- `days`: the days it applies, from `mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`, each once. Leave it out for every day; an empty list is an error.
+- `months`: the months it applies, 1 to 12, each once. Leave it out for all year; an empty list is an error.
+- `allowance_group`: a name shared by periods with one daily allowance between them (for example a feed-in window either side of midnight). They must have the same allowance and rate after it.
+
+**The 24-hour rule:** for every day of the week in every month, the import periods that apply must cover all 24 hours once, with no gaps or overlaps, and so must the feed-in periods. A period that runs past midnight belongs to the day it starts on, so its part after midnight counts on the next day. The checks name the day or month that fails, e.g. "no import period on sun at 00:00-07:00".
+
+The [README](README.md#plan-file-v3) has a complete example. Version 3 plans come from the weekly import; plans submitted by hand are version 2 exports.
+
 ### Step 4: Validate and submit
 
 - Check the rates, supply charge, effective date and distributor against the retailer's published plan information. Include a link to the source in the pull request.
@@ -233,6 +265,6 @@ Daily allowances reset at local midnight. For the monthly-average method, the co
 - Retain every required entity key, including disabled periods. Do not add unrecognised entity keys.
 - Ensure enabled import and export periods each cover the full day without overlaps. Run Energy Manager's tariff validator before exporting.
 - Ensure the catalogue entry's filename, label and metadata agree with the plan file. Use unique relative file paths and labels.
-- Validate both files as JSON and submit a pull request targeting `main-v2`.
+- Validate both files as JSON and submit a pull request targeting `main-v2` (`main-v3` takes version 2 plans too, with `"version": 2` in the index entry).
 
 The plan will be reviewed before acceptance.

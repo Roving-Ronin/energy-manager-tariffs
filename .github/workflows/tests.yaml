@@ -2,7 +2,9 @@ name: Tests
 
 # Ruff lints the scripts and tests (settings in ruff.toml); pytest checks that the plan checks and the plan
 # submission script catch what they should (tests/). Neither needs Utility Tariff Assistant: the tests bring a
-# small stand-in for its AER brand list.
+# small stand-in for its AER brand list. The converter job checks out the library and its pricing engine: the v3
+# converter tests (tests/test_convert_v3.py), then every current library plan converted and priced against the
+# engine (scripts/verify_v3.py, every 15 minutes of every weekday x month).
 on:
   push:
     branches: [main-v2, main-v3]
@@ -46,3 +48,44 @@ jobs:
 
       - name: Run tests
         run: python -m pytest -q
+
+  converter:
+    name: Converter (v3) against the library's engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Which plan library (scripts/source_library.json)
+        id: library
+        run: |
+          echo "repository=$(jq -r .repository scripts/source_library.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out the Utility Tariff Assistant library
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ steps.library.outputs.repository }}
+          ref: main  # fixed, not from source_library.json: CodeQL treats a computed ref as untrusted
+          path: uta
+          persist-credentials: false
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements_test.txt
+
+      - name: Install test requirements and UTA's pricing engine  # utility-tariff-engine, pinned by the UTA checkout
+        run: |
+          pip install -r requirements_test.txt
+          if [ -f uta/requirements_engine.txt ]; then pip install -r uta/requirements_engine.txt; fi
+
+      - name: Converter tests
+        env:
+          UTA_REPO: uta
+        run: python -m pytest -q tests/test_convert_v3.py
+
+      - name: Every library plan against the engine
+        run: python scripts/verify_v3.py --uta-repo uta --step 15

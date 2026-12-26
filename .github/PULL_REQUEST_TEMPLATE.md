@@ -8,6 +8,7 @@ from an Energy Manager export, checks them and opens the pull request. See CONTR
 ## Plans added or updated
 
 - [ ] Exported from Energy Manager 2.2 or later (its Export button, `"version": 2`), not typed by hand, and targets `main-v2`
+      (on `main-v3`, the index entry also has `"version": 2`)
 - [ ] Feed-in limits follow the v2 rules: `fixed` (limit switch on, cap in kWh), `tiered` (switch off, allowance and excess rate) or `none`
 - [ ] A capped free import window has its daily allowance and `input_number.other_free_excess_tariff` (the rate after it); 0 when there's no allowance
 - [ ] Rates are in dollars per kWh including GST (e.g. 0.3245, not 32.45), supply in dollars a day

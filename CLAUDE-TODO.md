@@ -7,7 +7,9 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
   checks, import, browser and workflows. `main-v3` catalogue **2,244** (2,235 converted v3, 9 hand-made v2; 556 more
   than `main-v2`: the weekend and seasonal plans); left out by the filters: Demand 305, Block Tiers 253. Whole library:
   2,796 convert (77 WA don't), every one prices the same as the engine every 5 minutes of every weekday × month.
-  Upstream's validator rejects the v3 index until the developer gives it v3 rules.
+  Upstream's validator rejects the v3 index until the developer gives it v3 rules (proposed: `main-v3-validator`).
+  Docs (README, CONTRIBUTING, PR template), `scripts/verify_v3.py`, `tests/test_convert_v3.py` and the Tests
+  workflow's converter job added 2026-12-26.
 - 2026-12-24: `max_export_rate` in every index entry (EM developer's request); optional GitHub App token for the
   import (no held PR workflows). Catalogue **1,688** (1,679 converted, 9 hand-made; 983 left out by the filters) with
   the library as of 16afb706.
