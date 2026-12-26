@@ -113,8 +113,8 @@ filters (`plan_file_version` 3; weekend, seasonal and shared-cap plans let in), 
 and season, Days column), workflows (`IMPORT_BRANCHES` matrix; checks and Pages build on `main-v3`). Still to do:
 - **Upstream PR order:** first the baseline (`main-v3` → b37e9ca, Justin opens it); once merged, merge
   `main-v3-period-arrays` into the fork's `main-v3` and open the v3 PR.
-- **EM developer:** v3 rules in his `validate_tariffs.py` (it rejects the v3 index now, so Validate tariff catalogue
-  fails on `main-v3`); em_plan's period lookup by weekday and month, the daily allowance reset in the projection, v3
+- **EM developer:** v3 rules in his `validate_tariffs.py`: proposed on branch `main-v3-validator` (2026-12-26), as a
+  separate PR after the v3 one; em_plan's period lookup by weekday and month, the daily allowance reset in the projection, v3
   import, `allowance_group`; check `excessTariff: -1` for non-tiered exports (proposal §4.5).
 - **`IMPORT_BRANCHES`** = `["main-v2", "main-v3"]` once `main-v3` is live, and the default branch's
   `import-uta.yaml` needs the matrix (send it to `main-v2` too).

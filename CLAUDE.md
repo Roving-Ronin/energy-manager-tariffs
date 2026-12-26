@@ -428,8 +428,11 @@ asking Justin.
 - **Several plan-file versions** (`main-v3`): the index is `catalogue_rules.json` `version` (3) and every entry has
   `"version"`, its file's. `max_export_rate` of a v3 file is the best export tariff or tiered excess
   (`plan_max_export_rate`). Submissions (`submit_plan.py`) are EM exports, so v2 (`ENTITIES_VERSION`).
-- **Upstream's validator** (`validate_tariffs.py`) knows v2 only and rejects a v3 index; v3 rules in it are the EM
-  developer's to add. Until then **Validate tariff catalogue** fails on `main-v3`.
+- **Upstream's validator** (`validate_tariffs.py`) knows v2 only on `main-v3-period-arrays` and rejects a v3 index.
+  A proposed patch to his files is on its own branch, `main-v3-validator` (Justin, 2026-12-26): index v2 or v3,
+  per-entry `version`, `validate_periods` and `v3_timeline` (every weekday × month, messages naming the days), his v2
+  messages unchanged, 10 v3 tests in his `test_validate_tariffs.py`, `main-v3` in `validate-tariffs.yml`, a v3
+  paragraph in `VALIDATION.md`. Standard library only, no import of our scripts. His to accept or rewrite.
 - **EM's own rules:** format `energy_manager_custom_tariff` v2; exactly the 97 settings (`catalogue_rules.json`);
   booleans true/false; numbers finite and in EM's ranges (`em_helpers.yaml`: tariffs 0–1, feed-in excess −1–1, kWh
   0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each
