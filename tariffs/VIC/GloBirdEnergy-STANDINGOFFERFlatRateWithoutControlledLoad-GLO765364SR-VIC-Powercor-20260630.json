@@ -1,0 +1,41 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "GloBird Energy - STANDING OFFER (Flat Rate Without Controlled Load) (GLO765364SR) - VIC - Powercor - 2026-06-30",
+  "provider": "GloBird Energy",
+  "plan": "STANDING OFFER (Flat Rate Without Controlled Load) (GLO765364SR)",
+  "state": "VIC",
+  "dnsp": "Powercor",
+  "effective_from": "2026-06-30",
+  "source_checked": "2026-12-04",
+  "supply_charge": 1.3805,
+  "import_periods": [
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.2822,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

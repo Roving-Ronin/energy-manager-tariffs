@@ -1,0 +1,149 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "GloBird Energy - Resi Standing Offer (Flexible Rate) (GLO1136647SRE2) - NSW - Endeavour - 2026-07-03",
+  "provider": "GloBird Energy",
+  "plan": "Resi Standing Offer (Flexible Rate) (GLO1136647SRE2)",
+  "state": "NSW",
+  "dnsp": "Endeavour",
+  "effective_from": "2026-07-03",
+  "source_checked": "2026-12-02",
+  "supply_charge": 1.85135,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "16:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tariff": 0.47138,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "16:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "months": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "tariff": 0.46572,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_1",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "10:00:00",
+      "tariff": 0.35691,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_2",
+      "type": "offpeak",
+      "start": "14:00:00",
+      "end": "16:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.35691,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_3",
+      "type": "offpeak",
+      "start": "14:00:00",
+      "end": "00:00:00",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "tariff": 0.35691,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_4",
+      "type": "offpeak",
+      "start": "20:00:00",
+      "end": "00:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.35691,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "additional_1",
+      "type": "additional",
+      "start": "10:00:00",
+      "end": "14:00:00",
+      "tariff": 0.12348,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

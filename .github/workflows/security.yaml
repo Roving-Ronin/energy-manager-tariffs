@@ -5,7 +5,7 @@ name: Security
 # and reports in the Security tab. Weekly as well, so new CodeQL queries reach unchanged code.
 on:
   push:
-    branches: [main-v2]
+    branches: [main-v2, main-v3]
   pull_request:
   schedule:
     - cron: "23 17 * * 1"  # Mondays 17:23 UTC (early Tuesday in Sydney)

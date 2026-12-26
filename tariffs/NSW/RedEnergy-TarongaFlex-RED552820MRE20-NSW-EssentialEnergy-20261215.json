@@ -1,0 +1,147 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "Red Energy - Taronga Flex (RED552820MRE20) - NSW - Essential Energy - 2026-12-15",
+  "provider": "Red Energy",
+  "plan": "Taronga Flex (RED552820MRE20)",
+  "state": "NSW",
+  "dnsp": "Essential Energy",
+  "effective_from": "2026-12-15",
+  "source_checked": "2026-12-23",
+  "supply_charge": 2.145,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "07:00:00",
+      "end": "09:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.43714,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "peak_2",
+      "type": "peak",
+      "start": "17:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.43714,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "09:00:00",
+      "end": "17:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.26477,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_2",
+      "type": "shoulder",
+      "start": "20:00:00",
+      "end": "22:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.26477,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_1",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "07:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.22506,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_2",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "tariff": 0.22506,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_3",
+      "type": "offpeak",
+      "start": "22:00:00",
+      "end": "00:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.22506,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.025,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

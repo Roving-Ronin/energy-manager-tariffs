@@ -1,0 +1,41 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "ENGIE - Home Business- GreenPower Elec (ENG1208793MRE3) - NSW - Ausgrid - 2026-10-27",
+  "provider": "ENGIE",
+  "plan": "Home Business- GreenPower Elec (ENG1208793MRE3)",
+  "state": "NSW",
+  "dnsp": "Ausgrid",
+  "effective_from": "2026-10-27",
+  "source_checked": "2026-12-02",
+  "supply_charge": 1.66221,
+  "import_periods": [
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.32967,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.03,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

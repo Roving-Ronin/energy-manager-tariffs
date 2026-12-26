@@ -107,6 +107,9 @@ if CHARGE_COST_FROM not in ("grid", "solar", "solar_when_no_grid_charging"):
 BATTERY_EXPORT_SOC_LIMIT = _RULES["battery_export"]["floor_when_on"]
 NO_BATTERY_EXPORT_SOC_LIMIT = _RULES["battery_export"]["floor_when_off"]
 FREE_RESTRICT_UNDER = _RULES["free_window"]["battery_restrict_under"]
+# The plan-file version this branch writes (catalogue_filters.json: main-v2 writes 2, main-v3 writes 3)
+PLAN_FILE_VERSION = json.loads((Path(__file__).resolve().parent / "catalogue_filters.json")
+                               .read_text(encoding="utf-8")).get("plan_file_version", 2)
 
 
 @dataclass
@@ -409,6 +412,285 @@ def convert(raw, month, brands=None):
         "entities": em_entities(plan, imp, exp),
     }
     return doc, issues
+
+
+# ---- plan file v3: periods with days and months ---------------------------------------------------------------
+# The format agreed with the EM developer (proposal "weekday/weekend and seasonal rates", 2026-12-24): the file
+# carries import_periods and export_periods, each with an optional `days` (mon..sun) and `months` (1-12); a missing
+# list means every day / every month. Every window here stays within one calendar day (split at midnight), so it
+# means the same whichever day a wrapping window is taken to belong to.
+
+DAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+TYPE_ORDER = ["peak", "shoulder", "offpeak", "additional", "free"]
+
+
+def day_runs(mask):
+    """Contiguous True runs as [start, end) within one day, end in 1..DAY; never wrapped across midnight."""
+    res, start = [], None
+    for i, v in enumerate([*mask, False]):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            res.append((start, i))
+            start = None
+    return res
+
+
+def window_v3(start: int, end: int) -> dict:
+    """{start, end} as HH:MM:SS. A whole day is 00:00:00-00:00:00; a run to midnight ends 00:00:00 (end before start
+    wraps, with nothing past midnight)."""
+    return {"start": hhmmss(start), "end": hhmmss(end)}
+
+
+def schedules(plan):
+    """[(weekdays, season, months)]: the day types and season groups whose times can differ. Weekdays group by
+    which windows list them (usually Monday-Friday and Saturday-Sunday); months by the season they fall in, and
+    all twelve together when no window is seasonal."""
+    wins = [w for st in (plan.import_, plan.export) for p in st.periods for w in p.windows]
+    days: dict = {}
+    for d in range(7):
+        days.setdefault(tuple(d in w.days for w in wins), []).append(d)
+    seasonal = bool(plan.seasons) and any(w.seasons for w in wins)
+    months: dict = {}
+    for m in range(1, 13):
+        months.setdefault(plan.season_for_month(m) if seasonal else None, []).append(m)
+    return [(ds, season, ms) for ds in days.values() for season, ms in months.items()]
+
+
+def type_names(rates: list[float], free: bool) -> dict:
+    """Priced rates (any order) -> period type, highest first, as v2 names them; with 5 or more rates the
+    middle ones are all shoulder. The type is a label: the rate is what's priced."""
+    rates = sorted(set(rates), reverse=True)
+    n = len(rates)
+    if not n:  # every import period is free
+        return {}
+    names = {1: ["shoulder"], 2: ["peak", "shoulder" if free else "offpeak"], 3: ["peak", "shoulder", "offpeak"],
+             4: ["peak", "shoulder", "offpeak", "additional"]}.get(n) or ["peak", *["shoulder"] * (n - 2), "offpeak"]
+    return dict(zip(rates, names, strict=True))
+
+
+def merge_periods(found: dict, day_classes: list, month_groups: list) -> list[dict]:
+    """found: period JSON -> {(day class, month group)}. Each set becomes as few days x months periods as hold it
+    exactly: month groups with the same day classes go in one period."""
+    out = []
+    for key, combos in found.items():
+        body = json.loads(key)
+        by_month: dict = {}
+        for d, m in combos:
+            by_month.setdefault(m, set()).add(d)
+        rows: dict = {}
+        for m, ds in sorted(by_month.items()):
+            rows.setdefault(frozenset(ds), set()).add(m)
+        for dset, mset in rows.items():
+            p = dict(body)
+            weekdays = sorted(x for d in dset for x in day_classes[d])
+            months = sorted(x for m in mset for x in month_groups[m])
+            if len(weekdays) < 7:
+                p["days"] = [DAY_NAMES[x] for x in weekdays]
+            if len(months) < 12:
+                p["months"] = months
+            out.append(p)
+    return out
+
+
+def convert_v3(raw, brands=None):
+    """A UTA plan as an Energy Manager v3 plan file (import_periods / export_periods with days and months).
+    Returns (doc, issues) or raises Unsupported, as convert() does."""
+    if raw.get("controlled_load"):
+        raise Unsupported("controlled load: Energy Manager has no controlled-load setting")
+    from engine.model import load_plan
+    plan = load_plan(raw)
+    issues: list[str] = []
+    dnsp = EM_DNSP.get(plan.dnsp or "")
+    if not dnsp:
+        raise Unsupported(f"DNSP {plan.dnsp} is not in Energy Manager's distributor list")
+    retailer = aer_brand(plan.retailer, brands) if brands else plan.retailer
+    if plan.demand:
+        issues.append("demand charges dropped (EM has none)")
+
+    sched = schedules(plan)
+    # day classes and month groups, numbered, so a period's (day class, month group) pairs can be merged
+    day_classes = sorted({tuple(s[0]) for s in sched}, key=lambda d: d[0])
+    month_groups = sorted({tuple(s[2]) for s in sched}, key=lambda m: m[0])
+    combo = {i: (day_classes.index(tuple(s[0])), month_groups.index(tuple(s[2]))) for i, s in enumerate(sched)}
+    lines = [(timeline(plan.import_, s[0][0], s[1]), timeline(plan.export, s[0][0], s[1])) for s in sched]
+
+    # import: rates first (period types are named across the whole plan, as one list of rates)
+    priced_all, any_free = [], False
+    for imp_line, _ in lines:
+        for p in {q.id: q for q in imp_line}.values():
+            r = base_rate(p)
+            if r is None:
+                raise Unsupported(f"import period {p.id} has no first-tier rate")
+            if r == 0:
+                any_free = True
+            else:
+                priced_all.append(round(r, 5))
+    names = type_names(priced_all, any_free)
+    if len(names) == 1 and not any_free:
+        issues.append("flat import: mapped to an all-day shoulder period")
+    top = max(names, default=0.0)
+
+    imp_found: dict = {}
+    exp_raw = []  # (schedule, period, run) for export, after import decides the charging rates
+    charge_rates = []
+    for i, (imp_line, exp_line) in enumerate(lines):
+        ids = list(dict.fromkeys(q.id for q in imp_line))
+        sched_rates = [round(base_rate(plan.import_.period(pid)), 5) for pid in ids
+                       if base_rate(plan.import_.period(pid))]
+        sched_free = any(base_rate(plan.import_.period(pid)) == 0 for pid in ids)
+        cheapest = min(sched_rates, default=None)
+        # grid charging: in the day's cheapest rate, when it's far enough below the plan's dearest rate, and never on
+        # a day with a free window (charge free instead): v2's rule, per day type and season
+        charge = cheapest if (cheapest is not None and not sched_free and len(names) > 1
+                              and top - cheapest >= GRID_CHARGE_MIN_SPREAD) else None
+        if charge is not None:
+            charge_rates.append(charge)
+        done_rates = set()
+        for pid in ids:
+            p = plan.import_.period(pid)
+            r = round(base_rate(p), 5)
+            if r and r in done_rates:
+                continue  # laid out with the first period at this rate
+            if r:
+                # priced periods are laid out by rate, as v2 does: two library periods at one rate are one EM rate
+                done_rates.add(r)
+                wins = day_runs([round(base_rate(q), 5) == r for q in imp_line])
+            else:
+                wins = day_runs([q.id == pid for q in imp_line])
+            if r == 0:
+                body = {"type": "free", "tariff": 0, "allow_battery_charging": True,
+                        "restrict_battery_discharge": True, "battery_restrict_under_pct": FREE_RESTRICT_UNDER}
+                if p.tiered:
+                    cap = daily_cap(p)
+                    after = after_rate(p, plan.import_)
+                    if after is None:
+                        issues.append(f"free window capped at {cap:g} kWh with no rate after the cap")
+                    body |= {"import_limit_kwh": cap, "excess_tariff": round(after or 0, 5)}
+                    if len(wins) > 1:  # one allowance over several windows in a day: they share one counter
+                        body["allowance_group"] = f"free_{pid}"
+                else:
+                    body |= {"import_limit_kwh": None, "excess_tariff": 0}
+            else:
+                for q in {x.id: x for x in imp_line if round(base_rate(x), 5) == r and x.tiered}.values():
+                    note = f"import block tiers on {q.name}: first-tier rate used"
+                    if note not in issues:
+                        issues.append(note)
+                body = {"type": names[r], "tariff": r, "allow_battery_charging": r == charge,
+                        "restrict_battery_discharge": False, "battery_restrict_under_pct": 0}
+            for s, e in wins:
+                key = json.dumps(window_v3(s, e) | body, sort_keys=True)
+                imp_found.setdefault(key, set()).add(combo[i])
+        done_rates = set()
+        for pid in dict.fromkeys(q.id for q in exp_line):
+            p = plan.export.period(pid)
+            r = round(base_rate(p) or 0.0, 5)
+            if p.tiered:  # a capped period keeps its own windows: the allowance is the period's
+                wins = day_runs([q.id == pid for q in exp_line])
+            elif r in done_rates:
+                continue
+            else:  # uncapped periods are laid out by rate
+                done_rates.add(r)
+                wins = day_runs([not q.tiered and round(base_rate(q) or 0.0, 5) == r for q in exp_line])
+            exp_raw.extend((i, p, w, len(wins)) for w in wins)
+
+    # battery export: as v2, with the charge cost from the whole plan
+    export_rates = [base_rate(p) or 0.0 for _, p, _, _ in exp_raw]
+    if any_free:
+        charge_cost = 0.0
+    elif CHARGE_COST_FROM == "solar" or (CHARGE_COST_FROM == "solar_when_no_grid_charging" and not charge_rates):
+        charge_cost = min(export_rates, default=0.0)
+    else:
+        charge_cost = min(charge_rates) if charge_rates else min(names, default=0.0)
+    exp_found: dict = {}
+    for i, p, (s, e), n_runs in exp_raw:
+        rate = round(base_rate(p) or 0.0, 5)
+        batt = rate >= max(BATTERY_EXPORT_MIN_RATE, charge_cost / ROUND_TRIP + WEAR_COST)
+        body = {"tariff": rate, "allow_battery_export": batt,
+                "battery_limit_pct": BATTERY_EXPORT_SOC_LIMIT if batt else NO_BATTERY_EXPORT_SOC_LIMIT,
+                "limit_type": "none", "limit_kwh": 0, "excess_tariff": 0, "limit_reset": "local_day"}
+        if p.tiered:
+            cap = daily_cap(p)
+            after = round(after_rate(p, plan.export) or 0, 5)
+            body |= {"limit_type": "tiered", "limit_kwh": cap, "excess_tariff": after}
+            if n_runs > 1:  # one allowance over several windows in a day: they share one counter
+                body["allowance_group"] = f"export_{p.id}"
+            note = f"tiered feed-in: {rate} for {cap:g} kWh a day, then {after}"
+            if note not in issues:
+                issues.append(note)
+        key = json.dumps(window_v3(s, e) | body, sort_keys=True)
+        exp_found.setdefault(key, set()).add(combo[i])
+
+    def order(p):
+        return (TYPE_ORDER.index(p["type"]), -p["tariff"], p["start"],
+                DAY_NAMES.index(p["days"][0]) if "days" in p else -1, p.get("months", [0])[0])
+
+    imp = sorted(join_midnight(merge_periods(imp_found, day_classes, month_groups)), key=order)
+    exp = sorted(join_midnight(merge_periods(exp_found, day_classes, month_groups)),
+                 key=lambda p: (-p["tariff"], p["start"], DAY_NAMES.index(p["days"][0]) if "days" in p else -1,
+                                p.get("months", [0])[0]))
+    counts: dict = {}
+    for p in imp:
+        counts[p["type"]] = counts.get(p["type"], 0) + 1
+        p["id"] = f"{p['type']}_{counts[p['type']]}"
+    for n, p in enumerate(exp, 1):
+        p["id"] = f"export_{n}"
+    imp = [period_fields(p, IMPORT_FIELDS) for p in imp]
+    exp = [period_fields(p, EXPORT_FIELDS) for p in exp]
+
+    eff = plan.effective_from.isoformat()
+    variant = raw.get("plan_id") or ""
+    if raw.get("feed_in_option"):
+        variant += f" FiT {raw['feed_in_option']}"
+    plan_name = tidy_plan(plan.plan, retailer, plan.retailer, plan.region, plan.dnsp) + (f" ({variant})" if variant else "")
+    doc = {
+        "format": "energy_manager_custom_tariff", "version": 3,
+        "name": f"{retailer} - {plan_name} - {plan.region} - {dnsp} - {eff}",
+        "provider": retailer, "plan": plan_name, "state": plan.region, "dnsp": dnsp,
+        "effective_from": eff, "source_checked": raw.get("source", {}).get("checked"),
+        "supply_charge": round(plan.supply_charge, 5),
+        "import_periods": imp, "export_periods": exp,
+        "settings": {"free_force_import": any_free},
+    }
+    return doc, issues
+
+
+def join_midnight(periods: list[dict]) -> list[dict]:
+    """A period that runs to midnight and its twin that starts at midnight become one window that wraps (as v2
+    writes them), but only when they apply every day all year and have no allowance: then the part after midnight
+    means the same whichever day owns it. Periods with days, months or an allowance stay split at midnight."""
+    def plain(p):
+        return "days" not in p and "months" not in p and not p.get("import_limit_kwh") and \
+            p.get("limit_type", "none") == "none" and "allowance_group" not in p
+
+    def body(p):
+        return json.dumps({k: v for k, v in p.items() if k not in ("start", "end")}, sort_keys=True)
+
+    out = list(periods)
+    for late in [p for p in periods if plain(p) and p["end"] == "00:00:00" and p["start"] != "00:00:00"]:
+        early = next((p for p in out if p is not late and plain(p) and p["start"] == "00:00:00"
+                      and p["end"] != "00:00:00" and body(p) == body(late)), None)
+        if early is not None and late in out:
+            out.remove(early)
+            late["end"] = early["end"]
+    return out
+
+
+IMPORT_FIELDS = ["id", "type", "start", "end", "days", "months", "tariff", "allow_battery_charging",
+                 "restrict_battery_discharge", "battery_restrict_under_pct", "import_limit_kwh", "excess_tariff",
+                 "allowance_group"]
+EXPORT_FIELDS = ["id", "start", "end", "days", "months", "tariff", "allow_battery_export", "battery_limit_pct",
+                 "limit_type", "limit_kwh", "excess_tariff", "limit_reset", "allowance_group"]
+
+
+def period_fields(p: dict, fields: list[str]) -> dict:
+    """The period's keys in the file's order (stable diffs from one import to the next)."""
+    return {k: p[k] for k in fields if k in p}
+
+
+def convert_any(raw, month, brands=None):
+    """convert() or convert_v3(), whichever this branch writes (PLAN_FILE_VERSION)."""
+    return convert_v3(raw, brands) if PLAN_FILE_VERSION == 3 else convert(raw, month, brands)
 
 
 def tidy_plan(name: str, retailer: str, uta_retailer: str, state: str, network: str) -> str:

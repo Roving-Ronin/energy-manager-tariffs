@@ -1,0 +1,149 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "Momentum Energy - Home Comfort Electricity (MOM1173887MRE1) - NSW - Endeavour - 2026-10-01",
+  "provider": "Momentum Energy",
+  "plan": "Home Comfort Electricity (MOM1173887MRE1)",
+  "state": "NSW",
+  "dnsp": "Endeavour",
+  "effective_from": "2026-10-01",
+  "source_checked": "2026-12-02",
+  "supply_charge": 1.7215,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "16:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "months": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "tariff": 0.4026,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "16:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "months": [
+        1,
+        2,
+        3,
+        11,
+        12
+      ],
+      "tariff": 0.3971,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_1",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "10:00:00",
+      "tariff": 0.3047,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_2",
+      "type": "offpeak",
+      "start": "14:00:00",
+      "end": "16:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3047,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_3",
+      "type": "offpeak",
+      "start": "14:00:00",
+      "end": "00:00:00",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "tariff": 0.3047,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_4",
+      "type": "offpeak",
+      "start": "20:00:00",
+      "end": "00:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3047,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "additional_1",
+      "type": "additional",
+      "start": "10:00:00",
+      "end": "14:00:00",
+      "tariff": 0.1056,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.03,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

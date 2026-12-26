@@ -11,7 +11,7 @@ permissions: {}
 
 on:
   push:
-    branches: [main-v2]
+    branches: [main-v2, main-v3]
     paths: ["tariffs/**", "postcodes.json", "scripts/**", ".github/workflows/check-plans.yaml"]
   pull_request:
     paths: ["tariffs/**", "postcodes.json", "scripts/**", ".github/workflows/check-plans.yaml"]

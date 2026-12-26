@@ -43,7 +43,7 @@ Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pul
 
 ## Requirements
 
-Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tariffs/index.json` and individual tariff files must have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
+Use Energy Manager 2.2 or later and submit contributions to `main-v2`. `main-v3` holds plan file v3 (import and export periods with `days` and `months`, for weekday/weekend and seasonal rates); the weekly import fills it from the Utility Tariff Assistant library, and its hand-made plans stay version 2, which v3 still reads. Its index is version 3 and every entry carries its file's `"version"`. Both `tariffs/index.json` and individual tariff files must have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
 ### Step 1: Export your plan
 1) Create your plan in Energy Manager and then select **Export**.
 2) Copy the contents of the exported JSON file in `/config/www/energy-manager/tariffs/export/`.

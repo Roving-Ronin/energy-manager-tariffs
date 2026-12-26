@@ -1,0 +1,79 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "ENGIE - Battery Set and Forget_Extra elec (ENG1225591MRE1) - NSW - Essential Energy - 2026-12-08",
+  "provider": "ENGIE",
+  "plan": "Battery Set and Forget_Extra elec (ENG1225591MRE1)",
+  "state": "NSW",
+  "dnsp": "Essential Energy",
+  "effective_from": "2026-12-08",
+  "source_checked": "2026-12-09",
+  "supply_charge": 3.2857,
+  "import_periods": [
+    {
+      "id": "free_1",
+      "type": "free",
+      "start": "07:00:00",
+      "end": "10:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": null,
+      "excess_tariff": 0
+    },
+    {
+      "id": "free_2",
+      "type": "free",
+      "start": "10:00:00",
+      "end": "15:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": null,
+      "excess_tariff": 0
+    },
+    {
+      "id": "free_3",
+      "type": "free",
+      "start": "15:00:00",
+      "end": "22:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": null,
+      "excess_tariff": 0
+    },
+    {
+      "id": "free_4",
+      "type": "free",
+      "start": "22:00:00",
+      "end": "07:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": null,
+      "excess_tariff": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": true
+  }
+}

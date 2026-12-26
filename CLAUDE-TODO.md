@@ -3,6 +3,11 @@
 Planned and waiting work. Add a dated status line as items move; remove an item once it's done.
 
 ## Status
+- 2026-12-26 (`main-v3-period-arrays`, not pushed): plan file v3 (periods with `days`/`months`) in the converter,
+  checks, import, browser and workflows. `main-v3` catalogue **2,244** (2,235 converted v3, 9 hand-made v2; 556 more
+  than `main-v2`: the weekend and seasonal plans); left out by the filters: Demand 305, Block Tiers 253. Whole library:
+  2,796 convert (77 WA don't), every one prices the same as the engine every 5 minutes of every weekday × month.
+  Upstream's validator rejects the v3 index until the developer gives it v3 rules.
 - 2026-12-24: `max_export_rate` in every index entry (EM developer's request); optional GitHub App token for the
   import (no held PR workflows). Catalogue **1,688** (1,679 converted, 9 hand-made; 983 left out by the filters) with
   the library as of 16afb706.
@@ -100,49 +105,21 @@ Planned and waiting work. Add a dated status line as items move; remove an item 
 ## Planned
 
 ### v3: rates by weekday and month (branch `main-v3`)
-Upstream has a `main-v3` branch for plan-file v3 (created 2026-12-24). The fork's v3 work goes on a branch
-made from upstream's `main-v3` once it exists, as `main-v2` was. `main-v2` (v2, EM 2.2) keeps running unchanged
-until EM moves over. Proposal sent to the EM developer: `EM-day-and-season-periods-proposal.md` (2026-12-24).
-- **Format (developer to agree):**
-  - periods carried in the file (`import_periods`, `export_periods`), each with optional `days` (`mon`…`sun`) and
-    `months` (1–12);
-  - em_plan matches each projection step by minute, weekday and month;
-  - daily allowances reset at each midnight in the 72-hour projection;
-  - v2 files keep working.
-  Open decisions are listed in the proposal, §7.
-- **The data is already in the library** (checked 2026-12-24 across all UTA electricity plans):
-  - windows' `days` is `all` (12,952), `weekdays` (8,730) or `weekends` (846), which map to no field,
-    `[mon…fri]` or `[sat, sun]`;
-  - 2,812 plans have a `seasons` table, name → months (e.g. `nov_mar: [11, 12, 1, 2, 3]`), and windows list
-    season names, so `months` is the union of their months;
-  - 451 feed-in windows are seasonal, so `months` goes on export periods too;
-  - holidays: every plan says `treat_as: none`, so there's nothing to convert; holidays are a later step and
-    need another source.
-- **Converter (`uta_to_em.py`):**
-  - lay out each day type (weekday, Saturday, Sunday) in each season with the engine, instead of one Wednesday
-    in `--month`;
-  - write each run as a period with its `days`/`months`;
-  - expand the catch-all (`default`) period into explicit windows for every day and season;
-  - merge identical runs across day types and seasons to keep the period count down;
-  - drop the `weekend_rates` and `seasonal_rates` limitations for v3 files;
-  - no 3/3/3/1/1 window limits, so recheck the 122 plans refused for more than 3 export windows.
-- **Checks:** `check_catalogue.py` and `catalogue_rules.json` check v3, with 24-hour coverage for every
-  weekday × month and no overlaps, and an error message that names the day or month. Upstream's validator gets
-  his own v3 rules. Add tests: Origin Weekend Shift (ORI1221934MRE1: 33.22c weekdays, 16.61c weekends), a
-  seasonal plan, a wrapping window across a day change, and a gap on Sundays only.
-- **Import, index and browser:**
-  - `import_uta.py` writes v3 on `main-v3`;
-  - the index carries a per-entry `version` or a separate v3 index (developer's choice);
-  - the browser shows a timeline per day type and season, and the plan page says which days and months each
-    rate applies to.
-- **Workflows:** `import-uta.yaml`, `pages.yaml`, `check-plans.yaml` and the submission form gain `main-v3`
-  without breaking `main-v2`. One import that writes both catalogues, or one run per branch: decide when the
-  format is agreed.
-- **Filters:** `main-v3`'s copy of `scripts/catalogue_filters.json` sets `weekend_rates` and `seasonal_rates` to
-  false (they're what v3 holds), and the others as v3 allows; `main-v2` keeps them all true.
-- **Later:** shared allowances (`allowance_group`, proposal §3.4) and public holidays (§3.5).
-- **Developer's note to check:** `excessTariff: -1` shows in em_plan for non-tiered export periods; make sure
-  it can't be read as a real −$1/kWh (proposal §4.5).
+Done on `main-v3-period-arrays` (2026-12-26; see CLAUDE.md "Plan file v3"): converter (`convert_v3`), checks
+(`check_periods`, tests in `tests/test_v3.py`), import (v3 files, index v3 with per-entry `version`, overrides),
+filters (`plan_file_version` 3; weekend, seasonal and shared-cap plans let in), browser (a timeline row per day type
+and season, Days column), workflows (`IMPORT_BRANCHES` matrix; checks and Pages build on `main-v3`). Still to do:
+- **Upstream PR order:** first the baseline (`main-v3` → b37e9ca, Justin opens it); once merged, merge
+  `main-v3-period-arrays` into the fork's `main-v3` and open the v3 PR.
+- **EM developer:** v3 rules in his `validate_tariffs.py` (it rejects the v3 index now, so Validate tariff catalogue
+  fails on `main-v3`); em_plan's period lookup by weekday and month, the daily allowance reset in the projection, v3
+  import, `allowance_group`; check `excessTariff: -1` for non-tiered exports (proposal §4.5).
+- **`IMPORT_BRANCHES`** = `["main-v2", "main-v3"]` once `main-v3` is live, and the default branch's
+  `import-uta.yaml` needs the matrix (send it to `main-v2` too).
+- **Submissions on `main-v3`:** the form still targets `main-v2` (EM exports are v2 files). Decide whether
+  `main-v3` takes them too.
+- **Later:** public holidays (§3.5; every library plan says `treat_as: none`, so nothing to convert yet); block
+  tiers and demand charges (still left out on `main-v3`).
 
 - **UTA data: a few plans are in the library twice** (an older file name without the plan ID and a newer one with
   it, e.g. Red Energy Living Energy Saver RED552169MRE20). Both ended, so nothing is imported twice; clean up in UTA.

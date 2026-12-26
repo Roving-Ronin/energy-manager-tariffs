@@ -48,6 +48,7 @@ def test_what_is_left_out(filters):
     doc = read(filters)
     doc["leave_out_plan_types"]["Block Tiers"] = False
     doc["leave_out_plan_types"]["EV Plan"] = True
+    doc["leave_out_plan_types"]["Weekend Rates"] = True  # main-v3 lets them in; the test sets what it checks
     doc["leave_out_retailers"]["list"] = {"Example Energy": "test"}
     doc["leave_out_plan_ids"]["list"] = {"OUT1": "test"}
     doc["always_include_plan_ids"]["list"] = {"IN1": "test"}

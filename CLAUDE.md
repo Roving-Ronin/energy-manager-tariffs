@@ -20,6 +20,14 @@ upstream's `main-v2`. v2 adds three settings per feed-in slot N: `input_select.o
 `CONTRIBUTING.md` on `main-v2` (EM developer, 2026-12-15). UTA's plans are under `plans/AU/Electricity/<state>/`
 since 2026-12 (Gas and Water beside it).
 
+**v3 (branch `main-v3`, from 2026-12-26).** Plan file v3 carries `import_periods` and `export_periods`, each period
+with optional `days` (`mon`…`sun`) and `months` (1–12), as agreed with the EM developer (the proposal
+`_out/EM-day-and-season-periods-proposal.md`, "agreed as proposed", Justin, 2026-12-26). It holds weekday/weekend and
+seasonal rates exactly, and has no 3/3/3/1/1 window limits. Work on it is on the patch branch
+`main-v3-period-arrays`, made from `main-v3` once that was brought up to `main-v2` (b37e9ca); it's merged into
+`main-v3` after upstream accepts that baseline. `main-v3`'s catalogue: converted plans v3, hand-made plans stay v2
+(EM keeps importing v2); the index is version 3 and each entry has its file's `version`. See "Plan file v3" below.
+
 **Upstream changes merged 2026-12-23** (upstream PRs #19-#22, by saltpool): plan files live in state folders
 (`tariffs/NSW/…`, index `"file": "NSW/…json"`, no flat files); a 97th setting,
 `input_number.other_free_excess_tariff` (the import rate once a free allowance is used, 0-1, 0 when there's no
@@ -67,9 +75,9 @@ the rename isn't mistaken for hand-made plans. The report CSV lists each plan as
 | `scripts/import_uta.py` | Brings UTA's plans into `tariffs/` and `index.json` (see UTA import). Writes nothing unless the whole catalogue passes `check_catalogue.py`; `--dry-run`, `--report`. |
 | `scripts/source_library.json` | The plan library's name, repository and branch. The workflows check it out from here, and the browser and import report name and link it. Change it if the library is renamed or moves again. |
 | `scripts/em_rules.json` | The tunable control values (battery export minimum rate, round trip, wear, battery floors, grid-charging margin, free-window restrict). Edited by the EM developer or Justin; the next import applies them to every converted plan. |
-| `scripts/catalogue_filters.json` | Which converted plans this branch's import leaves out: one set of true/false switches, `leave_out_plan_types`, over the library's plan types and the limitations (`import_uta.PLAN_KINDS`; Demand is one switch for the plan type and the `demand_charge` limitation, which always match), retailer and plan-ID lists, and plan IDs always let in (each with a reason). Hand-made plans are never filtered. Checked by `import_uta.load_filters` (an unknown or missing switch, or a non-boolean, stops the import) and `tests/test_filters.py`. `main-v2` leaves out every limitation (Justin, 2026-12-24); `main-v3` gets its own copy with them let in. It also holds `Business` and `Controlled Load` (true: the 2026-12-04 decisions), decided from the library plan before converting (`import_uta.plan_kinds`). |
+| `scripts/catalogue_filters.json` | Which plan-file version this branch's import writes (`plan_file_version`: 2 on `main-v2`, 3 on `main-v3`; `uta_to_em.PLAN_FILE_VERSION`, `convert_any`) and which converted plans it leaves out: one set of true/false switches, `leave_out_plan_types`, over the library's plan types and the limitations (`import_uta.PLAN_KINDS`; Demand is one switch for the plan type and the `demand_charge` limitation, which always match), retailer and plan-ID lists, and plan IDs always let in (each with a reason). Hand-made plans are never filtered. Checked by `import_uta.load_filters` (an unknown or missing switch, or a non-boolean, stops the import) and `tests/test_filters.py`. `main-v2` leaves out every limitation (Justin, 2026-12-24); `main-v3` lets in Weekend Rates, Seasonal Rates and Shared Feed-in Cap (v3 holds them) and still leaves out Demand, Block Tiers and Free Cap Rate Unknown. It also holds `Business` and `Controlled Load` (true: the 2026-12-04 decisions), decided from the library plan before converting (`import_uta.plan_kinds`). |
 | `scripts/handmade_plans.json`, `scripts/em_overrides.json` | What the import does with each hand-made plan UTA also has (replace or keep, with why), and the Energy Manager choices from hand-made plans it applies to every converted version. |
-| `.github/workflows/import-uta.yaml` | **Import UTA plans**: weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` (its own `check_catalogue.py`), then `validate_tariffs.py` and `pytest tests`. It respects `main-v2`'s branch protection (EM developer, 2026-12-24): every import goes to the PR `import/uta` (opened or updated; Plan checks, Validate tariff catalogue, Tests, Security and Plan browser started on its branch). Repository variable `IMPORT_AUTOMERGE` = `true`: a passing import is set to auto-merge once the protection rules are met (needs *Allow auto-merge*). A check fails: the PR names it, is not set to merge, and the run fails (`--write-on-error` for the import's own errors). Over 20% fewer plans: refused. `IMPORT_MODE` = `push` commits a passing import straight to `main-v2` (only for a repo without protection on it). Optional GitHub App (variable `IMPORT_APP_ID`, secret `IMPORT_APP_PRIVATE_KEY`, Contents and Pull requests read & write): the import pushes and opens its PR as the app, so the PR's own workflows run without a maintainer's approval and it starts no checks itself; without it, the built-in token's PR has its workflows held for approval (GitHub's rule for PRs a workflow opens), so the import starts the same checks on the branch and the held runs are duplicates. |
+| `.github/workflows/import-uta.yaml` | **Import UTA plans**, one job per catalogue branch in the repository variable `IMPORT_BRANCHES` (JSON list, default `["main-v2"]`; `main-v2`'s PR is `import/uta`, another branch's `import/uta-<branch>`; GitHub runs the schedule from the default branch's copy, so that copy needs the matrix for `main-v3` to be imported weekly): weekly (Sunday 21:17 UTC, after UTA's state imports) and by hand: runs `import_uta.py` (its own `check_catalogue.py`), then `validate_tariffs.py` and `pytest tests`. It respects `main-v2`'s branch protection (EM developer, 2026-12-24): every import goes to the PR `import/uta` (opened or updated; Plan checks, Validate tariff catalogue, Tests, Security and Plan browser started on its branch). Repository variable `IMPORT_AUTOMERGE` = `true`: a passing import is set to auto-merge once the protection rules are met (needs *Allow auto-merge*). A check fails: the PR names it, is not set to merge, and the run fails (`--write-on-error` for the import's own errors). Over 20% fewer plans: refused. `IMPORT_MODE` = `push` commits a passing import straight to `main-v2` (only for a repo without protection on it). Optional GitHub App (variable `IMPORT_APP_ID`, secret `IMPORT_APP_PRIVATE_KEY`, Contents and Pull requests read & write): the import pushes and opens its PR as the app, so the PR's own workflows run without a maintainer's approval and it starts no checks itself; without it, the built-in token's PR has its workflows held for approval (GitHub's rule for PRs a workflow opens), so the import starts the same checks on the branch and the held runs are duplicates. |
 | `tariffs/` | EM's catalogue, one folder per state: plans imported from UTA (index `"source": "uta"`, `"plan_id"`) and hand-made or submitted plans. What EM lists and what the browser shows. |
 
 ```bash
@@ -191,6 +199,12 @@ add the automation that converts UTA's plans into `tariffs/` and `index.json`. S
   converter note needs a matching line there, or it shows as written.
 - Plan names are other people's text: the page builds the DOM from text nodes only (`h()`), never `innerHTML`,
   as UTA's browser does.
+- **v3 plans** (`schedulesOf` in `app.js`): weekday × month grouped by what's priced into schedules ("Mon–Fri,
+  Nov–Mar"; months with the same days go together, `productRows`); one timeline row per schedule; the tables get a
+  Days column, with a rate that's the same on several schedules shown once ("Every day"); "What Energy Manager will
+  do" says on which days each setting applies (`controlSettingsV3`). List columns: the dearest rate of each type;
+  Free window "(some days)" when not every day; Feed-in paid "Varies by day or season" when it does. A v2 plan is one
+  "Every day" schedule, drawn as before. About describes v3 when `library.json` `plan_file_version` is 3.
 - Checks after a change: `node --check site/app.js`; build **both ways** (without and with `--convert`); open the
   list, a plan page, About (and Not available with `--convert`) with no console errors; postcodes 2580 (two
   networks, NSW), 2620 (two states), 3000 (CitiPower: converted plans only), 4000, 6000 (WA: no plans).
@@ -292,6 +306,41 @@ Taken from the hand-made plans, then Justin's rules. The dollar and SoC values a
 | Battery export (`export_N_export`) | on only for a slot whose (first) rate is ≥ `battery_export.min_rate` ($0.20; $0.30 until 2026-12-24) and ≥ the charge cost / `round_trip_efficiency` (0.9) + `wear_cost` ($0.05). Charge cost (`charge_cost_from`, `solar_when_no_grid_charging`): 0 with a free window; else, when the plan doesn't grid-charge, the feed-in a stored solar kWh gave up (the plan's lowest feed-in rate); else the cheapest import rate (`grid` and `solar` are the other choices). Otherwise off: the slot exports solar only, at whatever it pays. |
 | `export_N_battery_limit` (export floor) | `BATTERY_EXPORT_SOC_LIMIT` (80) when battery export is on, keeping charge for the evening; `NO_BATTERY_EXPORT_SOC_LIMIT` (100) otherwise, so the battery never exports |
 
+### Plan file v3 (`convert_v3`, `main-v3`)
+The same rules as above, per day type and season, written as periods instead of helpers:
+- **Day types and seasons** (`schedules`): weekdays group by which library windows list them (usually Mon–Fri and
+  Sat–Sun); months by the library season they fall in (all twelve together when no window is seasonal). Each
+  (weekday group, season) is laid out minute by minute with the engine, as v2 lays out its Wednesday.
+- **Periods:** each run of one rate in a day is a period. Priced periods are laid out by rate (two library periods at
+  one rate are one EM rate, as v2); free and capped feed-in periods by library period (the allowance is the period's).
+  Runs never cross midnight, so a period means the same whichever day a wrapping window is taken to belong to (the
+  engine's wrap is per calendar day; the proposal's belongs to the start day). Exception (`join_midnight`): a period
+  that applies every day all year and has no allowance, running to midnight, joins its twin from midnight into one
+  wrapping window (21:00–16:00), as v2 writes them.
+- **Merging** (`merge_periods`): identical periods across day types and seasons become one, with `days` and `months`;
+  a set that isn't a rectangle is split so that months with the same days go together. `days`/`months` are left out
+  when they're every day / all year.
+- **Types** (`type_names`): one list of priced rates across the whole plan, named as v2 (1–4 rates); with 5+ the
+  middle ones are all shoulder. The type is a label; the rate is what's priced. Free periods: `type` `free`, tariff 0,
+  `import_limit_kwh` (null when there's none) and `excess_tariff`.
+- **Battery rules, per day type and season:** on a day with a free window, grid charging only there; otherwise in
+  that day's cheapest rate when the plan's dearest rate is at least `min_spread` above it. Battery export: as v2,
+  with the charge cost from the whole plan (0 with any free window; else per `charge_cost_from`).
+- **Shared allowances:** a capped period with more than one window in a day gets `allowance_group` (proposal §3.4),
+  so the windows share one daily counter (0 catalogue plans need it on 2026-12-26).
+- **No window limits** (the proposal's suggested cap, 12 import / 8 export, isn't enforced): the most a plan needs
+  is 9 import and 7 export periods (2026-12-26).
+- **File:** `format`, `version` 3, `name`, `provider`, `plan`, `state`, `dnsp`, `effective_from`, `source_checked`,
+  `supply_charge`, `import_periods`, `export_periods`, `settings` (`free_force_import`). Field order is fixed
+  (`IMPORT_FIELDS`, `EXPORT_FIELDS`) for stable diffs. Labels and file names as v2.
+- **Overrides** (`import_uta.override_v3`): `em_overrides.json` is written as v2 helpers. The free-window allowance,
+  its rate after, force import, and "no grid charging" (`*_bat_N` false: no grid charging in any priced period) map to
+  v3; anything else stops the import.
+- **Limitations** in v3: `weekend_rates`, `seasonal_rates` and `shared_feed_in_cap` never apply; `block_tiers`,
+  `demand_charge` and `free_cap_rate_unknown` still do.
+- **Checked 2026-12-26** against the engine for every current residential plan: 2,796 convert (77 WA don't), all
+  pass the v3 checks, and every 5 minutes of every weekday × month prices the same as the engine.
+
 ### Names, labels and files
 - `name` / index `label`: `{retailer} - {plan} - {state} - {EM dnsp} - {effective_from}`, exactly CONTRIBUTING's
   template. `{plan}` ends with ` ({plan_id})` (and ` FiT {option}`), e.g. "CovaU - SolarMax TOU (COV1117612MRE3) -
@@ -355,10 +404,29 @@ asking Justin.
 | 2026-12-24 | Justin | **`main-v2` leaves out every plan with a limitation** (weekend rates 366, block tiers 256, seasonal 216, demand 105: 943), via `scripts/catalogue_filters.json`, so EM 2.2 users only see plans it holds exactly; they come back on `main-v3` once v3 holds days and months. Replaces "flagged but kept" (2026-12-23) on `main-v2`. | The EM developer listed the 943 as a concern on upstream PR #26. One file of switches lets him or Justin let a kind back in without code. |
 | 2026-12-24 | EM developer, Justin | **OVO The Free 4 Plan ×2 (Energex): UTA's versions replace the hand-made ones, with his 24 kWh fair-use limit from `em_overrides.json`** (`other_free_import_limit` on, `other_free_kwh` 24, `other_free_excess_tariff` 0). Identical to his files in all 97 settings. | The limit is fair use, not billing: energy past 24 kWh is still free, but going over often can trigger a review, so EM stops force-importing there. Energy Made Easy doesn't list it, so it lives in the overrides. |
 | 2026-12-24 | Justin | **Business and controlled-load plans are left out by switches in `catalogue_filters.json`** (`Business`, `Controlled Load`, both true), not by code; `convert()` refuses controlled load itself. Keeps the 2026-12-04 decisions. | One file decides what's in the catalogue; a switch, not a code change, if EM ever takes business plans (controlled load needs EM to hold it first). |
+| 2026-12-26 | Justin, EM developer | **Plan file v3 as proposed**: periods with `days` and `months`, built on `main-v3-period-arrays` and merged into `main-v3` after upstream accepts the `main-v3` baseline (b37e9ca). | The developer agreed the proposal; a separate PR keeps the v3 diff reviewable. |
+| 2026-12-26 | Claude | **`main-v3` keeps hand-made plans as v2**, with a v3 index whose entries say their version. | EM imports v2 files unchanged (proposal §3.3); converting hand-made files would change files their authors wrote. |
+| 2026-12-26 | Claude | **v3 periods never cross midnight, except every-day, all-year periods without an allowance.** | The engine wraps per calendar day and the proposal per start day; split windows mean the same under both. Joining the rest keeps v2's layout. |
+| 2026-12-26 | Claude | **Battery rules per day type and season** (grid charging in each day's cheapest rate, never on a day with a free window). | v2's rules, applied to each day EM can now tell apart; a cheap weekend can charge for a dear week. |
+| 2026-12-26 | Claude | **`days`/`months` lists may not be empty**; leave them out for every day / all year. | One way to write "all" (proposal §4 left it to choose). |
+| 2026-12-26 | Claude | **`IMPORT_BRANCHES` decides which catalogue branches the weekly import updates** (default `["main-v2"]`). | One workflow for both branches; `main-v3` joins when the developer is ready, without touching `main-v2`'s import. |
 | 2026-12-23 | Justin | **The postcode table is copied into this repo** (`postcodes.json`) by the weekly import. | So the browser, and Energy Manager if it wants postcodes, read them from this repo, not from UTA. |
 
 ## Catalogue checks
 `check_catalogue.py` checks each plan and the index. Errors fail the check; warnings are listed only.
+- **Plan file v3** (`check_periods`, on a branch whose `catalogue_rules.json` `plan_versions` includes 3): the 13
+  top-level keys; `supply_charge` 0–10; `settings.free_force_import` true/false; each period's required and allowed
+  keys, unique ids, times, `days` (non-empty, from `mon`…`sun`, each once; leave it out for every day), `months`
+  (non-empty, 1–12, each once), types, ranges as v2 (tariff 0–1, export excess −1–1, kWh 0–100, percent 0–100), a
+  free period's tariff 0 and `import_limit_kwh` null or 0–100, `limit_type`/`limit_reset` values, tiered needs
+  `limit_kwh` > 0, one allowance per `allowance_group`; and the 24-hour check for every weekday × month
+  (`coverage_problem_v3`; a wrapping window's part after midnight counts on the next weekday, same month), naming the
+  day or month ("no import period on sun at 00:00-07:00", "import periods overlap in Jul at 17:00-20:00").
+- **Several plan-file versions** (`main-v3`): the index is `catalogue_rules.json` `version` (3) and every entry has
+  `"version"`, its file's. `max_export_rate` of a v3 file is the best export tariff or tiered excess
+  (`plan_max_export_rate`). Submissions (`submit_plan.py`) are EM exports, so v2 (`ENTITIES_VERSION`).
+- **Upstream's validator** (`validate_tariffs.py`) knows v2 only and rejects a v3 index; v3 rules in it are the EM
+  developer's to add. Until then **Validate tariff catalogue** fails on `main-v3`.
 - **EM's own rules:** format `energy_manager_custom_tariff` v2; exactly the 97 settings (`catalogue_rules.json`);
   booleans true/false; numbers finite and in EM's ranges (`em_helpers.yaml`: tariffs 0–1, feed-in excess −1–1, kWh
   0–100, battery 0–100, supply 0–10); times `HH:MM:SS`; enabled import windows and enabled export windows each

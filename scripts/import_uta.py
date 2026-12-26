@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import tempfile
@@ -73,11 +74,43 @@ def apply_overrides(doc, overrides) -> list[str]:
     for o in overrides:
         if key(o["retailer"], o["plan"], o["state"], o["dnsp"]) == k:
             for entity, value in o["settings"].items():
+                if doc.get("version") == 3:
+                    override_v3(doc, entity, value)
+                    continue
                 if entity not in doc["entities"]:
                     raise SystemExit(f"em_overrides.json: {entity} isn't an Energy Manager setting")
                 doc["entities"][entity] = value
             used.append(o["why"])
     return used
+
+
+GRID_CHARGE_SETTING = re.compile(r"input_boolean\.other_(offpeak|shoulder|additional)_bat_\d")
+
+
+def override_v3(doc: dict, entity: str, value) -> None:
+    """An em_overrides.json setting (written as a v2 helper) on a v3 plan file. Only the ones a v3 file can hold the
+    same way are taken; any other stops the import, so no override is quietly lost."""
+    free = [p for p in doc["import_periods"] if p["type"] == "free"]
+    if entity == "input_boolean.other_free_force_import":
+        doc["settings"]["free_force_import"] = value
+    elif entity in ("input_boolean.other_free_import_limit", "input_number.other_free_kwh",
+                    "input_number.other_free_excess_tariff"):
+        if not free:
+            raise SystemExit(f"em_overrides.json: {entity} for {doc['name']}, which has no free period")
+        for p in free:
+            if entity.endswith("import_limit") and value is False:
+                p["import_limit_kwh"], p["excess_tariff"] = None, 0
+            elif entity.endswith("free_kwh"):
+                p["import_limit_kwh"] = value
+            elif entity.endswith("excess_tariff"):
+                p["excess_tariff"] = value
+    elif GRID_CHARGE_SETTING.fullmatch(entity) and value is False:
+        # v2's "no grid charging in this window": v3 periods don't map to v2's slots, so no grid charging at all
+        for p in doc["import_periods"]:
+            if p["type"] != "free":
+                p["allow_battery_charging"] = False
+    else:
+        raise SystemExit(f"em_overrides.json: {entity} = {value!r} has no v3 equivalent yet (add one in override_v3)")
 
 
 def with_rate(entry: dict, rate: float) -> dict:
@@ -90,6 +123,14 @@ def with_rate(entry: dict, rate: float) -> dict:
             out["max_export_rate"] = rate
     out.setdefault("max_export_rate", rate)
     return out
+
+
+def with_version(entry: dict, doc: dict, rules: dict) -> dict:
+    """On a catalogue that holds more than one plan-file version (main-v3: v2 hand-made plans and v3 converted ones),
+    the entry says its file's version, so an Energy Manager that can't read it skips it (proposal §3.3)."""
+    if len(rules.get("plan_versions", [])) > 1:
+        return entry | {"version": doc["version"]}
+    return {k: v for k, v in entry.items() if k != "version"}
 
 
 def excluded_postcodes(raw: dict) -> list[str]:
@@ -169,6 +210,8 @@ def load_filters(path: Path, limitations, plan_types) -> dict:
         lst = (f.get(section) or {}).get("list")
         if not isinstance(lst, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in lst.items()):
             problems.append(f'{section}: "list" must map names or plan IDs to a reason')
+    if f.get("plan_file_version", 2) not in (2, 3):
+        problems.append("plan_file_version must be 2 or 3")
     if problems:
         raise SystemExit(f"{path.name}: " + "; ".join(problems))
     return f
@@ -204,7 +247,8 @@ def convert_all(uta: Path, month: int, conv, brands, today: date, hidden: set[st
             left_out["ended"] += 1
             continue
         try:
-            doc, issues = conv.convert(raw, month, brands)
+            doc, issues = (conv.convert_v3(raw, brands) if filters.get("plan_file_version", 2) == 3
+                           else conv.convert(raw, month, brands))
         except conv.Unsupported as ex:
             unsupported[str(ex).split(":")[0][:60]] += 1
             continue
@@ -275,8 +319,9 @@ def main() -> int:
             replaced.append((e, r["why"]))
         else:
             # Hand-made and submitted plans get the index's "max_export_rate" from their own file too
-            rate = check_catalogue.max_export_rate(load(tariffs / e["file"])["entities"])
-            kept.append(with_rate(e, rate))
+            own_doc = load(tariffs / e["file"])
+            rate = check_catalogue.plan_max_export_rate(own_doc)
+            kept.append(with_version(with_rate(e, rate), own_doc, rules))
 
     new_entries, files = [], {}
     taken_labels = {e["label"] for e in kept}
@@ -296,8 +341,9 @@ def main() -> int:
         new_entries.append({"label": d["name"], "file": file, "provider": d["provider"], "plan": d["plan"],
                             "state": d["state"], "dnsp": d["dnsp"], "effective_from": d["effective_from"],
                             "source_checked": d["source_checked"],
-                            "max_export_rate": check_catalogue.max_export_rate(d["entities"]),
+                            "max_export_rate": check_catalogue.plan_max_export_rate(d),
                             "source": "uta", "plan_id": plan_id_of(d)}
+                           | ({"version": d["version"]} if len(rules.get("plan_versions", [])) > 1 else {})
                            | ({"plan_types": types} if types else {})
                            | ({"limitations": limits} if limits else {})
                            | ({"excluded_postcodes": excluded} if excluded else {}))
@@ -316,7 +362,7 @@ def main() -> int:
     removed = sorted(old_files - set(files))
     changed = sorted(f for f in set(files) & old_files
                      if load(tariffs / f) != files[f])
-    new_index = {"format": index["format"], "version": index["version"],
+    new_index = {"format": index["format"], "version": rules["version"],
                  "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "plans": sorted(kept + new_entries, key=lambda e: (e["state"], e["dnsp"], e["provider"],
                                                                      e["plan"], e["effective_from"], e["label"]))}

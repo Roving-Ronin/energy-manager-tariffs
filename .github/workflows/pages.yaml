@@ -10,7 +10,7 @@ permissions: {}
 
 on:
   push:
-    branches: [main-v2]
+    branches: [main-v2, main-v3]  # main-v3 builds as a check; only main-v2 publishes
     paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]
   pull_request:
     paths: ["tariffs/**", "postcodes.json", "site/**", "scripts/**", ".github/workflows/pages.yaml"]

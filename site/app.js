@@ -11,7 +11,11 @@ const IMPORT_BUCKETS = [
   ["additional", "Additional", 1, "#7a5af5"],
   ["free", "Free", 1, "#1d9a4f"],
 ];
-const EXPORT_COLOURS = ["#0f7a6c", "#3aa391", "#8fcfc2"];
+const EXPORT_COLOURS = ["#0f7a6c", "#3aa391", "#8fcfc2", "#2f5d57", "#5fb8a8", "#b5e0d7", "#1c4842"];
+// Plan file v3 (main-v3): periods with days (mon..sun) and months (1-12); missing means every day / all year
+const DAY_KEYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const FEATURES = {
   free: "Free Window",
   grid: "Grid Charging",
@@ -189,6 +193,126 @@ function exportSlots(e) {
   return out;
 }
 
+// ---------- plan file v3 ----------
+const appliesOn = (p, d, m) => (!p.days || p.days.includes(DAY_KEYS[d])) && (!p.months || p.months.includes(m));
+
+// Indexes on a ring (weekdays, months) as runs: "Mon–Fri", "Sat, Sun", "Nov–Mar"; "" when it's all of them
+function ringText(items, labels) {
+  const n = labels.length;
+  if (items.length === n) return "";
+  const set = new Set(items);
+  const start = items.find((i) => !set.has((i - 1 + n) % n));
+  const runs = [];
+  let cur = null;
+  for (let k = 0; k < n; k++) {
+    const x = (start + k) % n;
+    if (set.has(x)) { if (cur) cur[1] = x; else { cur = [x, x]; runs.push(cur); } } else cur = null;
+  }
+  return runs.map(([a, b]) => (a === b ? labels[a] : b === (a + 1) % n ? `${labels[a]}, ${labels[b]}` : `${labels[a]}–${labels[b]}`)).join(", ");
+}
+
+function whenText(days, months) {
+  return [ringText(days, DAY_LABELS), ringText(months.map((m) => m - 1), MONTH_LABELS)].filter(Boolean).join(", ") || "Every day";
+}
+
+// When a set of schedules applies, in words: one schedule's label, or the days and months they cover together
+function whenOf(schs, all) {
+  if (schs.length === all.length) return "Every day";
+  const combos = schs.flatMap((sc) => sc.days.flatMap((d) => sc.months.map((m) => [d, m])));
+  return productRows(combos).map(([ds, ms]) => whenText(ds, ms)).join("; ");
+}
+
+// (weekday, month) pairs as few days x months rectangles: months with the same days go together
+function productRows(combos) {
+  const byMonth = new Map();
+  for (const [d, m] of combos) {
+    if (!byMonth.has(m)) byMonth.set(m, new Set());
+    byMonth.get(m).add(d);
+  }
+  const rows = new Map();
+  for (const [m, ds] of byMonth) {
+    const days = [...ds].sort((a, b) => a - b);
+    const k = days.join(",");
+    if (!rows.has(k)) rows.set(k, [days, []]);
+    rows.get(k)[1].push(m);
+  }
+  return [...rows.values()].map(([ds, ms]) => [ds, ms.sort((a, b) => a - b)]);
+}
+
+// Table rows: each slot once, with the schedules it appears in (an 8c feed-in on every schedule is one row)
+function rowsAcross(sch, part, key) {
+  const rows = new Map();
+  for (const sc of sch) {
+    for (const s of sc[part]) {
+      const k = key(s);
+      if (!rows.has(k)) rows.set(k, { slot: s, schs: [] });
+      rows.get(k).schs.push(sc);
+    }
+  }
+  return [...rows.values()].map((x) => ({ ...x, when: whenOf(x.schs, sch) }));
+}
+
+function v3ImportSlots(periods) {
+  const out = [];
+  for (const [key, label, , colour] of IMPORT_BUCKETS) {
+    const byRate = new Map();
+    for (const p of periods.filter((x) => x.type === key)) {
+      if (!byRate.has(p.tariff)) byRate.set(p.tariff, { key, label, colour, rate: p.tariff, windows: [], charge: false, periods: [] });
+      const slot = byRate.get(p.tariff);
+      slot.windows.push({ start: p.start, end: p.end });
+      slot.charge = slot.charge || p.allow_battery_charging;
+      slot.periods.push(p);
+    }
+    out.push(...[...byRate.values()].sort((a, b) => b.rate - a.rate));
+  }
+  return out;
+}
+
+// Feed-in slots are named by rate across the whole plan, so "Export 1" is the best-paid one wherever it appears
+function v3ExportSlots(periods, rates) {
+  const slots = new Map();
+  for (const p of periods) {
+    const rank = rates.indexOf(p.tariff);
+    const k = [p.tariff, p.limit_type, p.limit_kwh, p.excess_tariff, p.allow_battery_export, p.battery_limit_pct].join("|");
+    if (!slots.has(k)) {
+      slots.set(k, {
+        label: `Export ${rank + 1}`, colour: EXPORT_COLOURS[rank % EXPORT_COLOURS.length], rate: p.tariff, windows: [],
+        limit: p.limit_type, cap: p.limit_type === "fixed" ? p.limit_kwh : 0, allowance: p.limit_kwh,
+        excess: p.excess_tariff ?? 0, monthly: p.limit_reset === "billing_period_daily_average",
+        battery: !!p.allow_battery_export, floor: p.battery_limit_pct,
+      });
+    }
+    slots.get(k).windows.push({ start: p.start, end: p.end });
+  }
+  return [...slots.values()].sort((a, b) => b.rate - a.rate);
+}
+
+// The plan's schedules: the days and months whose times and rates are the same. A v2 plan has one, "Every day".
+function schedulesOf(doc) {
+  if (doc.version !== 3) {
+    const e = doc.entities;
+    return [{ label: "Every day", days: [0, 1, 2, 3, 4, 5, 6], months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], imp: importSlots(e), exp: exportSlots(e) }];
+  }
+  const groups = new Map();
+  for (let d = 0; d < 7; d++) {
+    for (let m = 1; m <= 12; m++) {
+      const imp = doc.import_periods.filter((p) => appliesOn(p, d, m));
+      const exp = doc.export_periods.filter((p) => appliesOn(p, d, m));
+      // grouped by what's priced (not by period id), so days with the same times and rates are one schedule
+      const strip = ({ id, days, months, ...rest }) => JSON.stringify(rest);
+      const key = [...imp.map(strip).sort(), "|", ...exp.map(strip).sort()].join(",");
+      if (!groups.has(key)) groups.set(key, { combos: [], imp, exp });
+      groups.get(key).combos.push([d, m]);
+    }
+  }
+  const rates = [...new Set(doc.export_periods.map((p) => p.tariff))].sort((a, b) => b - a);
+  const out = [];
+  for (const g of groups.values()) {
+    for (const [ds, ms] of productRows(g.combos)) out.push({ label: whenText(ds, ms), days: ds, months: ms, imp: v3ImportSlots(g.imp), exp: v3ExportSlots(g.exp, rates) });
+  }
+  return out.sort((a, b) => a.months[0] - b.months[0] || a.days[0] - b.days[0]);
+}
+
 // When feed-in is paid (rate > 0): kind "all" (every minute), "limited" (some) or "none", the paid windows as
 // text, and the paid hours for sorting
 // Plan types, as the plan library names them (its engine's plan_types; the import puts them in index.json). Controlled
@@ -254,20 +378,32 @@ function feedIn(exp) {
   return { kind: "limited", text, hours: minutes / 60 };
 }
 
+// Feed-in hours over every schedule: all day only if every schedule pays all day
+function feedInAll(sch) {
+  const each = sch.map((s) => feedIn(s.exp));
+  if (each.every((f) => f.kind === "all")) return each[0];
+  if (each.every((f) => f.kind === "none")) return each[0];
+  const texts = [...new Set(each.map((f) => f.text))];
+  return { kind: "limited", text: texts.length === 1 ? texts[0] : "Varies by day or season", hours: Math.min(...each.map((f) => f.hours)) };
+}
+
 function summarise(doc) {
-  const e = doc.entities;
-  const imp = importSlots(e);
-  const exp = exportSlots(e);
-  const rate = (k) => imp.find((s) => s.key === k)?.rate ?? null;
+  const sch = schedulesOf(doc);
+  const imp = sch.flatMap((s) => s.imp);
+  const exp = sch.flatMap((s) => s.exp);
+  // the dearest rate of each type, across days and seasons
+  const rate = (k) => { const r = imp.filter((s) => s.key === k).map((s) => s.rate); return r.length ? Math.max(...r) : null; };
   const free = imp.find((s) => s.key === "free");
+  const freeEveryDay = sch.every((s) => s.imp.some((x) => x.key === "free"));
   return {
     peak: rate("peak"),
     shoulder: rate("shoulder"),
     offpeak: rate("offpeak"),
-    free: free ? windowText(free.windows[0]) : null,
+    free: free ? windowText(free.windows[0]) + (freeEveryDay ? "" : " (some days)") : null,
     fit: exp.length ? Math.max(...exp.map((s) => s.rate)) : 0,
-    feedIn: feedIn(exp),
-    supply: e["input_number.electricity_provider_daily_charge"],
+    feedIn: feedInAll(sch),
+    supply: doc.version === 3 ? doc.supply_charge : doc.entities["input_number.electricity_provider_daily_charge"],
+    schedules: sch.length,
     features: {
       free: !!free,
       grid: imp.some((s) => s.key !== "free" && s.charge),
@@ -279,7 +415,14 @@ function summarise(doc) {
 }
 
 // ---------- shared views ----------
-function timeline(slots) {
+// One bar per schedule: rows = [{ label, slots }] ("Every day" for a v2 plan)
+function timeline(rows) {
+  return h("div", { class: "timeline" },
+    rows.map((r) => h("div", { class: "tl-row" }, h("div", { class: "tl-label" }, r.label), timelineBar(r.slots))),
+    h("div", { class: "tl-axis" }, h("div"), h("div", {}, ...["00:00", "06:00", "12:00", "18:00", "24:00"].map((t) => h("span", {}, t)))));
+}
+
+function timelineBar(slots) {
   const owner = new Array(1440).fill(null);
   for (const s of slots) for (const w of s.windows) for (const [a, b] of minutesOfWindow(w)) {
     for (let m = a; m < b; m++) owner[m] = s;
@@ -298,13 +441,13 @@ function timeline(slots) {
     }, width > 6 && s ? h("span", {}, s.label) : null));
     start = m;
   }
-  return h("div", { class: "timeline" },
-    h("div", { class: "tl-row" }, h("div", { class: "tl-label" }, "Every day"), bar),
-    h("div", { class: "tl-axis" }, h("div"), h("div", {}, ...["00:00", "06:00", "12:00", "18:00", "24:00"].map((t) => h("span", {}, t)))));
+  return bar;
 }
 
 function legend(slots) {
-  return h("div", { class: "legend" }, slots.map((s) => h("span", {}, h("i", { style: `background:${s.colour}` }), `${s.label} ${cents(s.rate)}`)));
+  const seen = new Map();
+  for (const s of slots) seen.set(`${s.label}|${s.rate}`, s);
+  return h("div", { class: "legend" }, [...seen.values()].map((s) => h("span", {}, h("i", { style: `background:${s.colour}` }), `${s.label} ${cents(s.rate)}`)));
 }
 
 // Status badges; the plan page adds the feature badges ({ features: true }), the list's Status column doesn't
@@ -556,6 +699,37 @@ function controlSettings(e, imp, exp) {
   return h("ul", { class: "settings" }, items.map((t) => h("li", {}, t)));
 }
 
+// v3: the same settings in words, saying on which days and in which months each applies
+function controlSettingsV3(sch) {
+  const items = [];
+  const many = sch.length > 1;
+  const where = new Map();  // one line per setting, with the schedules it holds in
+  const add = (text, sc) => { if (!where.has(text)) where.set(text, []); where.get(text).push(sc); };
+  for (const sc of sch) {
+    const free = sc.imp.filter((s) => s.key === "free");
+    for (const f of free) {
+      const p = f.periods[0];
+      add(`Free window ${f.windows.map(windowText).join(", ")}: charge the battery from the grid` +
+        (p.import_limit_kwh ? `, up to ${p.import_limit_kwh} kWh a day (then ${cents(p.excess_tariff || 0)}/kWh)` : "") +
+        (p.restrict_battery_discharge ? `; battery use restricted while under ${p.battery_restrict_under_pct}%` : ""), sc);
+    }
+    const charging = sc.imp.filter((s) => s.key !== "free" && s.charge);
+    add(charging.length
+      ? `Grid charging allowed in ${charging.map((s) => `${s.label.toLowerCase()} ${cents(s.rate)}, ${s.windows.map(windowText).join(", ").replace(/^All day$/, "all day")}`).join(" and ")}`
+      : free.length ? "No grid charging outside the free window" : "No grid charging: the rates don't leave enough margin", sc);
+    for (const x of sc.exp) {
+      const per = x.monthly ? "a day on average over the billing period" : "a day";
+      const times = x.windows.map(windowText).join(", ");
+      if (x.limit === "tiered") add(`${x.label} (${times}): ${cents(x.rate)} for the first ${x.allowance} kWh ${per}, ` +
+        (x.excess ? `then ${cents(x.excess)}; exports go on after the allowance` : "then nothing; exports go on after the allowance, unpaid"), sc);
+      if (x.battery) add(`${x.label} (${times}, ${cents(x.rate)}): export from the battery down to ${x.floor}%`, sc);
+    }
+  }
+  for (const [text, schs] of where) items.push(`${text}${many && schs.length < sch.length ? ` (${whenOf(schs, sch)})` : ""}.`);
+  if (!sch.some((sc) => sc.exp.some((x) => x.battery))) items.push("No battery export to the grid: feed-in is from solar only, as no feed-in window pays enough to sell stored energy.");
+  return h("ul", { class: "settings" }, items.map((t) => h("li", {}, t)));
+}
+
 function availability(p, code) {
   const excluded = p.excluded_postcodes;
   if (p.source === "hand") {
@@ -593,26 +767,36 @@ async function renderPlan(state, file, params) {
   const planName = planParts(p).name;
   document.title = `${p.doc.provider}: ${planName} - Energy Manager`;
   const e = p.doc.entities;
-  const imp = importSlots(e);
-  const exp = exportSlots(e);
+  const sch = schedulesOf(p.doc);
+  const many = sch.length > 1;
+  const imp = sch.flatMap((x) => x.imp);
+  const exp = sch.flatMap((x) => x.exp);
   const copyBtn = h("button", { class: "btn" }, "Copy label");
   copyBtn.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(p.label); copyBtn.textContent = "Copied"; } catch { copyBtn.textContent = "Copy failed"; }
     setTimeout(() => { copyBtn.textContent = "Copy label"; }, 1500);
   });
 
-  const importRows = imp.map((s) => h("tr", {},
-    h("td", {}, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
+  // With several schedules (v3: weekdays, weekends, seasons), each row says when it applies
+  const daysCell = (label) => (many ? [h("td", {}, label)] : []);
+  const importRows = rowsAcross(sch, "imp", (s) => [s.label, s.rate, s.windows.map(windowText), s.charge].join("|"))
+    .map(({ slot: s, when }) => h("tr", {},
+      h("td", { class: "nowrap" }, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
+      ...daysCell(when),
+      h("td", { class: "num" }, cents(s.rate)),
+      h("td", {}, s.windows.map(windowText).join(", ")),
+      h("td", {}, s.charge ? "Yes" : "No")));
+  const exportRows = rowsAcross(sch, "exp", (s) => [s.label, s.rate, s.windows.map(windowText), s.limit, s.allowance, s.excess, s.battery, s.floor].join("|"))
+    .map(({ slot: s, when }) => h("tr", {},
+    h("td", { class: "nowrap" }, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
+    ...daysCell(when),
     h("td", { class: "num" }, cents(s.rate)),
     h("td", {}, s.windows.map(windowText).join(", ")),
-    h("td", {}, s.charge ? "Yes" : "No")));
-  const exportRows = exp.map((s) => h("tr", {},
-    h("td", {}, h("i", { class: "dot", style: `background:${s.colour}` }), s.label),
-    h("td", { class: "num" }, cents(s.rate)),
-    h("td", {}, windowText(s.windows[0])),
     h("td", {}, s.limit === "tiered" ? `${s.allowance} kWh, then ${s.excess ? cents(s.excess) : "unpaid"}`
       : s.limit === "fixed" && s.cap ? `${s.cap} kWh, then stops` : "–"),
     h("td", {}, s.battery ? `Yes, down to ${s.floor}%` : "No")));
+  const importHead = ["Period", ...(many ? ["Days"] : []), "Rate", "Times", "Grid charging"];
+  const exportHead = ["Slot", ...(many ? ["Days"] : []), "Rate", "Times", "Daily limit", "Battery export"];
 
   app.replaceChildren(...[
     h("p", {}, view.lastList
@@ -664,16 +848,18 @@ async function renderPlan(state, file, params) {
       p.types.includes("Demand") ? ". It has a demand charge, which Energy Manager doesn't include, so its bills will " +
         "be higher than Energy Manager shows." : "") : null,
     h("div", { class: "grid-2" },
-      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"), timeline(imp), legend(imp),
-        h("table", {}, h("thead", {}, h("tr", {}, ["Period", "Rate", "Times", "Grid charging"].map((t) => h("th", {}, t)))), h("tbody", {}, importRows))),
-      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Selling (feed-in)"), timeline(exp), legend(exp),
+      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Buying (import)"),
+        timeline(sch.map((x) => ({ label: x.label, slots: x.imp }))), legend(imp),
+        h("table", {}, h("thead", {}, h("tr", {}, importHead.map((t) => h("th", {}, t)))), h("tbody", {}, importRows))),
+      h("div", { class: "card" }, h("h2", { style: "margin-top:0" }, "Selling (feed-in)"),
+        timeline(sch.map((x) => ({ label: x.label, slots: x.exp }))), legend(exp),
         h("p", { class: "muted" }, h("b", {}, "Feed-in paid: "), p.sum.feedIn.kind === "all"
           ? "all day"
           : p.sum.feedIn.kind === "none" ? "never (no feed-in rate)" : `${p.sum.feedIn.text} only; nothing at other times`,
           p.sum.feedIn.kind !== "none" && exp.some((s) => s.limit === "fixed" && s.cap > 0 && s.rate > 0) ? ". A daily cap stops exports in a capped slot." : "."),
-        h("table", {}, h("thead", {}, h("tr", {}, ["Slot", "Rate", "Times", "Daily limit", "Battery export"].map((t) => h("th", {}, t)))), h("tbody", {}, exportRows)))),
+        h("table", {}, h("thead", {}, h("tr", {}, exportHead.map((t) => h("th", {}, t)))), h("tbody", {}, exportRows)))),
     h("div", { class: "card", style: "margin-top:16px" }, h("h2", { style: "margin-top:0" }, "What Energy Manager will do"),
-      controlSettings(e, imp, exp),
+      p.doc.version === 3 ? controlSettingsV3(sch) : controlSettings(e, imp, exp),
       h("p", { class: "muted small" }, "These are the plan's starting settings. You can change them in Energy Manager after importing.")),
     h("details", {}, h("summary", {}, "Energy Manager file (JSON)"), h("pre", { class: "json" }, JSON.stringify(p.doc, null, 2)))]
     .filter(Boolean));
@@ -718,13 +904,24 @@ async function renderAbout() {
     charge_cost_from: "solar_when_no_grid_charging" };
   const cents = (d) => `${Math.round(d * 100)}c`;
   const repo = "https://github.com/ha-energymanager/energy-manager-tariffs";
+  // v3 (main-v3): periods with days and months; v2: the helper slots, the same times every day
+  const v3 = lib.plan_file_version === 3;
+  const checked = `Every plan here is checked against that${c.hand_problems ? `: ${c.hand_problems} fail` : " and passes"}.`;
   const canHold = [h("h2", {}, "What Energy Manager can hold"),
-    h("ul", {},
-      li("One rate each for peak, shoulder and off-peak, with up to 3 time windows each; one extra \"additional\" window; one free window."),
-      li("Up to 3 feed-in windows, each with its own rate, and a daily kWh cap after which exports stop."),
-      li("The same times every day of the year."),
-      li("Import times must cover the whole day once, with no gaps or overlaps, and so must feed-in times. " +
-        `Every plan here is checked against that${c.hand_problems ? `: ${c.hand_problems} fail` : " and passes"}.`))];
+    v3
+      ? h("ul", {},
+        li("Import periods, each with its own rate and times, and the days of the week and months it applies to: " +
+          "weekday and weekend rates, and seasons."),
+        li("Feed-in periods the same way, each with its own rate, an optional daily allowance and the rate after it."),
+        li("Free windows, with an optional daily allowance and the rate after it."),
+        li("On every day of the week in every month, import times must cover the whole day once, with no gaps or " +
+          `overlaps, and so must feed-in times. ${checked}`),
+        li("Older plans (plan file version 2) keep working: they have the same times every day of the year."))
+      : h("ul", {},
+        li("One rate each for peak, shoulder and off-peak, with up to 3 time windows each; one extra \"additional\" window; one free window."),
+        li("Up to 3 feed-in windows, each with its own rate, and a daily kWh cap after which exports stop."),
+        li("The same times every day of the year."),
+        li(`Import times must cover the whole day once, with no gaps or overlaps, and so must feed-in times. ${checked}`))];
   if (!lib.converted) {
     document.getElementById("app").replaceChildren(h("div", { class: "prose" },
       h("h1", {}, "About these plans"),
@@ -776,15 +973,19 @@ async function renderAbout() {
     ...canHold,
     h("h2", {}, "When a plan is simplified"),
     h("ul", {},
-      li(`Different weekend times: the weekday times are used.`),
-      li(`Seasonal times: the season covering ${month} is used.`),
+      v3 ? null : li(`Different weekend times: the weekday times are used.`),
+      v3 ? null : li(`Seasonal times: the season covering ${month} is used.`),
       li("Block rates (e.g. the first 15 kWh a day at one price): the first rate is used."),
-      li("A capped free window: Energy Manager has no field for the rate after the cap."),
+      li("A free window's allowance with no published rate after it: the rate after it is taken as 0."),
       li("Demand charges are left out; they don't change the time-of-use rates.")),
     h("h2", {}, "Battery settings"),
     h("ul", {},
-      li("With a free window, the battery charges from the grid there and nowhere else."),
-      li(`Without one, grid charging is allowed in the cheapest period when peak costs at least ${cents(rules.grid_charge_min_spread)} more.`),
+      v3
+        ? li("On a day with a free window, the battery charges from the grid there and nowhere else.")
+        : li("With a free window, the battery charges from the grid there and nowhere else."),
+      v3
+        ? li(`On other days, grid charging is allowed in that day's cheapest period when the plan's dearest rate costs at least ${cents(rules.grid_charge_min_spread)} more.`)
+        : li(`Without one, grid charging is allowed in the cheapest period when peak costs at least ${cents(rules.grid_charge_min_spread)} more.`),
       li(`Battery export is turned on only in a feed-in window that pays at least ${cents(rules.battery_export_min_rate)} a kWh ` +
         `and more than the stored energy cost, after 10% battery losses and 5c a kWh for battery wear, down to ${rules.battery_floor}% charge. ` +
         "Elsewhere feed-in is from solar only, at whatever it pays."),
