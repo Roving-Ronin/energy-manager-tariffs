@@ -1,0 +1,27 @@
+{
+  "_comment": "Energy Manager settings a hand-made plan chose differently from the converter's rules. import_uta.py applies them to every converted version of the plan (matched by retailer, plan, state and network, not date or plan ID), so they carry over to next year's version. Slot numbers are the converter's (export_1 is the best-paid feed-in window). Add one only with a reason.",
+  "overrides": [
+    {
+      "retailer": "GloBird Energy",
+      "plan": "SOLARPLUS (Flexible Energy)",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "why": "Hand-made plan (2026-07): no grid charging in the off-peak window.",
+      "settings": {
+        "input_boolean.other_offpeak_bat_1": false
+      }
+    },
+    {
+      "retailer": "OVO Energy",
+      "plan": "The Free 4 Plan",
+      "state": "QLD",
+      "dnsp": "Energex",
+      "why": "OVO's fair-use limit on the free window is 24 kWh a day (EM developer, upstream PR #25). It isn't a billing cap: energy past it is still free (excess 0), but going over it often can trigger a review, so Energy Manager stops force-importing at 24 kWh. Energy Made Easy doesn't list it.",
+      "settings": {
+        "input_boolean.other_free_import_limit": true,
+        "input_number.other_free_kwh": 24,
+        "input_number.other_free_excess_tariff": 0
+      }
+    }
+  ]
+}

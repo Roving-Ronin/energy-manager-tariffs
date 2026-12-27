@@ -1,0 +1,7 @@
+# zizmor (https://docs.zizmor.sh/): security audit of the GitHub workflows.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        # Actions are pinned by tag and kept current by Dependabot (.github/dependabot.yml), rather than by commit hash.
+        "*": ref-pin

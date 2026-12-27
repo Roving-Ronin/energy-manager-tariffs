@@ -1,0 +1,31 @@
+{
+  "format": "em_catalogue_filters",
+  "version": 1,
+  "about": "Which converted plans the weekly import (import_uta.py) leaves out of this branch's catalogue. Set a value to true to leave those plans out, false to let them in; the next import applies it. Hand-made and submitted plans are never filtered. Each branch has its own copy: main-v2 leaves out what plan-file v2 can't hold exactly, and main-v3 will let those plans in once v3 can hold them.",
+  "leave_out_plan_types": {
+    "about": "A plan is left out if any of its types is set to true. Single Rate, Time of Use, Demand and EV Plan are the library's plan types. The rest are what Energy Manager can't hold exactly: Weekend Rates = weekend rates differ from weekdays; Seasonal Rates = rates change with the season; Block Tiers = the price changes after so many kWh a day; Shared Feed-in Cap = one feed-in allowance split over two windows; Free Cap Rate Unknown = a free-window allowance with no published rate after it. Demand covers the demand charge EM doesn't model. Business = plans for business customers (Energy Manager's users are residential; Justin, 2026-12-04). Controlled Load = plans with a controlled-load tariff (Energy Manager has no controlled-load setting, so these stay out even when set to false: the converter refuses them).",
+    "Single Rate": false,
+    "Time of Use": false,
+    "Demand": true,
+    "EV Plan": false,
+    "Weekend Rates": true,
+    "Seasonal Rates": true,
+    "Block Tiers": true,
+    "Shared Feed-in Cap": true,
+    "Free Cap Rate Unknown": true,
+    "Business": true,
+    "Controlled Load": true
+  },
+  "leave_out_retailers": {
+    "about": "Retailers (the AER's brand name, as in the plan label) whose converted plans are left out, e.g. \"Example Energy\": \"why\".",
+    "list": {}
+  },
+  "leave_out_plan_ids": {
+    "about": "Single plans left out by plan ID, e.g. \"ABC123456MRE1\": \"why\".",
+    "list": {}
+  },
+  "always_include_plan_ids": {
+    "about": "Plans let in by plan ID even when a switch above would leave them out, e.g. a plan whose weekend rates are close enough. \"ABC123456MRE1\": \"why\".",
+    "list": {}
+  }
+}

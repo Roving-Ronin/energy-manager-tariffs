@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Energy Manager questions, setup help and bugs
+    url: https://github.com/ha-energymanager/ha-energymanager
+    about: This repository only holds the tariff plan catalogue. Ask about Energy Manager itself in its own repository.
+  - name: Browse the plan library
+    url: https://ha-energymanager.github.io/energy-manager-tariffs/
+    about: Every plan in the catalogue, with its times, rates and battery settings, and the label to pick in Energy Manager.
+  - name: How to add a plan
+    url: https://github.com/ha-energymanager/energy-manager-tariffs/blob/main/CONTRIBUTING.md
+    about: Export the plan from Energy Manager, then use the Plan submission form.

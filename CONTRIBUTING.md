@@ -1,6 +1,46 @@
 # Contribution guidelines — tariff format v2
 This repository is strictly used to populate Energy Manager with a list of easily imported Electricity Plans from the Australian market.  It is important that the correct format is followed if you wish to contribute.
 
+Most plans in this catalogue are converted each week from the Utility Tariff Assistant library (Energy Made Easy
+data), so search the [plan browser](https://ha-energymanager.github.io/energy-manager-tariffs/) first. Submit a plan
+when it isn't there, or when you've tuned its battery settings in a way others would want.
+
+## The easy way: submit a plan with the form
+1) Create the plan in Energy Manager 2.2 or later and press **Export**. The file is saved in `/config/www/energy-manager/tariffs/export`.
+2) Open a new issue and choose **Plan submission**. Fill in the retailer, plan name, state, network and the date
+   the rates start, and paste the whole exported file.
+3) A workflow builds the plan file and its `index.json` entry from your answers (you don't need to edit `x`,
+   `202x-xx-xx` or the `name`), runs the checks below, and opens a pull request. If a check fails it comments on
+   your issue with what to fix: edit the issue and it runs again.
+
+The repository setting *Allow GitHub Actions to create and approve pull requests* must be on for the workflow to
+open the pull request.
+
+## What every plan is checked for
+Every pull request and push that touches `tariffs/` runs `scripts/check_catalogue.py`:
+
+- The file is Energy Manager's format (`energy_manager_custom_tariff`, version 2) with exactly its 96 settings, each
+  the right type and within Energy Manager's ranges (rates $0 to $1 per kWh including GST, kWh 0 to 100, battery
+  0 to 100 %, supply $0 to $10 a day), times as `HH:MM:SS`.
+- Feed-in limits follow the v2 rules below: `fixed` has the limit switch on and a cap, `tiered` has it off with an
+  allowance above 0 and an excess rate, and the limit type and reset are one of the allowed values.
+- The enabled import windows cover all 24 hours with no overlap, and so do the enabled feed-in windows (Energy
+  Manager's own check).
+- No template fillers are left: `x`, `202x-…`, `xx:xx:xx`, `{provider}` and so on. Dates are real dates.
+- `name` matches the `index.json` label (not "Refresh tariff catalogue" or another menu entry), and the index entry's
+  retailer, plan, state, network and dates match the file's.
+- The state and network are Energy Manager's (e.g. `Essential Energy`, `Endeavour`, `Ausnet`) and the network
+  serves that state.
+- The retailer is spelt as on the AER's list (Energy Made Easy), e.g. `GloBird Energy`, `OVO Energy`. Plans already
+  in the catalogue under older spellings are allowed until they expire.
+- The file name follows `{Retailer}-{Plan}-{State}-{Network}-{YYYYMMDD}.json` (letters and digits only in each part),
+  and labels and file names are unique.
+
+Run the same checks yourself with `python3 scripts/check_catalogue.py --uta-repo ../Utility-Tariff-Assistant`.
+Changing the scripts? `ruff check .` and `python3 -m pytest -q` run on every pull request too.
+
+## The manual way
+
 ## Requirements
 
 Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tariffs/index.json` and individual tariff files must have numeric `"version": 2`. The legacy `main` branch remains unchanged for Energy Manager 2.1.x; do not submit v2 definitions there.
@@ -18,11 +58,18 @@ Use Energy Manager 2.2 or later and submit contributions to `main-v2`. Both `tar
       "state": "{state}",
       "dnsp": "{dnsp}",
       "effective_from": "{start_date}",
-      "source_checked": "{date_now}"
+      "source_checked": "{date_now}",
+      "max_export_rate": {best_feed_in}
     }
 ```
 
+`max_export_rate` is the best feed-in rate the plan pays, in $/kWh: the highest rate of an enabled export slot (or the rate after a tiered allowance, if that's higher), 0 when none pays. The checks compare it with the plan file.
+
 Note, follow the format of existing plan details if you are unsure what to add.
+
+Optional: `"limitations": ["weekend_rates", "demand_charge"]` lists what Energy Manager can't hold exactly in the plan (`weekend_rates`, `seasonal_rates`, `block_tiers`, `demand_charge`, `shared_feed_in_cap`, `free_cap_rate_unknown`). Leave it out when there's nothing. On `main-v2` the weekly import leaves out converted plans with any limitation (`scripts/catalogue_filters.json`); hand-made plans are never filtered.
+
+Optional: `"excluded_postcodes": ["2580", "2581"]` lists postcodes on the plan's network where it isn't sold (sorted, 4-digit strings). Leave it out when the plan is sold across the whole network. Energy Manager hides the plan when its postcode setting (`input_text.postcode`) is one of them.
 
 ### Step 3: Create a new json file specifically for the electricity plan
 1) Create a new file in `tariffs/{state}/` named according to the following pattern: `{provider}-{plan}-{state}-{dnsp}-{start_date_short}.json`. Use one uppercase state folder (`ACT`, `NSW`, `QLD`, `SA`, `TAS`, or `VIC`) matching the plan\u0027s `state` field. The index `file` value is the relative path from `tariffs/`, including the state folder, with no leading slash. Do not add flat plan files.

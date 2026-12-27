@@ -1,0 +1,6 @@
+{
+  "_about": "The plan library the catalogue is converted from. Change these when the library is renamed or moves: the workflows check out 'repository' (always its main branch: 'branch' is only used for links), and the plan browser and import report link and name it. The scripts find the library's engine under any custom_components/*/engine, so a renamed integration folder needs no change here.",
+  "name": "Utility Tariff Assistant",
+  "repository": "Roving-Ronin/Utility-Tariff-Assistant",
+  "branch": "main"
+}
