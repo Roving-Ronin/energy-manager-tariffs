@@ -1,0 +1,166 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "Indigo Power - Retail - Energy Shapers Plan (IPR1200259MRE1) - NSW - Essential Energy - 2026-09-30",
+  "provider": "Indigo Power",
+  "plan": "Retail - Energy Shapers Plan (IPR1200259MRE1)",
+  "state": "NSW",
+  "dnsp": "Essential Energy",
+  "effective_from": "2026-09-30",
+  "source_checked": "2026-12-02",
+  "supply_charge": 2.7467,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "17:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.4389,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "07:00:00",
+      "end": "17:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3762,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_2",
+      "type": "shoulder",
+      "start": "20:00:00",
+      "end": "22:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3762,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_1",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "07:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.2783,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_2",
+      "type": "offpeak",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "tariff": 0.2783,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_3",
+      "type": "offpeak",
+      "start": "22:00:00",
+      "end": "00:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.2783,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "17:00:00",
+      "end": "20:00:00",
+      "tariff": 0.134,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    },
+    {
+      "id": "export_2",
+      "start": "15:00:00",
+      "end": "17:00:00",
+      "tariff": 0.031,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    },
+    {
+      "id": "export_3",
+      "start": "20:00:00",
+      "end": "10:00:00",
+      "tariff": 0.031,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    },
+    {
+      "id": "export_4",
+      "start": "10:00:00",
+      "end": "15:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

@@ -1,8 +1,55 @@
-# Energy Manager tariff templates — v2
+# Energy Manager tariff templates — v3
 
-This branch is for Energy Manager 2.2+ only. Legacy clients use the original `main` branch.
+This branch (`main-v3`) is for Energy Manager releases that read plan file version 3. Energy Manager 2.2 uses
+`main-v2`; 2.1.x and older use the original `main` branch.
 
-Catalogue and tariff file versions are 2. All existing entity keys remain required. Each export period N (1–3) adds:
+The catalogue index is version 3, and every entry says its plan file's version (`"version": 3` or `2`). Plans
+converted from the library are version 3; plans made by hand in Energy Manager stay version 2, which version 3 still
+reads.
+
+## Plan file v3
+
+A version 3 plan lists its import and feed-in **periods**. Each period has its own rate and times, and can say on
+which days of the week (`days`: `mon` … `sun`) and in which months (`months`: 1–12) it applies. A period without
+`days` applies every day; one without `months` applies all year. That holds weekday and weekend rates, seasonal
+rates, and any number of windows.
+
+```json
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "Origin Energy - Weekend Shift (ORI1221934MRE1) - NSW - Ausgrid - 2026-12-01",
+  "provider": "Origin Energy", "plan": "Weekend Shift (ORI1221934MRE1)", "state": "NSW", "dnsp": "Ausgrid",
+  "effective_from": "2026-12-01", "source_checked": "2026-12-02",
+  "supply_charge": 1.5873,
+  "import_periods": [
+    {"id": "peak_1", "type": "peak", "start": "00:00:00", "end": "00:00:00", "days": ["mon", "tue", "wed", "thu", "fri"],
+     "tariff": 0.3322, "allow_battery_charging": false, "restrict_battery_discharge": false, "battery_restrict_under_pct": 0},
+    {"id": "offpeak_1", "type": "offpeak", "start": "00:00:00", "end": "00:00:00", "days": ["sat", "sun"],
+     "tariff": 0.1661, "allow_battery_charging": true, "restrict_battery_discharge": false, "battery_restrict_under_pct": 0}
+  ],
+  "export_periods": [
+    {"id": "export_1", "start": "00:00:00", "end": "00:00:00", "tariff": 0.03, "allow_battery_export": false,
+     "battery_limit_pct": 100, "limit_type": "none", "limit_kwh": 0, "excess_tariff": 0, "limit_reset": "local_day"}
+  ],
+  "settings": {"free_force_import": false}
+}
+```
+
+- **Times:** start = end is all day; an end before the start runs past midnight, and the part after midnight belongs
+  to the day the period starts on.
+- **Import types:** `peak`, `shoulder`, `offpeak`, `additional` or `free`. A free period's tariff is 0, with
+  `import_limit_kwh` (its daily allowance, or `null` for none) and `excess_tariff` (the rate once it's used).
+- **Feed-in limits:** as version 2 below (`none`, `fixed`, `tiered`, with `limit_kwh`, `excess_tariff` and
+  `limit_reset`). Periods that share one daily allowance carry the same `allowance_group`.
+- **The 24-hour rule:** on every day of the week in every month, the import periods that apply must cover the whole
+  day once, with no gaps or overlaps, and so must the feed-in periods.
+
+The full rules are in [CONTRIBUTING.md](CONTRIBUTING.md#plan-file-v3).
+
+## Plan file v2 (hand-made plans)
+
+Version 2 files are Energy Manager's helper settings. All existing entity keys remain required. Each export period N (1–3) adds:
 
 - `input_select.other_export_N_limit_type`: `none`, `fixed`, or `tiered`.
 - `input_number.other_export_N_excess_tariff`: AUD/kWh, including zero.
@@ -51,6 +98,7 @@ them.
 Most plans arrive from the library each week, so check the plan browser first.
 
 Export the plan from Energy Manager 2.2 or later, then open a new issue with the **Plan submission** form and paste the export.
+Submissions are version 2 plans and go to `main-v2`; this branch takes them as they are.
 A workflow builds the plan file and its `index.json` entry, checks it, and opens a pull request (or comments on the
 issue with what to fix). Every change to `tariffs/` is checked by `.github/workflows/validate-tariffs.yml`
 (see [scripts/VALIDATION.md](scripts/VALIDATION.md)) and by `.github/workflows/check-plans.yaml`: Energy
@@ -58,7 +106,8 @@ Manager's format and ranges, 24-hour coverage, no leftover template values (`x`,
 match, Energy Manager's network names and the AER's retailer names. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 The page is built by `scripts/build_em_catalogue.py` and published by `.github/workflows/pages.yaml` whenever
-`tariffs/` changes. The postcode lookup uses [`postcodes.json`](postcodes.json): each postcode's networks (with
+`tariffs/` changes on `main-v2`; on this branch it's built as a check, not published. Version 3 plans show one
+timeline row per set of days and months (for example "Mon–Fri, Nov–Mar"). The postcode lookup uses [`postcodes.json`](postcodes.json): each postcode's networks (with
 Energy Manager's names) and how many plans Energy Made Easy lists there, from the AER's Energy Product Reference Data.
 The weekly import copies it from the [Utility Tariff Assistant](https://github.com/Roving-Ronin/Utility-Tariff-Assistant)
 library, so anything that needs postcodes, Energy Manager included, can read it from this repository. A converted plan's
@@ -72,4 +121,5 @@ python3 -m http.server -d _build/site 8000
 
 `--convert` adds a preview of the next import (every plan the library would convert) to the build. Building needs
 the library's pricing engine: `pip install -r ../Utility-Tariff-Assistant/requirements_engine.txt`. The conversion
-rules are in [CLAUDE.md](CLAUDE.md).
+rules are in [CLAUDE.md](CLAUDE.md). To check the version 3 converter against the library's own engine (every plan,
+every weekday and month), run `python3 scripts/verify_v3.py --uta-repo ../Utility-Tariff-Assistant`.

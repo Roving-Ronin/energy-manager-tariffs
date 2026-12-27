@@ -1,0 +1,73 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "GloBird Energy - ZEROHERO (Flexible Rate) (electricity) (GLO764991MR) - VIC - Ausnet - 2026-06-30",
+  "provider": "GloBird Energy",
+  "plan": "ZEROHERO (Flexible Rate) (electricity) (GLO764991MR)",
+  "state": "VIC",
+  "dnsp": "Ausnet",
+  "effective_from": "2026-06-30",
+  "source_checked": "2026-12-04",
+  "supply_charge": 1.485,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "16:00:00",
+      "end": "23:00:00",
+      "tariff": 0.44,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "15:00:00",
+      "end": "16:00:00",
+      "tariff": 0.33,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_2",
+      "type": "shoulder",
+      "start": "23:00:00",
+      "end": "12:00:00",
+      "tariff": 0.33,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "free_1",
+      "type": "free",
+      "start": "12:00:00",
+      "end": "15:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": 50.0,
+      "excess_tariff": 0.275
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": false
+  }
+}

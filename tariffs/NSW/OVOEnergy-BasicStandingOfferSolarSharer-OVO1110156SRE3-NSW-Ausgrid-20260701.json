@@ -1,0 +1,129 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "OVO Energy - Basic Standing Offer (Solar Sharer) (OVO1110156SRE3) - NSW - Ausgrid - 2026-07-01",
+  "provider": "OVO Energy",
+  "plan": "Basic Standing Offer (Solar Sharer) (OVO1110156SRE3)",
+  "state": "NSW",
+  "dnsp": "Ausgrid",
+  "effective_from": "2026-07-01",
+  "source_checked": "2026-12-02",
+  "supply_charge": 1.76411,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "15:00:00",
+      "end": "21:00:00",
+      "months": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "tariff": 0.63718,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "00:00:00",
+      "end": "11:00:00",
+      "tariff": 0.2756,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_2",
+      "type": "shoulder",
+      "start": "14:00:00",
+      "end": "15:00:00",
+      "months": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "tariff": 0.2756,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_3",
+      "type": "shoulder",
+      "start": "14:00:00",
+      "end": "00:00:00",
+      "months": [
+        4,
+        5,
+        9,
+        10
+      ],
+      "tariff": 0.2756,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_4",
+      "type": "shoulder",
+      "start": "21:00:00",
+      "end": "00:00:00",
+      "months": [
+        1,
+        2,
+        3,
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "tariff": 0.2756,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "free_1",
+      "type": "free",
+      "start": "11:00:00",
+      "end": "14:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": null,
+      "excess_tariff": 0
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.0,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": true
+  }
+}

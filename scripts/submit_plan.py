@@ -50,8 +50,8 @@ def build(sub: dict, today: str):
     for k, v in fields.items():
         if not v:
             raise ValueError(f"the form's {k.replace('_', ' ')} is empty")
-    if doc.get("version") != cc.RULES["version"]:
-        raise ValueError(f"the export is version {doc.get('version')!r}; plans now need version {cc.RULES['version']}, "
+    if doc.get("version") != cc.ENTITIES_VERSION:
+        raise ValueError(f"the export is version {doc.get('version')!r}; plans now need version {cc.ENTITIES_VERSION}, "
                          "from Energy Manager 2.2 or later (its export adds the feed-in limit settings)")
     checked = doc.get("source_checked")
     if not (isinstance(checked, str) and cc.parse_date(checked)):
@@ -66,7 +66,7 @@ def build(sub: dict, today: str):
         entities["input_number.other_free_excess_tariff"] = 0
     label = cc.label_for(fields["retailer"], fields["plan"], fields["state"], fields["dnsp"], fields["effective_from"])
     plan = OrderedDict([
-        ("format", "energy_manager_custom_tariff"), ("version", cc.RULES["version"]), ("name", label),
+        ("format", "energy_manager_custom_tariff"), ("version", cc.ENTITIES_VERSION), ("name", label),
         ("provider", fields["retailer"]), ("plan", fields["plan"]), ("state", fields["state"]),
         ("dnsp", fields["dnsp"]), ("effective_from", fields["effective_from"]), ("source_checked", checked),
         ("entities", entities),
@@ -77,6 +77,8 @@ def build(sub: dict, today: str):
                          ("state", fields["state"]), ("dnsp", fields["dnsp"]),
                          ("effective_from", fields["effective_from"]), ("source_checked", checked),
                          ("max_export_rate", cc.max_export_rate(entities))])
+    if len(cc.PLAN_VERSIONS) > 1:  # a catalogue of several plan-file versions: the entry says its file's (main-v3)
+        entry["version"] = cc.ENTITIES_VERSION
     return plan, entry
 
 

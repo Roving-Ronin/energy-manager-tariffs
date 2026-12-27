@@ -194,7 +194,12 @@
       "billing_period_daily_average"
     ]
   },
-  "version": 2,
+  "version": 3,
+  "plan_versions": [
+    2,
+    3
+  ],
+  "_versions_about": "version: the index's. plan_versions: the plan files main-v3 holds (v2 hand-made plans, v3 converted ones; each index entry says which). The v3 period rules are in check_catalogue.py (check_periods), from the proposal agreed with the EM developer (2026-12-26).",
   "plan_types": {
     "_about": "Index plan_types, as the plan library's engine names them (utility-tariff-engine 0.6.0, plan_types.py), in its order. Controlled Load isn't here: those plans aren't converted (Justin, 2026-12-04).",
     "values": [

@@ -2,7 +2,15 @@ name: Import UTA plans
 
 # Brings the Utility Tariff Assistant library's plans into the catalogue (tariffs/, tariffs/index.json and
 # postcodes.json) with scripts/import_uta.py, weekly after UTA's own state imports, and by hand. No one has to
-# run checks first. It respects main-v2's branch protection rules:
+# run checks first.
+#
+# Which catalogue branches: the repository variable IMPORT_BRANCHES, a JSON list (default ["main-v2"]), e.g.
+# ["main-v2", "main-v3"]. Each branch's own scripts/catalogue_filters.json decides what its import writes (main-v2:
+# plan file v2; main-v3: v3). GitHub runs the schedule from the default branch's copy of this file, so that copy
+# must have this matrix for main-v3 to be imported weekly. The import of main-v2 goes to the PR "import/uta"; of any
+# other branch to "import/uta-<branch>".
+#
+# It respects the target branch's protection rules:
 #   - by default every import goes to the pull request "import/uta" (opened or updated), and Plan checks, Validate
 #     tariff catalogue, Tests, Security and Plan browser are started on its branch, so their results show on it;
 #   - with the repository variable IMPORT_AUTOMERGE = "true", an import that passed every check is set to merge by
@@ -10,8 +18,8 @@ name: Import UTA plans
 #     goes round them;
 #   - a check fails (check_catalogue.py inside the import, upstream's validate_tariffs.py, the tests): the PR says
 #     which, is not set to merge, and the run fails (GitHub emails the repository's owner);
-#   - the repository variable IMPORT_MODE = "push" commits a passing import straight to main-v2 instead, for a
-#     repository without branch protection on main-v2 (the push fails if main-v2 is protected).
+#   - the repository variable IMPORT_MODE = "push" commits a passing import straight to the branch instead, for a
+#     repository without branch protection on it (the push fails if the branch is protected).
 # A run that would remove over 20% of the catalogue's plans is refused outright (import_uta.py MAX_DROP).
 #
 # Needs, in Settings -> Actions -> General: "Allow GitHub Actions to create and approve pull requests"; for
@@ -30,15 +38,22 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: import-uta
-  cancel-in-progress: false
-
 jobs:
   import:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(vars.IMPORT_BRANCHES || '["main-v2"]') }}
+    concurrency:
+      group: import-uta-${{ matrix.branch }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ matrix.branch }}
+      # main-v2's import PR keeps its name; another branch's gets its own
+      IMPORT_BRANCH: ${{ matrix.branch == 'main-v2' && 'import/uta' || format('import/uta-{0}', matrix.branch) }}
     permissions:
-      contents: write        # push to main-v2, or the review branch
+      contents: write        # push to the catalogue branch, or the review branch
       pull-requests: write   # open, update or close the review PR
       actions: write         # start the Plan browser and checks after a push
     steps:
@@ -51,14 +66,14 @@ jobs:
           private-key: ${{ secrets.IMPORT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
-          permission-contents: write        # push the import branch (or main-v2 with IMPORT_MODE=push)
+          permission-contents: write        # push the import branch (or the catalogue branch with IMPORT_MODE=push)
           permission-pull-requests: write   # open, update, merge or close the import PR
 
-      - name: Check out the default branch
-        # zizmor: ignore[artipacked] this job pushes to main-v2 or the review branch, so it keeps the token
+      - name: Check out the catalogue branch
+        # zizmor: ignore[artipacked] this job pushes to the catalogue branch or the review branch, so it keeps the token
         uses: actions/checkout@v7
         with:
-          ref: main-v2  # the v2 catalogue (Energy Manager 2.2+); main stays v1 for 2.1.x
+          ref: ${{ matrix.branch }}  # main-v2: v2 catalogue (Energy Manager 2.2+); main-v3: v3; main stays v1
           token: ${{ steps.app.outputs.token || github.token }}  # pushes go out as the app when there is one
 
       - name: Which plan library (scripts/source_library.json)
@@ -116,7 +131,7 @@ jobs:
           fi
           echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
-      - name: Publish to main-v2
+      - name: Publish to the catalogue branch
         if: steps.check.outputs.changed == 'true' && steps.check.outputs.failed == '' && vars.IMPORT_MODE == 'push'
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
@@ -131,18 +146,18 @@ jobs:
           git -c user.name="github-actions[bot]" \
               -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
               commit -q -F "$RUNNER_TEMP/message.txt"
-          git push -q origin HEAD:main-v2
-          { echo "Published to main-v2."; echo; cat "$RUNNER_TEMP/report.md"; } >> "$GITHUB_STEP_SUMMARY"
+          git push -q origin "HEAD:$TARGET"
+          { echo "Published to $TARGET."; echo; cat "$RUNNER_TEMP/report.md"; } >> "$GITHUB_STEP_SUMMARY"
           # A review PR left from an earlier failed run is out of date now
-          for n in $(gh pr list --repo "$REPO" --head import/uta --state open --json number --jq '.[].number'); do
-            gh pr close "$n" --repo "$REPO" --delete-branch --comment "A later import passed every check and was published to main-v2."
+          for n in $(gh pr list --repo "$REPO" --head "$IMPORT_BRANCH" --state open --json number --jq '.[].number'); do
+            gh pr close "$n" --repo "$REPO" --delete-branch --comment "A later import passed every check and was published to $TARGET."
           done
           # A push with the built-in token starts no workflows (one as the app does): publish the browser and
-          # record the checks on main-v2
+          # record the checks on the catalogue branch
           if [ "$AS_APP" != "true" ]; then
-            gh workflow run pages.yaml --repo "$REPO" --ref main-v2
-            gh workflow run check-plans.yaml --repo "$REPO" --ref main-v2
-            gh workflow run validate-tariffs.yml --repo "$REPO" --ref main-v2
+            gh workflow run pages.yaml --repo "$REPO" --ref "$TARGET"
+            gh workflow run check-plans.yaml --repo "$REPO" --ref "$TARGET"
+            gh workflow run validate-tariffs.yml --repo "$REPO" --ref "$TARGET"
           fi
 
       - name: Open or update the review pull request
@@ -150,12 +165,11 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
           AS_APP: ${{ steps.app.outputs.token != '' }}
-          DEFAULT_BRANCH: main-v2
           REPO: ${{ github.repository }}
           FAILED: ${{ steps.check.outputs.failed }}
           AUTOMERGE: ${{ vars.IMPORT_AUTOMERGE }}
         run: |
-          branch="import/uta"
+          branch="$IMPORT_BRANCH"
           git switch -c "$branch"
           git add -A -- tariffs postcodes.json
           git -c user.name="github-actions[bot]" \
@@ -171,13 +185,14 @@ jobs:
           } > "$RUNNER_TEMP/pr.md"
           cat "$RUNNER_TEMP/pr.md" >> "$GITHUB_STEP_SUMMARY"
           title="Plans: import from the Utility Tariff Assistant library"
+          if [ "$TARGET" != "main-v2" ]; then title="$title ($TARGET)"; fi
           existing="$(gh pr list --repo "$REPO" --head "$branch" --state open --json number --jq '.[0].number')"
           if [ -n "$existing" ]; then
             gh pr edit "$existing" --repo "$REPO" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
           else
-            gh pr create --repo "$REPO" --base "$DEFAULT_BRANCH" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
+            gh pr create --repo "$REPO" --base "$TARGET" --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr.md"
           fi
-          # Merge by itself once main-v2's protection rules are met; never for an import that failed a check
+          # Merge by itself once the branch's protection rules are met; never for an import that failed a check
           if [ -z "$FAILED" ] && [ "$AUTOMERGE" = "true" ]; then
             gh pr merge "$branch" --repo "$REPO" --auto --squash \
               || echo "::warning::Auto-merge not set: turn on Settings -> General -> Allow auto-merge."
@@ -200,7 +215,7 @@ jobs:
         env:
           FAILED: ${{ steps.check.outputs.failed }}
         run: |
-          echo "::error title=Import not published::$FAILED failed; the result is in the import/uta pull request, not set to merge."
+          echo "::error title=Import not published::$FAILED failed; the result is in the $IMPORT_BRANCH pull request, not set to merge."
           exit 1
 
       - name: Nothing new

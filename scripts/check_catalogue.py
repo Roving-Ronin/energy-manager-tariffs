@@ -26,6 +26,13 @@ REPO = HERE.parent
 RULES = json.loads((HERE / "catalogue_rules.json").read_text(encoding="utf-8"))
 TOP_LEVEL = ("format", "version", "name", "provider", "plan", "state", "dnsp", "effective_from", "source_checked",
              "entities")
+# Plan file v3 (main-v3; the "weekday/weekend and seasonal rates" proposal agreed with the EM developer, 2026-12-26)
+TOP_LEVEL_V3 = ("format", "version", "name", "provider", "plan", "state", "dnsp", "effective_from", "source_checked",
+                "supply_charge", "import_periods", "export_periods", "settings")
+PLAN_VERSIONS = RULES.get("plan_versions", [RULES["version"]])  # plan files this branch accepts
+ENTITIES_VERSION = 2  # the plan-file version of Energy Manager's helper ("entities") format: its export and hand-made plans
+DAY_NAMES = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 INDEX_KEYS = ("label", "file", "provider", "plan", "state", "dnsp", "effective_from", "source_checked")
 # Energy Manager v2 (main-v2 since 2026-12-23): the plan's state folder, then a safe file name
 SAFE_FILE = re.compile(r"^(ACT|NSW|QLD|SA|TAS|VIC)/[A-Za-z0-9][A-Za-z0-9_-]{0,199}\.json$")
@@ -128,13 +135,15 @@ def check_plan(file: str, doc, rep: Report, brands: set[str] | None, today: date
         return
     if doc.get("format") != "energy_manager_custom_tariff":
         rep.error(file, f'"format" must be "energy_manager_custom_tariff" (is {doc.get("format")!r})')
-    if doc.get("version") != RULES["version"]:
-        rep.error(file, f'"version" must be {RULES["version"]} (is {doc.get("version")!r})')
-    for key in TOP_LEVEL:
+    version = doc.get("version")
+    if version not in PLAN_VERSIONS:
+        rep.error(file, f'"version" must be {" or ".join(map(str, PLAN_VERSIONS))} (is {version!r})')
+    top_level = TOP_LEVEL_V3 if version == 3 else TOP_LEVEL
+    for key in top_level:
         if key not in doc:
             rep.error(file, f'"{key}" is missing')
     for key in doc:
-        if key not in TOP_LEVEL:
+        if key not in top_level:
             rep.warn(file, f'"{key}" isn\'t used by Energy Manager (remove it)')
 
     # Template fillers and empty values in the plan's details
@@ -192,7 +201,199 @@ def check_plan(file: str, doc, rep: Report, brands: set[str] | None, today: date
         rep.error(file, f'retailer {provider!r} isn\'t an AER brand name' + (f' (use "{near}")' if near else
                                                                                " (check the AER's CDR brand list)"))
 
-    check_entities(file, doc.get("entities"), rep)
+    if version == 3:
+        check_periods(file, doc, rep)
+    else:
+        check_entities(file, doc.get("entities"), rep)
+
+
+IMPORT_TYPES = ["peak", "shoulder", "offpeak", "additional", "free"]
+IMPORT_REQUIRED = ["id", "type", "start", "end", "tariff", "allow_battery_charging", "restrict_battery_discharge",
+                   "battery_restrict_under_pct"]
+EXPORT_REQUIRED = ["id", "start", "end", "tariff", "allow_battery_export", "battery_limit_pct", "limit_type",
+                   "limit_kwh", "excess_tariff", "limit_reset"]
+PERIOD_OPTIONAL = ["days", "months", "allowance_group"]
+FREE_REQUIRED = ["import_limit_kwh", "excess_tariff"]
+
+
+def _number(value) -> bool:
+    return not isinstance(value, bool) and isinstance(value, (int, float)) and math.isfinite(value)
+
+
+def period_applies(p: dict, weekday: int, month: int) -> bool:
+    """A v3 period applies on a day when its days (missing = every day) and months (missing = all year) include it."""
+    return ("days" not in p or DAY_NAMES[weekday] in p["days"]) and ("months" not in p or month in p["months"])
+
+
+def period_minutes(p: dict) -> tuple[list, list]:
+    """([start, end) pieces on the period's own day], [pieces past midnight, on the next day]). start = end is all day;
+    an end before the start wraps, and the part after midnight belongs to the next day (the day it starts on owns it)."""
+    s, e = mins(p["start"]), mins(p["end"])
+    if s == e:
+        return [(0, 1440)], []
+    if e > s:
+        return [(s, e)], []
+    return [(s, 1440)], ([(0, e)] if e else [])
+
+
+def where_text(combos: list[tuple[int, int]]) -> str:
+    """(weekday, month) pairs in words: "every day", "on sat, sun", "in Jul", "on sun in Jun, Jul, Aug"."""
+    days = sorted({d for d, _ in combos})
+    months = sorted({m for _, m in combos})
+    if len(combos) != len(days) * len(months):
+        return "on " + ", ".join(f"{DAY_NAMES[d]} {MONTH_NAMES[m - 1]}" for d, m in combos[:6]) + \
+            (" ..." if len(combos) > 6 else "")
+    on = "" if len(days) == 7 else "on " + ", ".join(DAY_NAMES[d] for d in days)
+    inn = "" if len(months) == 12 else "in " + ", ".join(MONTH_NAMES[m - 1] for m in months)
+    return " ".join(x for x in (on, inn) if x) or "every day"
+
+
+def runs_text(minutes: list[int]) -> str:
+    out, start = [], None
+    for i, v in enumerate([*minutes, False]):
+        if v and start is None:
+            start = i
+        elif not v and start is not None:
+            out.append(f"{start // 60:02d}:{start % 60:02d}-{i // 60 % 24:02d}:{i % 60:02d}")
+            start = None
+    return ", ".join(out[:3]) + (" ..." if len(out) > 3 else "")
+
+
+def coverage_problem_v3(periods: list[dict], kind: str) -> str | None:
+    """The 24-hour check for every weekday x month: the periods that apply (and the part of the day before's that runs
+    past midnight) must cover each minute once. Identical days are checked once. None if they all pass."""
+    groups: dict = {}
+    for d in range(7):
+        for m in range(1, 13):
+            today = tuple(i for i, p in enumerate(periods) if period_applies(p, d, m))
+            spill = tuple(i for i, p in enumerate(periods) if period_applies(p, (d - 1) % 7, m) and period_minutes(p)[1])
+            groups.setdefault((today, spill), []).append((d, m))
+    for (today, spill), combos in groups.items():
+        count = [0] * 1440
+        for i in today:
+            for lo, hi in period_minutes(periods[i])[0]:
+                for x in range(lo, hi):
+                    count[x] += 1
+        for i in spill:
+            for lo, hi in period_minutes(periods[i])[1]:
+                for x in range(lo, hi):
+                    count[x] += 1
+        if gap := runs_text([c == 0 for c in count]):
+            return f"no {kind} period {where_text(combos)} at {gap}"
+        if over := runs_text([c > 1 for c in count]):
+            return f"{kind} periods overlap {where_text(combos)} at {over}"
+    return None
+
+
+def check_periods(file: str, doc: dict, rep: Report):
+    """A v3 plan file: supply charge, import and export periods (with days and months), settings."""
+    ranges = RULES["number_ranges"]
+    if not _number(doc.get("supply_charge")) or not ranges["daily_charge"][0] <= doc["supply_charge"] <= ranges["daily_charge"][1]:
+        rep.error(file, f'"supply_charge" must be a number from {ranges["daily_charge"][0]} to {ranges["daily_charge"][1]}')
+    elif not doc["supply_charge"]:
+        rep.warn(file, "supply charge is 0")
+    settings = doc.get("settings")
+    if not isinstance(settings, dict) or not isinstance(settings.get("free_force_import"), bool):
+        rep.error(file, '"settings" must be an object with "free_force_import": true or false')
+    else:
+        for key in settings:
+            if key != "free_force_import":
+                rep.warn(file, f'settings "{key}" isn\'t an Energy Manager setting (remove it)')
+    ids, ok = set(), True
+    groups: dict = {}
+    for kind, required in (("import", IMPORT_REQUIRED), ("export", EXPORT_REQUIRED)):
+        periods = doc.get(f"{kind}_periods")
+        if not isinstance(periods, list) or not periods or not all(isinstance(p, dict) for p in periods):
+            rep.error(file, f'"{kind}_periods" must be a non-empty list of periods')
+            ok = False
+            continue
+        for n, p in enumerate(periods, 1):
+            where = f"{kind} period {p.get('id') or n}"
+            free = kind == "import" and p.get("type") == "free"
+            allowed = required + PERIOD_OPTIONAL + (FREE_REQUIRED if free else [])
+            for key in required + (FREE_REQUIRED if free else []):
+                if key not in p:
+                    rep.error(file, f'{where}: "{key}" is missing')
+                    ok = False
+            for key in p:
+                if key not in allowed:
+                    rep.error(file, f'{where}: "{key}" isn\'t a period setting Energy Manager knows')
+            pid = p.get("id")
+            if not isinstance(pid, str) or not pid:
+                rep.error(file, f"{where}: needs an id")
+            elif pid in ids:
+                rep.error(file, f"{where}: id {pid!r} is used twice")
+            ids.add(pid)
+            for key in ("start", "end"):
+                m = TIME.match(str(p.get(key, "")))
+                if not m or int(m[1]) > 23 or int(m[2]) > 59 or int(m[3]) > 59:
+                    rep.error(file, f'{where}: "{key}" must be a time like 07:00:00 (is {p.get(key)!r})')
+                    ok = False
+            if "days" in p:
+                d = p["days"]
+                if not (isinstance(d, list) and d and all(x in DAY_NAMES for x in d) and len(set(d)) == len(d)):
+                    rep.error(file, f'{where}: "days" must list days from {", ".join(DAY_NAMES)}, each once '
+                                    "(leave it out for every day)")
+                    ok = False
+            if "months" in p:
+                mo = p["months"]
+                if not (isinstance(mo, list) and mo and all(type(x) is int and 1 <= x <= 12 for x in mo)
+                        and len(set(mo)) == len(mo)):
+                    rep.error(file, f'{where}: "months" must list months 1 to 12, each once (leave it out for all year)')
+                    ok = False
+            numbers = [("tariff", "tariff")]
+            if kind == "import":
+                numbers += [("battery_restrict_under_pct", "battery_percent")]
+                if p.get("type") not in IMPORT_TYPES:
+                    rep.error(file, f'{where}: "type" must be one of {", ".join(IMPORT_TYPES)}')
+                if free:
+                    numbers += [("excess_tariff", "tariff")]
+                    if p.get("tariff") != 0:
+                        rep.error(file, f"{where}: a free period's tariff must be 0")
+                    limit = p.get("import_limit_kwh")
+                    if limit is not None and not (_number(limit) and 0 < limit <= ranges["kwh"][1]):
+                        rep.error(file, f'{where}: "import_limit_kwh" must be null (no allowance) or 0 to '
+                                        f'{ranges["kwh"][1]} kWh')
+                    if limit is None and p.get("excess_tariff"):
+                        rep.warn(file, f"{where}: no allowance, but its excess_tariff isn't 0 (left over?)")
+                elif "import_limit_kwh" in p or "excess_tariff" in p:
+                    rep.error(file, f"{where}: only a free period has an import allowance")
+                for key in ("allow_battery_charging", "restrict_battery_discharge"):
+                    if not isinstance(p.get(key), bool):
+                        rep.error(file, f'{where}: "{key}" must be true or false')
+                if p.get("type") != "free" and p.get("tariff") == 0:
+                    rep.warn(file, f"{where}: rate is 0 but it isn't a free period")
+            else:
+                numbers += [("battery_limit_pct", "battery_percent"), ("limit_kwh", "kwh"),
+                            ("excess_tariff", "excess_feed_in")]
+                if not isinstance(p.get("allow_battery_export"), bool):
+                    rep.error(file, f'{where}: "allow_battery_export" must be true or false')
+                for key, options in (("limit_type", RULES["select_values"]["limit_type"]),
+                                     ("limit_reset", RULES["select_values"]["limit_reset"])):
+                    if p.get(key) not in options:
+                        rep.error(file, f'{where}: "{key}" must be one of {", ".join(options)}')
+                if p.get("limit_type") == "tiered" and not (_number(p.get("limit_kwh")) and p["limit_kwh"] > 0):
+                    rep.error(file, f'{where}: tiered needs "limit_kwh" (the allowance, above 0)')
+                if p.get("limit_type") == "none" and (p.get("limit_kwh") or p.get("excess_tariff")):
+                    rep.warn(file, f"{where}: no limit, but its limit_kwh or excess_tariff isn't 0 (left over?)")
+            for key, rng in numbers:
+                value = p.get(key)
+                lo, hi = ranges[rng]
+                if key in p and not (_number(value) and lo <= value <= hi):
+                    rep.error(file, f'{where}: "{key}" = {value!r} must be a number from {lo} to {hi}')
+            if "allowance_group" in p:
+                g = p["allowance_group"]
+                if not isinstance(g, str) or not g:
+                    rep.error(file, f'{where}: "allowance_group" must be a name')
+                else:
+                    shared = (p.get("import_limit_kwh"), p.get("excess_tariff")) if kind == "import" else \
+                        (p.get("limit_type"), p.get("limit_kwh"), p.get("excess_tariff"), p.get("limit_reset"))
+                    if groups.setdefault((kind, g), shared) != shared:
+                        rep.error(file, f"{where}: allowance group {g!r} must have one allowance and rate after it")
+    if ok:
+        for kind in ("import", "export"):
+            if problem := coverage_problem_v3(doc[f"{kind}_periods"], kind):
+                rep.error(file, f"fails the 24-hour check: {problem}")
 
 
 def check_entities(file: str, entities, rep: Report):
@@ -347,6 +548,10 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
             rep.error(file, f"isn't valid JSON: {ex}")
             continue
         check_plan(file, doc, rep, brands, today, new=file not in legacy)
+        if isinstance(doc, dict) and len(PLAN_VERSIONS) > 1 and entry.get("version") != doc.get("version"):
+            # several plan-file versions in one catalogue: each entry says which, so an older Energy Manager can
+            # skip what it can't read instead of rejecting the catalogue (proposal §3.3)
+            rep.error(file, f'index entry needs "version": {doc.get("version")!r}, the file\'s version')
         if isinstance(doc, dict):
             if label != doc.get("name"):
                 rep.error(file, f'index label {label!r} differs from the file\'s "name" {doc.get("name")!r}')
@@ -354,8 +559,8 @@ def check_catalogue(tariffs: Path, brands: set[str] | None, today: date | None =
                 if entry.get(key) != doc.get(key):
                     rep.error(file, f'index "{key}" {entry.get(key)!r} differs from the file\'s {doc.get(key)!r}')
             # The best feed-in rate, for Energy Manager to show or sort by without opening every file
-            if isinstance(doc.get("entities"), dict):
-                want, got = max_export_rate(doc["entities"]), entry.get("max_export_rate")
+            if isinstance(doc.get("entities"), dict) or isinstance(doc.get("export_periods"), list):
+                want, got = plan_max_export_rate(doc), entry.get("max_export_rate")
                 if "max_export_rate" not in entry:
                     rep.error(file, f'index entry has no "max_export_rate" (the best feed-in rate: {want})')
                 elif type(got) not in (int, float) or got != want:
@@ -379,6 +584,20 @@ def max_export_rate(entities: dict) -> float:
             rates.append(entities.get(f"input_number.other_export_{n}_tariff") or 0)
             if entities.get(f"input_select.other_export_{n}_limit_type") == "tiered":
                 rates.append(entities.get(f"input_number.other_export_{n}_excess_tariff") or 0)
+    return round(max(float(r) for r in rates), 5)
+
+
+def plan_max_export_rate(doc: dict) -> float:
+    """max_export_rate for a plan file of either version: v3 takes its export periods (tariff, and the rate after a
+    tiered allowance if higher)."""
+    if doc.get("version") != 3:
+        return max_export_rate(doc.get("entities") or {})
+    rates = [0.0]
+    for p in doc.get("export_periods") or []:
+        if isinstance(p, dict):
+            rates.append(p.get("tariff") or 0)
+            if p.get("limit_type") == "tiered":
+                rates.append(p.get("excess_tariff") or 0)
     return round(max(float(r) for r in rates), 5)
 
 

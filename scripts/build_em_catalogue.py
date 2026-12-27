@@ -100,7 +100,11 @@ def hand_made(em_tariffs: Path) -> list[dict]:
         if not path.exists():
             continue
         doc = json.loads(path.read_text(encoding="utf-8"))
-        problems = [p for p in (coverage_problem(doc["entities"], k) for k in ("import", "export")) if p]
+        if doc.get("version") == 3:
+            from check_catalogue import coverage_problem_v3
+            problems = [p for p in (coverage_problem_v3(doc[f"{k}_periods"], k) for k in ("import", "export")) if p]
+        else:
+            problems = [p for p in (coverage_problem(doc["entities"], k) for k in ("import", "export")) if p]
         plans.append({
             "file": entry["file"],
             "label": entry["label"],
@@ -158,7 +162,7 @@ def from_uta(em_plans: list[dict], uta: Path, month: int, conv, unsupported: lis
             continue
         rel = path.relative_to(uta).as_posix()
         try:
-            _, issues = conv.convert(raw, month, brands)
+            _, issues = conv.convert_any(raw, month, brands)
         except conv.Unsupported as ex:
             if unsupported is not None:
                 unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"), "state": raw.get("region"),
@@ -192,7 +196,7 @@ def dump(path: Path, data, pretty=False):
 def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsupported: list, skipped: Counter):
     """Convert UTA's residential, no-controlled-load plans; write them to <out>/tariffs/ and the browser's list."""
     index_plans = []
-    from check_catalogue import SYDNEY, load_brands
+    from check_catalogue import SYDNEY, load_brands, plan_max_export_rate
     today = datetime.now(SYDNEY).date().isoformat()
     brands = load_brands(str(uta))  # converted plans use AER retailer names (CLAUDE.md, Decisions)
     if not brands:
@@ -210,7 +214,7 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
             continue
         rel = path.relative_to(uta).as_posix()
         try:
-            doc, issues = conv.convert(raw, month, brands)
+            doc, issues = conv.convert_any(raw, month, brands)
         except conv.Unsupported as ex:
             unsupported.append({"retailer": raw.get("retailer"), "plan": raw.get("plan"),
                                 "state": raw.get("region"), "dnsp": raw.get("dnsp"),
@@ -222,7 +226,7 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
         dump(out / "tariffs" / file, doc, pretty=True)
         index_plans.append({k: doc[k] for k in ("provider", "plan", "state", "dnsp",
                                                 "effective_from", "source_checked")}
-                           | {"label": doc["name"], "file": file})
+                           | {"label": doc["name"], "file": file, "max_export_rate": plan_max_export_rate(doc)})
         by_state.setdefault(doc["state"], []).append({
             "file": file,
             "label": doc["name"],
@@ -247,11 +251,12 @@ def convert_library(uta: Path, month: int, conv, out: Path, by_state: dict, unsu
     dupes = [k for k, v in (labels + files).items() if v > 1]
     if dupes:
         sys.exit(f"duplicate labels or files in the catalogue: {dupes[:5]}")
-    keys = ("label", "file", "provider", "plan", "state", "dnsp", "effective_from", "source_checked")
+    keys = ("label", "file", "provider", "plan", "state", "dnsp", "effective_from", "source_checked", "max_export_rate")
     dump(out / "tariffs" / "index.json", {
-        "format": "energy_manager_tariff_index", "version": 2,
+        "format": "energy_manager_tariff_index", "version": conv.PLAN_FILE_VERSION,
         "updated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "plans": [{k: p[k] for k in keys} for p in sorted(index_plans, key=lambda p: p["label"])],
+        "plans": [{k: p[k] for k in keys} | ({"version": conv.PLAN_FILE_VERSION} if conv.PLAN_FILE_VERSION == 3 else {})
+                  for p in sorted(index_plans, key=lambda p: p["label"])],
     }, pretty=True)
     return index_plans
 
@@ -354,6 +359,7 @@ def main():
                    "files": library_url(conv)},
         "postcodes": bool(table),
         # The battery rules the About page states (scripts/em_rules.json), so it never goes stale
+        "plan_file_version": conv.PLAN_FILE_VERSION,  # what this branch's converted plans are (About says what EM holds)
         "rules": {"battery_export_min_rate": conv.BATTERY_EXPORT_MIN_RATE,
                   "grid_charge_min_spread": conv._RULES["grid_charging"]["min_spread"],
                   "battery_floor": conv._RULES["battery_export"]["floor_when_on"],

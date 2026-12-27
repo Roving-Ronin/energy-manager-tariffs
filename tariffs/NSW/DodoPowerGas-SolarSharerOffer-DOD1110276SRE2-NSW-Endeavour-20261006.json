@@ -1,0 +1,128 @@
+{
+  "format": "energy_manager_custom_tariff",
+  "version": 3,
+  "name": "Dodo Power & Gas - Solar Sharer Offer (DOD1110276SRE2) - NSW - Endeavour - 2026-10-06",
+  "provider": "Dodo Power & Gas",
+  "plan": "Solar Sharer Offer (DOD1110276SRE2)",
+  "state": "NSW",
+  "dnsp": "Endeavour",
+  "effective_from": "2026-10-06",
+  "source_checked": "2026-11-21",
+  "supply_charge": 1.85135,
+  "import_periods": [
+    {
+      "id": "peak_1",
+      "type": "peak",
+      "start": "16:00:00",
+      "end": "20:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.48748,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_1",
+      "type": "shoulder",
+      "start": "00:00:00",
+      "end": "10:00:00",
+      "tariff": 0.3753,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_2",
+      "type": "shoulder",
+      "start": "14:00:00",
+      "end": "16:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3753,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_3",
+      "type": "shoulder",
+      "start": "14:00:00",
+      "end": "00:00:00",
+      "days": [
+        "sat",
+        "sun"
+      ],
+      "tariff": 0.3753,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "shoulder_4",
+      "type": "shoulder",
+      "start": "20:00:00",
+      "end": "00:00:00",
+      "days": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "tariff": 0.3753,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "offpeak_1",
+      "type": "offpeak",
+      "start": "10:00:00",
+      "end": "11:00:00",
+      "tariff": 0.14187,
+      "allow_battery_charging": false,
+      "restrict_battery_discharge": false,
+      "battery_restrict_under_pct": 0
+    },
+    {
+      "id": "free_1",
+      "type": "free",
+      "start": "11:00:00",
+      "end": "14:00:00",
+      "tariff": 0,
+      "allow_battery_charging": true,
+      "restrict_battery_discharge": true,
+      "battery_restrict_under_pct": 100,
+      "import_limit_kwh": 24.0,
+      "excess_tariff": 0.14187
+    }
+  ],
+  "export_periods": [
+    {
+      "id": "export_1",
+      "start": "00:00:00",
+      "end": "00:00:00",
+      "tariff": 0.01,
+      "allow_battery_export": false,
+      "battery_limit_pct": 100,
+      "limit_type": "none",
+      "limit_kwh": 0,
+      "excess_tariff": 0,
+      "limit_reset": "local_day"
+    }
+  ],
+  "settings": {
+    "free_force_import": true
+  }
+}
