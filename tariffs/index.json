@@ -1,7 +1,7 @@
 {
   "format": "energy_manager_tariff_index",
   "version": 2,
-  "updated_at": "2026-12-24T02:24:29Z",
+  "updated_at": "2026-12-28T01:16:17Z",
   "plans": [
     {
       "label": "1st Energy - Home Choice (LCL1116710MRE4) - ACT - Evoenergy - 2026-10-01",
@@ -865,22 +865,6 @@
       "plan_id": "NTR1154731MRE1",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Origin Energy - Affinity Variable Ongoing - Cheap Bills (ORI1165418MRE1) - ACT - Evoenergy - 2026-10-05",
-      "file": "ACT/OriginEnergy-AffinityVariableOngoingCheapBills-ORI1165418MRE1-ACT-Evoenergy-20261005.json",
-      "provider": "Origin Energy",
-      "plan": "Affinity Variable Ongoing - Cheap Bills (ORI1165418MRE1)",
-      "state": "ACT",
-      "dnsp": "Evoenergy",
-      "effective_from": "2026-10-05",
-      "source_checked": "2026-12-02",
-      "max_export_rate": 0.05,
-      "source": "uta",
-      "plan_id": "ORI1165418MRE1",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -23494,37 +23478,17 @@
       ]
     },
     {
-      "label": "ENGIE - EV Flex Charge Elec (ENG1208905MRE3) - SA - SA Power Networks - 2026-10-27",
-      "file": "SA/ENGIE-EVFlexChargeElec-ENG1208905MRE3-SA-SAPowerNetworks-20261027.json",
+      "label": "ENGIE - Everyday Elec (ENG1229090MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-EverydayElec-ENG1229090MRE1-SA-SAPowerNetworks-20261223.json",
       "provider": "ENGIE",
-      "plan": "EV Flex Charge Elec (ENG1208905MRE3)",
+      "plan": "Everyday Elec (ENG1229090MRE1)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-27",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.08,
-      "source": "uta",
-      "plan_id": "ENG1208905MRE3",
-      "plan_types": [
-        "Time of Use",
-        "EV Plan"
-      ],
-      "excluded_postcodes": [
-        "5960"
-      ]
-    },
-    {
-      "label": "ENGIE - Home Business- GreenPower Elec (ENG1208915MRE3) - SA - SA Power Networks - 2026-10-27",
-      "file": "SA/ENGIE-HomeBusinessGreenPowerElec-ENG1208915MRE3-SA-SAPowerNetworks-20261027.json",
-      "provider": "ENGIE",
-      "plan": "Home Business- GreenPower Elec (ENG1208915MRE3)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-27",
-      "source_checked": "2026-12-04",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.01,
       "source": "uta",
-      "plan_id": "ENG1208915MRE3",
+      "plan_id": "ENG1229090MRE1",
       "plan_types": [
         "Time of Use"
       ],
@@ -23533,17 +23497,245 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Plus Elec (ENG1220965MRE1) - SA - SA Power Networks - 2026-12-01",
-      "file": "SA/ENGIE-PerksPlusElec-ENG1220965MRE1-SA-SAPowerNetworks-20261201.json",
+      "label": "ENGIE - GreenPower Elec (ENG1229057MRE2) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-GreenPowerElec-ENG1229057MRE2-SA-SAPowerNetworks-20261223.json",
       "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG1220965MRE1)",
+      "plan": "GreenPower Elec (ENG1229057MRE2)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-01",
-      "source_checked": "2026-12-02",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.01,
       "source": "uta",
-      "plan_id": "ENG1220965MRE1",
+      "plan_id": "ENG1229057MRE2",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - GreenPower Elec (ENG1229095MRE2) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-GreenPowerElec-ENG1229095MRE2-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "GreenPower Elec (ENG1229095MRE2)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229095MRE2",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business -GreenPower Elec (ENG1229066MRE2) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-HomeBusinessGreenPowerElec-ENG1229066MRE2-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business -GreenPower Elec (ENG1229066MRE2)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229066MRE2",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business Everyday Elec (ENG1229061MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-HomeBusinessEverydayElec-ENG1229061MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business Everyday Elec (ENG1229061MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229061MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business GreenPower elec (ENG1229070MRE2) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-HomeBusinessGreenPowerelec-ENG1229070MRE2-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business GreenPower elec (ENG1229070MRE2)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229070MRE2",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business Movers Elec (ENG1229075MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-HomeBusinessMoversElec-ENG1229075MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business Movers Elec (ENG1229075MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229075MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Home Business- Flyer Elec (ENG1229147MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-HomeBusinessFlyerElec-ENG1229147MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Home Business- Flyer Elec (ENG1229147MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229147MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Movers Elec (ENG1229105MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-MoversElec-ENG1229105MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Movers Elec (ENG1229105MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229105MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Movie Perks Elec (ENG1229080MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-MoviePerksElec-ENG1229080MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Movie Perks Elec (ENG1229080MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229080MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Perks Elec (ENG1229115MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-PerksElec-ENG1229115MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Perks Elec (ENG1229115MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229115MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Perks Plus Elec (ENG1229130MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-PerksPlusElec-ENG1229130MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Perks Plus Elec (ENG1229130MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229130MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Seniors Elec (ENG1229120MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-SeniorsElec-ENG1229120MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Seniors Elec (ENG1229120MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.01,
+      "source": "uta",
+      "plan_id": "ENG1229120MRE1",
+      "plan_types": [
+        "Time of Use"
+      ],
+      "excluded_postcodes": [
+        "5960"
+      ]
+    },
+    {
+      "label": "ENGIE - Solar Elec (ENG1229125MRE1) - SA - SA Power Networks - 2026-12-23",
+      "file": "SA/ENGIE-SolarElec-ENG1229125MRE1-SA-SAPowerNetworks-20261223.json",
+      "provider": "ENGIE",
+      "plan": "Solar Elec (ENG1229125MRE1)",
+      "state": "SA",
+      "dnsp": "SA Power Networks",
+      "effective_from": "2026-12-23",
+      "source_checked": "2026-12-25",
+      "max_export_rate": 0.08,
+      "source": "uta",
+      "plan_id": "ENG1229125MRE1",
       "plan_types": [
         "Time of Use"
       ],
@@ -23696,65 +23888,65 @@
       ]
     },
     {
-      "label": "EnergyAustralia - Flexi Plan (ENE379811MRE26) - SA - SA Power Networks - 2026-10-01",
-      "file": "SA/EnergyAustralia-FlexiPlan-ENE379811MRE26-SA-SAPowerNetworks-20261001.json",
+      "label": "EnergyAustralia - Flexi Plan (ENE379811MRE27) - SA - SA Power Networks - 2026-12-22",
+      "file": "SA/EnergyAustralia-FlexiPlan-ENE379811MRE27-SA-SAPowerNetworks-20261222.json",
       "provider": "EnergyAustralia",
-      "plan": "Flexi Plan (ENE379811MRE26)",
+      "plan": "Flexi Plan (ENE379811MRE27)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-04",
+      "effective_from": "2026-12-22",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.03,
       "source": "uta",
-      "plan_id": "ENE379811MRE26",
+      "plan_id": "ENE379811MRE27",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "EnergyAustralia - Flexi Plan (ENE379843MRE25) - SA - SA Power Networks - 2026-10-01",
-      "file": "SA/EnergyAustralia-FlexiPlan-ENE379843MRE25-SA-SAPowerNetworks-20261001.json",
+      "label": "EnergyAustralia - Flexi Plan (ENE379843MRE26) - SA - SA Power Networks - 2026-12-22",
+      "file": "SA/EnergyAustralia-FlexiPlan-ENE379843MRE26-SA-SAPowerNetworks-20261222.json",
       "provider": "EnergyAustralia",
-      "plan": "Flexi Plan (ENE379843MRE25)",
+      "plan": "Flexi Plan (ENE379843MRE26)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-04",
+      "effective_from": "2026-12-22",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.03,
       "source": "uta",
-      "plan_id": "ENE379843MRE25",
+      "plan_id": "ENE379843MRE26",
       "plan_types": [
         "Single Rate"
       ]
     },
     {
-      "label": "EnergyAustralia - Rate Fix (ENE681802MRE14) - SA - SA Power Networks - 2026-10-01",
-      "file": "SA/EnergyAustralia-RateFix-ENE681802MRE14-SA-SAPowerNetworks-20261001.json",
+      "label": "EnergyAustralia - Rate Fix (ENE681802MRE15) - SA - SA Power Networks - 2026-12-22",
+      "file": "SA/EnergyAustralia-RateFix-ENE681802MRE15-SA-SAPowerNetworks-20261222.json",
       "provider": "EnergyAustralia",
-      "plan": "Rate Fix (ENE681802MRE14)",
+      "plan": "Rate Fix (ENE681802MRE15)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-04",
+      "effective_from": "2026-12-22",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.03,
       "source": "uta",
-      "plan_id": "ENE681802MRE14",
+      "plan_id": "ENE681802MRE15",
       "plan_types": [
         "Single Rate"
       ]
     },
     {
-      "label": "EnergyAustralia - Rate Fix (ENE681811MRE14) - SA - SA Power Networks - 2026-10-01",
-      "file": "SA/EnergyAustralia-RateFix-ENE681811MRE14-SA-SAPowerNetworks-20261001.json",
+      "label": "EnergyAustralia - Rate Fix (ENE681811MRE15) - SA - SA Power Networks - 2026-12-22",
+      "file": "SA/EnergyAustralia-RateFix-ENE681811MRE15-SA-SAPowerNetworks-20261222.json",
       "provider": "EnergyAustralia",
-      "plan": "Rate Fix (ENE681811MRE14)",
+      "plan": "Rate Fix (ENE681811MRE15)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-10-01",
-      "source_checked": "2026-12-04",
+      "effective_from": "2026-12-22",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.03,
       "source": "uta",
-      "plan_id": "ENE681811MRE14",
+      "plan_id": "ENE681811MRE15",
       "plan_types": [
         "Time of Use"
       ]
@@ -24048,17 +24240,17 @@
       ]
     },
     {
-      "label": "GloBird Energy - FREELUNCH Resi (Flexible Rate) (GLO1176091MRE3) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/GloBirdEnergy-FREELUNCHResiFlexibleRate-GLO1176091MRE3-SA-SAPowerNetworks-20261215.json",
+      "label": "GloBird Energy - FREELUNCH Resi (Flexible Rate) (GLO1176091MRE2) - SA - SA Power Networks - 2026-10-01",
+      "file": "SA/GloBirdEnergy-FREELUNCHResiFlexibleRate-GLO1176091MRE2-SA-SAPowerNetworks-20261001.json",
       "provider": "GloBird Energy",
-      "plan": "FREELUNCH Resi (Flexible Rate) (GLO1176091MRE3)",
+      "plan": "FREELUNCH Resi (Flexible Rate) (GLO1176091MRE2)",
       "state": "SA",
       "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
+      "effective_from": "2026-10-01",
+      "source_checked": "2026-12-25",
       "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "GLO1176091MRE3",
+      "plan_id": "GLO1176091MRE2",
       "plan_types": [
         "Time of Use"
       ]
@@ -24288,22 +24480,6 @@
       ]
     },
     {
-      "label": "Lumo Energy - Basic (LUM203089MRE23) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-Basic-LUM203089MRE23-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Basic (LUM203089MRE23)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "LUM203089MRE23",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
       "label": "Lumo Energy - Basic (LUM203103MRE23) - SA - SA Power Networks - 2026-11-17",
       "file": "SA/LumoEnergy-Basic-LUM203103MRE23-SA-SAPowerNetworks-20261117.json",
       "provider": "Lumo Energy",
@@ -24315,150 +24491,6 @@
       "max_export_rate": 0.01,
       "source": "uta",
       "plan_id": "LUM203103MRE23",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Basic (LUM203109MRE25) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-Basic-LUM203109MRE25-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Basic (LUM203109MRE25)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "LUM203109MRE25",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Basic (TOUCL) (LUM203107MRE25) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-BasicTOUCL-LUM203107MRE25-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Basic (TOUCL) (LUM203107MRE25)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "LUM203107MRE25",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Solar Sharer Offer (Flexible Ref: SR) (LUM1116704SRE3) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-SolarSharerOfferFlexibleRefSR-LUM1116704SRE3-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Solar Sharer Offer (Flexible Ref: SR) (LUM1116704SRE3)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM1116704SRE3",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Solar Sharer Offer (Flexible Ref: TU) (LUM1116702SRE3) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-SolarSharerOfferFlexibleRefTU-LUM1116702SRE3-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Solar Sharer Offer (Flexible Ref: TU) (LUM1116702SRE3)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM1116702SRE3",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Solar Sharer Offer (Flexible Ref: TUCL) (LUM1116705SRE3) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-SolarSharerOfferFlexibleRefTUCL-LUM1116705SRE3-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Solar Sharer Offer (Flexible Ref: TUCL) (LUM1116705SRE3)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM1116705SRE3",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Standing Offer (LUM145166SRE18) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-StandingOffer-LUM145166SRE18-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Standing Offer (LUM145166SRE18)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM145166SRE18",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Standing Offer (LUM19153SRE21) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-StandingOffer-LUM19153SRE21-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Standing Offer (LUM19153SRE21)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM19153SRE21",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Standing Offer (TOUCL) (LUM145165SRE18) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-StandingOfferTOUCL-LUM145165SRE18-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Standing Offer (TOUCL) (LUM145165SRE18)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM145165SRE18",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Lumo Energy - Standing Offer Flat Rate (LUM1002049SRE6) - SA - SA Power Networks - 2026-12-15",
-      "file": "SA/LumoEnergy-StandingOfferFlatRate-LUM1002049SRE6-SA-SAPowerNetworks-20261215.json",
-      "provider": "Lumo Energy",
-      "plan": "Standing Offer Flat Rate (LUM1002049SRE6)",
-      "state": "SA",
-      "dnsp": "SA Power Networks",
-      "effective_from": "2026-12-15",
-      "source_checked": "2026-12-18",
-      "max_export_rate": 0.02,
-      "source": "uta",
-      "plan_id": "LUM1002049SRE6",
       "plan_types": [
         "Time of Use"
       ]
@@ -25997,22 +26029,6 @@
       ]
     },
     {
-      "label": "AGL - Smart Saver (AGD802388MR) - VIC - Ausnet - 2026-09-30",
-      "file": "VIC/AGL-SmartSaver-AGD802388MR-VIC-Ausnet-20260930.json",
-      "provider": "AGL",
-      "plan": "Smart Saver (AGD802388MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-09-30",
-      "source_checked": "2026-12-11",
-      "max_export_rate": 0.005,
-      "source": "uta",
-      "plan_id": "AGD802388MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
       "label": "AGL - Smart Saver (Velocity) (AGD802431MR) - VIC - Ausnet - 2026-09-30",
       "file": "VIC/AGL-SmartSaverVelocity-AGD802431MR-VIC-Ausnet-20260930.json",
       "provider": "AGL",
@@ -26461,54 +26477,6 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Elec (ENG814155MR) - VIC - Ausnet - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814155MR-VIC-Ausnet-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814155MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814155MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814145MR) - VIC - Ausnet - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814145MR-VIC-Ausnet-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814145MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814145MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814185MR) - VIC - Ausnet - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814185MR-VIC-Ausnet-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814185MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814185MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
       "label": "EnergyAustralia - Standing Offer Midday Power Saver - Time of Use (TRU803137SR) - VIC - Ausnet - 2026-09-30",
       "file": "VIC/EnergyAustralia-StandingOfferMiddayPowerSaverTimeofUse-TRU803137SR-VIC-Ausnet-20260930.json",
       "provider": "EnergyAustralia",
@@ -26552,6 +26520,38 @@
       "max_export_rate": 0.02,
       "source": "uta",
       "plan_id": "FLI804246SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! (FLI820013MR) - VIC - Ausnet - 2026-03-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21-FLI820013MR-VIC-Ausnet-20260331.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! (FLI820013MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-03-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820013MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! Midday Power (FLI820043MR) - VIC - Ausnet - 2026-08-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21MiddayPower-FLI820043MR-VIC-Ausnet-20260831.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! Midday Power (FLI820043MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-08-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820043MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -27455,163 +27455,19 @@
       ]
     },
     {
-      "label": "Red Energy - Living Energy (RED816954MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED816954MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED816954MR)",
+      "label": "Sumo - Midday Power Saver (SPA818597SR) - VIC - Ausnet - 2026-10-20",
+      "file": "VIC/Sumo-MiddayPowerSaver-SPA818597SR-VIC-Ausnet-20261020.json",
+      "provider": "Sumo",
+      "plan": "Midday Power Saver (SPA818597SR)",
       "state": "VIC",
       "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "RED816954MR",
+      "plan_id": "SPA818597SR",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Living Energy (RED817052MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED817052MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED817052MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817052MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED816976MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED816976MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED816976MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816976MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED817074MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED817074MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED817074MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817074MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED816974MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED816974MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED816974MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816974MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED817072MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED817072MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED817072MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817072MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED816994MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED816994MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED816994MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816994MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817092MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817092MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817092MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817092MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED816964MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED816964MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED816964MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816964MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED817062MR) - VIC - Ausnet - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED817062MR-VIC-Ausnet-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED817062MR)",
-      "state": "VIC",
-      "dnsp": "Ausnet",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817062MR",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -27647,33 +27503,65 @@
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808788MR) - VIC - Ausnet - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808788MR-VIC-Ausnet-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818607SR) - VIC - Ausnet - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818607SR-VIC-Ausnet-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808788MR)",
+      "plan": "Standing Offer (SPA818607SR)",
       "state": "VIC",
       "dnsp": "Ausnet",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808788MR",
+      "plan_id": "SPA818607SR",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808798MR) - VIC - Ausnet - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808798MR-VIC-Ausnet-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818724SR) - VIC - Ausnet - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818724SR-VIC-Ausnet-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808798MR)",
+      "plan": "Standing Offer (SPA818724SR)",
       "state": "VIC",
       "dnsp": "Ausnet",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808798MR",
+      "plan_id": "SPA818724SR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818617MR) - VIC - Ausnet - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818617MR-VIC-Ausnet-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818617MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818617MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818734MR) - VIC - Ausnet - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818734MR-VIC-Ausnet-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818734MR)",
+      "state": "VIC",
+      "dnsp": "Ausnet",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818734MR",
       "plan_types": [
         "Single Rate"
       ]
@@ -28719,102 +28607,6 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Elec (ENG814149MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814149MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814149MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814149MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Elec (ENG814199MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814199MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814199MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814199MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814139MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814139MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814139MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814139MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814189MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814189MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814189MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814189MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814179MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814179MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814179MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814179MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814229MR) - VIC - CitiPower - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814229MR-VIC-CitiPower-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814229MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814229MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
       "label": "EnergyAustralia - Home 365 - Peak Only (TRU796565MR) - VIC - CitiPower - 2026-09-30",
       "file": "VIC/EnergyAustralia-Home365PeakOnly-TRU796565MR-VIC-CitiPower-20260930.json",
       "provider": "EnergyAustralia",
@@ -28986,6 +28778,38 @@
       "max_export_rate": 0.02,
       "source": "uta",
       "plan_id": "FLI804254SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! (FLI820018MR) - VIC - CitiPower - 2026-05-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21-FLI820018MR-VIC-CitiPower-20260531.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! (FLI820018MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-05-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820018MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! Midday Power (FLI820053MR) - VIC - CitiPower - 2026-08-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21MiddayPower-FLI820053MR-VIC-CitiPower-20260831.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! Midday Power (FLI820053MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-08-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820053MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -30241,163 +30065,19 @@
       ]
     },
     {
-      "label": "Red Energy - Living Energy (RED816956MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED816956MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED816956MR)",
+      "label": "Sumo - Midday Power Saver (SPA818599SR) - VIC - CitiPower - 2026-10-20",
+      "file": "VIC/Sumo-MiddayPowerSaver-SPA818599SR-VIC-CitiPower-20261020.json",
+      "provider": "Sumo",
+      "plan": "Midday Power Saver (SPA818599SR)",
       "state": "VIC",
       "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "RED816956MR",
+      "plan_id": "SPA818599SR",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Living Energy (RED817054MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED817054MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED817054MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817054MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED816980MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED816980MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED816980MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816980MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED817078MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED817078MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED817078MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817078MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED816978MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED816978MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED816978MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816978MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED817076MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED817076MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED817076MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817076MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED816996MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED816996MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED816996MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816996MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817094MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817094MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817094MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817094MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED816966MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED816966MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED816966MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816966MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED817064MR) - VIC - CitiPower - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED817064MR-VIC-CitiPower-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED817064MR)",
-      "state": "VIC",
-      "dnsp": "CitiPower",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817064MR",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -30433,33 +30113,65 @@
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808790MR) - VIC - CitiPower - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808790MR-VIC-CitiPower-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818609SR) - VIC - CitiPower - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818609SR-VIC-CitiPower-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808790MR)",
+      "plan": "Standing Offer (SPA818609SR)",
       "state": "VIC",
       "dnsp": "CitiPower",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808790MR",
+      "plan_id": "SPA818609SR",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808800MR) - VIC - CitiPower - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808800MR-VIC-CitiPower-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818726SR) - VIC - CitiPower - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818726SR-VIC-CitiPower-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808800MR)",
+      "plan": "Standing Offer (SPA818726SR)",
       "state": "VIC",
       "dnsp": "CitiPower",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808800MR",
+      "plan_id": "SPA818726SR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818619MR) - VIC - CitiPower - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818619MR-VIC-CitiPower-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818619MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818619MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818736MR) - VIC - CitiPower - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818736MR-VIC-CitiPower-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818736MR)",
+      "state": "VIC",
+      "dnsp": "CitiPower",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818736MR",
       "plan_types": [
         "Single Rate"
       ]
@@ -31521,102 +31233,6 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Elec (ENG814151MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814151MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814151MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814151MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Elec (ENG814201MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814201MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814201MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814201MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814141MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814141MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814141MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814141MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814191MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814191MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814191MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814191MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814181MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814181MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814181MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814181MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814231MR) - VIC - Jemena - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814231MR-VIC-Jemena-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814231MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814231MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
       "label": "EnergyAustralia - Home 365 - Peak Only (TRU796613MR) - VIC - Jemena - 2026-09-30",
       "file": "VIC/EnergyAustralia-Home365PeakOnly-TRU796613MR-VIC-Jemena-20260930.json",
       "provider": "EnergyAustralia",
@@ -31788,6 +31404,38 @@
       "max_export_rate": 0.02,
       "source": "uta",
       "plan_id": "FLI804250SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! (FLI820016MR) - VIC - Jemena - 2026-03-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21-FLI820016MR-VIC-Jemena-20260331.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! (FLI820016MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-03-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820016MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! Midday Power (FLI820048MR) - VIC - Jemena - 2026-11-10",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21MiddayPower-FLI820048MR-VIC-Jemena-20261110.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! Midday Power (FLI820048MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-11-10",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820048MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -33011,163 +32659,19 @@
       ]
     },
     {
-      "label": "Red Energy - Living Energy (RED816958MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED816958MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED816958MR)",
+      "label": "Sumo - Midday Power Saver (SPA818601SR) - VIC - Jemena - 2026-10-20",
+      "file": "VIC/Sumo-MiddayPowerSaver-SPA818601SR-VIC-Jemena-20261020.json",
+      "provider": "Sumo",
+      "plan": "Midday Power Saver (SPA818601SR)",
       "state": "VIC",
       "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "RED816958MR",
+      "plan_id": "SPA818601SR",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Living Energy (RED817056MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED817056MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED817056MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817056MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED816984MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED816984MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED816984MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816984MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED817082MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED817082MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED817082MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817082MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED816982MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED816982MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED816982MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816982MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED817080MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED817080MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED817080MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817080MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED816998MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED816998MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED816998MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816998MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817096MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817096MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817096MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817096MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED816968MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED816968MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED816968MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816968MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED817066MR) - VIC - Jemena - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED817066MR-VIC-Jemena-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED817066MR)",
-      "state": "VIC",
-      "dnsp": "Jemena",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817066MR",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -33203,33 +32707,65 @@
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808792MR) - VIC - Jemena - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808792MR-VIC-Jemena-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818611SR) - VIC - Jemena - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818611SR-VIC-Jemena-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808792MR)",
+      "plan": "Standing Offer (SPA818611SR)",
       "state": "VIC",
       "dnsp": "Jemena",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808792MR",
+      "plan_id": "SPA818611SR",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808802MR) - VIC - Jemena - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808802MR-VIC-Jemena-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818728SR) - VIC - Jemena - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818728SR-VIC-Jemena-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808802MR)",
+      "plan": "Standing Offer (SPA818728SR)",
       "state": "VIC",
       "dnsp": "Jemena",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808802MR",
+      "plan_id": "SPA818728SR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818621MR) - VIC - Jemena - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818621MR-VIC-Jemena-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818621MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818621MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818738MR) - VIC - Jemena - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818738MR-VIC-Jemena-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818738MR)",
+      "state": "VIC",
+      "dnsp": "Jemena",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818738MR",
       "plan_types": [
         "Single Rate"
       ]
@@ -34291,102 +33827,6 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Elec (ENG814153MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814153MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814153MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814153MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Elec (ENG814203MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814203MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814203MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814203MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814143MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814143MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814143MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814143MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814193MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814193MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814193MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814193MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814183MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814183MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814183MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814183MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814233MR) - VIC - Powercor - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814233MR-VIC-Powercor-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814233MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814233MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
       "label": "EnergyAustralia - Home 365 - Peak Only (TRU796597MR) - VIC - Powercor - 2026-09-30",
       "file": "VIC/EnergyAustralia-Home365PeakOnly-TRU796597MR-VIC-Powercor-20260930.json",
       "provider": "EnergyAustralia",
@@ -34558,6 +33998,38 @@
       "max_export_rate": 0.02,
       "source": "uta",
       "plan_id": "FLI804242SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! (FLI820033MR) - VIC - Powercor - 2026-05-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21-FLI820033MR-VIC-Powercor-20260531.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! (FLI820033MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-05-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820033MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! Midday Power (FLI820014MR) - VIC - Powercor - 2026-11-10",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21MiddayPower-FLI820014MR-VIC-Powercor-20261110.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! Midday Power (FLI820014MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-11-10",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820014MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -35813,163 +35285,19 @@
       ]
     },
     {
-      "label": "Red Energy - Living Energy (RED816960MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED816960MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED816960MR)",
+      "label": "Sumo - Midday Power Saver (SPA818603SR) - VIC - Powercor - 2026-10-20",
+      "file": "VIC/Sumo-MiddayPowerSaver-SPA818603SR-VIC-Powercor-20261020.json",
+      "provider": "Sumo",
+      "plan": "Midday Power Saver (SPA818603SR)",
       "state": "VIC",
       "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "RED816960MR",
+      "plan_id": "SPA818603SR",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Living Energy (RED817058MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED817058MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED817058MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817058MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED816988MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED816988MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED816988MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816988MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED817086MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED817086MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED817086MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817086MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED816986MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED816986MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED816986MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816986MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED817084MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED817084MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED817084MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817084MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817000MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817000MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817000MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817000MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817098MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817098MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817098MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817098MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED816970MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED816970MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED816970MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816970MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED817068MR) - VIC - Powercor - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED817068MR-VIC-Powercor-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED817068MR)",
-      "state": "VIC",
-      "dnsp": "Powercor",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817068MR",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -36005,33 +35333,65 @@
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808794MR) - VIC - Powercor - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808794MR-VIC-Powercor-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818613SR) - VIC - Powercor - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818613SR-VIC-Powercor-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808794MR)",
+      "plan": "Standing Offer (SPA818613SR)",
       "state": "VIC",
       "dnsp": "Powercor",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808794MR",
+      "plan_id": "SPA818613SR",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808804MR) - VIC - Powercor - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808804MR-VIC-Powercor-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818730SR) - VIC - Powercor - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818730SR-VIC-Powercor-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808804MR)",
+      "plan": "Standing Offer (SPA818730SR)",
       "state": "VIC",
       "dnsp": "Powercor",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808804MR",
+      "plan_id": "SPA818730SR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818623MR) - VIC - Powercor - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818623MR-VIC-Powercor-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818623MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818623MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818740MR) - VIC - Powercor - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818740MR-VIC-Powercor-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818740MR)",
+      "state": "VIC",
+      "dnsp": "Powercor",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818740MR",
       "plan_types": [
         "Single Rate"
       ]
@@ -37093,102 +36453,6 @@
       ]
     },
     {
-      "label": "ENGIE - Perks Elec (ENG814157MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814157MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814157MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814157MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Elec (ENG814207MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksElec-ENG814207MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Elec (ENG814207MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814207MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814147MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814147MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814147MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814147MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Elec (ENG814197MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusElec-ENG814197MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Elec (ENG814197MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814197MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814187MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814187MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814187MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-02",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814187MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "ENGIE - Perks Plus Plus Elec (ENG814237MR) - VIC - United Energy - 2026-11-09",
-      "file": "VIC/ENGIE-PerksPlusPlusElec-ENG814237MR-VIC-UnitedEnergy-20261109.json",
-      "provider": "ENGIE",
-      "plan": "Perks Plus Plus Elec (ENG814237MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-11-09",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "ENG814237MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
       "label": "EnergyAustralia - Home 365 - Peak Only (TRU796629MR) - VIC - United Energy - 2026-09-30",
       "file": "VIC/EnergyAustralia-Home365PeakOnly-TRU796629MR-VIC-UnitedEnergy-20260930.json",
       "provider": "EnergyAustralia",
@@ -37202,22 +36466,6 @@
       "plan_id": "TRU796629MR",
       "plan_types": [
         "Single Rate"
-      ]
-    },
-    {
-      "label": "EnergyAustralia - Home 365 - Time of Use (TRU796284MR) - VIC - United Energy - 2026-09-30",
-      "file": "VIC/EnergyAustralia-Home365TimeofUse-TRU796284MR-VIC-UnitedEnergy-20260930.json",
-      "provider": "EnergyAustralia",
-      "plan": "Home 365 - Time of Use (TRU796284MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-09-30",
-      "source_checked": "2026-12-11",
-      "max_export_rate": 0.015,
-      "source": "uta",
-      "plan_id": "TRU796284MR",
-      "plan_types": [
-        "Time of Use"
       ]
     },
     {
@@ -37392,6 +36640,38 @@
       "max_export_rate": 0.02,
       "source": "uta",
       "plan_id": "FLI804238SR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! (FLI820039MR) - VIC - United Energy - 2026-05-31",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21-FLI820039MR-VIC-UnitedEnergy-20260531.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! (FLI820039MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-05-31",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820039MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Flipped Energy - Freedom Switched On 2.1! Midday Power (FLI820017MR) - VIC - United Energy - 2026-11-10",
+      "file": "VIC/FlippedEnergy-FreedomSwitchedOn21MiddayPower-FLI820017MR-VIC-UnitedEnergy-20261110.json",
+      "provider": "Flipped Energy",
+      "plan": "Freedom Switched On 2.1! Midday Power (FLI820017MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-11-10",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
+      "source": "uta",
+      "plan_id": "FLI820017MR",
       "plan_types": [
         "Time of Use"
       ]
@@ -38631,163 +37911,19 @@
       ]
     },
     {
-      "label": "Red Energy - Living Energy (RED816962MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED816962MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED816962MR)",
+      "label": "Sumo - Midday Power Saver (SPA818605SR) - VIC - United Energy - 2026-10-20",
+      "file": "VIC/Sumo-MiddayPowerSaver-SPA818605SR-VIC-UnitedEnergy-20261020.json",
+      "provider": "Sumo",
+      "plan": "Midday Power Saver (SPA818605SR)",
       "state": "VIC",
       "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "RED816962MR",
+      "plan_id": "SPA818605SR",
       "plan_types": [
         "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Living Energy (RED817060MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-LivingEnergy-RED817060MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Living Energy (RED817060MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817060MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED816992MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED816992MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED816992MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816992MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan (RED817090MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlan-RED817090MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan (RED817090MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817090MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED816990MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED816990MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED816990MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816990MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Qantas Plan Bundled (RED817088MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-QantasPlanBundled-RED817088MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Qantas Plan Bundled (RED817088MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817088MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817002MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817002MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817002MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817002MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Rotary D9815 (RED817100MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-RotaryD9815-RED817100MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Rotary D9815 (RED817100MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817100MR",
-      "plan_types": [
-        "Single Rate"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED816972MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED816972MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED816972MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED816972MR",
-      "plan_types": [
-        "Time of Use"
-      ]
-    },
-    {
-      "label": "Red Energy - Wildlife (RED817070MR) - VIC - United Energy - 2026-12-14",
-      "file": "VIC/RedEnergy-Wildlife-RED817070MR-VIC-UnitedEnergy-20261214.json",
-      "provider": "Red Energy",
-      "plan": "Wildlife (RED817070MR)",
-      "state": "VIC",
-      "dnsp": "United Energy",
-      "effective_from": "2026-12-14",
-      "source_checked": "2026-12-17",
-      "max_export_rate": 0.01,
-      "source": "uta",
-      "plan_id": "RED817070MR",
-      "plan_types": [
-        "Single Rate"
       ]
     },
     {
@@ -38823,33 +37959,65 @@
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808796MR) - VIC - United Energy - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808796MR-VIC-UnitedEnergy-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818615SR) - VIC - United Energy - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818615SR-VIC-UnitedEnergy-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808796MR)",
+      "plan": "Standing Offer (SPA818615SR)",
       "state": "VIC",
       "dnsp": "United Energy",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808796MR",
+      "plan_id": "SPA818615SR",
       "plan_types": [
         "Time of Use"
       ]
     },
     {
-      "label": "Sumo - Sunrise Plus (SPA808806MR) - VIC - United Energy - 2026-08-05",
-      "file": "VIC/Sumo-SunrisePlus-SPA808806MR-VIC-UnitedEnergy-20260805.json",
+      "label": "Sumo - Standing Offer (SPA818732SR) - VIC - United Energy - 2026-10-20",
+      "file": "VIC/Sumo-StandingOffer-SPA818732SR-VIC-UnitedEnergy-20261020.json",
       "provider": "Sumo",
-      "plan": "Sunrise Plus (SPA808806MR)",
+      "plan": "Standing Offer (SPA818732SR)",
       "state": "VIC",
       "dnsp": "United Energy",
-      "effective_from": "2026-08-05",
-      "source_checked": "2026-12-04",
-      "max_export_rate": 0.01,
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.0,
       "source": "uta",
-      "plan_id": "SPA808806MR",
+      "plan_id": "SPA818732SR",
+      "plan_types": [
+        "Single Rate"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818625MR) - VIC - United Energy - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818625MR-VIC-UnitedEnergy-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818625MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818625MR",
+      "plan_types": [
+        "Time of Use"
+      ]
+    },
+    {
+      "label": "Sumo - Static (SPA818742MR) - VIC - United Energy - 2026-10-20",
+      "file": "VIC/Sumo-Static-SPA818742MR-VIC-UnitedEnergy-20261020.json",
+      "provider": "Sumo",
+      "plan": "Static (SPA818742MR)",
+      "state": "VIC",
+      "dnsp": "United Energy",
+      "effective_from": "2026-10-20",
+      "source_checked": "2026-12-24",
+      "max_export_rate": 0.033,
+      "source": "uta",
+      "plan_id": "SPA818742MR",
       "plan_types": [
         "Single Rate"
       ]
